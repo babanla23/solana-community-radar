@@ -22,3 +22,21 @@ Free browser dashboard for Solana token discovery.
 4. GitHub will publish the site at https://babanla23.github.io/solana-community-radar/.
 
 The site uses no paid subscription or custom domain.
+
+## Deep X Community lookup (optional free-credit test)
+
+The optional GitHub Actions workflow checks X accounts linked from DexScreener and retrieves the public Communities associated with each account through TwitterAPIs. It labels accounts as **Creator**, **Admin**, or **Joined · role not confirmed** by comparing the returned creator/admin IDs with the X account ID. A public lookup cannot independently confirm a moderator role.
+
+### One-time secure setup
+1. In the repository, open **Settings → Secrets and variables → Actions → New repository secret**.
+2. Name the secret exactly `TWITTERAPIS_KEY` and paste the API key there. Do not put the key in `index.html`, `community-data.json`, or a chat message.
+3. Open **Actions → Discover X profile communities → Run workflow**.
+4. Keep the default first-run limits: maximum 250 new profiles and maximum $0.40 in API reads. The script checks the provider balance first and preserves at least $0.05. The workflow is manual only; it does not run repeatedly in the background.
+5. When it finishes, the generated public data file `community-data.json` is committed to the repository. GitHub Pages redeploys the site, and Community memberships appear under the matching project cards.
+
+### API usage and privacy
+- The provider's balance-check endpoint is free. Each X profile lookup and each Community-membership page is currently listed at $0.0008 per request.
+- A first pass of 250 profiles normally uses about $0.40 if each profile needs one user lookup and one membership page. Profiles with more than 100 Communities may need additional pages, still subject to the hard run budget.
+- Results are public X profile and Community metadata. The API key stays in GitHub Actions Secrets and is not published to the website.
+- Completed profiles are cached for 30 days. Failed and partial lookups are eligible for retry. Run the workflow manually again to process more profiles or new profiles.
+- The discovery input comes from DexScreener's current token-profile, boost and community-takeover feeds plus a curated set of Solana token searches. It is not a complete index of every Solana X account.
