@@ -1,6 +1,9 @@
 name: Discover X profile communities
 
 on:
+  push:
+    paths:
+      - '.github/workflows/community-enrichment.yml'
   workflow_dispatch:
     inputs:
       max_profiles:
@@ -38,8 +41,8 @@ jobs:
       - name: Look up X profiles and their Communities
         env:
           TWITTERAPIS_KEY: ${{ secrets.TWITTERAPIS_KEY }}
-          MAX_PROFILES: ${{ inputs.max_profiles }}
-          MAX_SPEND_USD: ${{ inputs.max_spend_usd }}
+          MAX_PROFILES: ${{ inputs.max_profiles || '20' }}
+          MAX_SPEND_USD: ${{ inputs.max_spend_usd || '0.04' }}
         run: node scripts/enrich-communities.mjs
       - name: Save public Community results
         run: |
