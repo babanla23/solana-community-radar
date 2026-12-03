@@ -62,10 +62,10 @@ function persist(){
 }
 function emptyMessage(){
   return ({
-    trending5m:'No projects were returned by the current Trending 5M snapshot.',
-    trending1h:'No projects were returned by the current Trending 1H snapshot.',
-    new5m:'No projects were returned by the current New 5M snapshot.',
-    new1h:'No projects were returned by the current New 1H snapshot.',
+    trending5m:'Automatic import of this ranking is not available yet. <a class="link" target="_blank" rel="noopener" href="https://dexscreener.com/solana?rankBy=trendingScoreM5&order=desc">Open DexScreener Trending 5M ↗</a>',
+    trending1h:'Automatic import of this ranking is not available yet. <a class="link" target="_blank" rel="noopener" href="https://dexscreener.com/solana?rankBy=trendingScoreH1&order=desc">Open DexScreener Trending 1H ↗</a>',
+    new5m:'Automatic import of this ranking is not available yet. <a class="link" target="_blank" rel="noopener" href="https://dexscreener.com/new-pairs/solana?rankBy=pairAge&order=asc">Open DexScreener New Pairs ↗</a> and select the 5-minute age window.',
+    new1h:'Automatic import of this ranking is not available yet. <a class="link" target="_blank" rel="noopener" href="https://dexscreener.com/new-pairs/solana?rankBy=pairAge&order=asc">Open DexScreener New Pairs ↗</a> and select the 1-hour age window.',
     xcommunity:'No direct X Community links were found in this scan. A normal X profile or tweet is not counted as a Community.',
     xprofile:'No direct X account profile links were found in this scan. Individual tweet links are intentionally excluded.',
     top:'No high-visibility coin with a direct X profile currently meets the market activity thresholds.',
@@ -106,7 +106,7 @@ async function getRankingSnapshot(){
 }
 function drawSourcePills(snapshot){
  const defs=[['trending5m','Trending 5M'],['trending1h','Trending 1H'],['new5m','New 5M'],['new1h','New 1H']];
- if(!snapshot){el('sourcePills').innerHTML='<span class="source-pill">Ranking snapshot not published yet</span>';return}
+ if(!snapshot){el('sourcePills').innerHTML='<span class="source-pill">Trending 5M</span><span class="source-pill">Trending 1H</span><span class="source-pill">New 5M</span><span class="source-pill">New 1H</span><span class="source-pill">Automatic import unavailable — open the ranking tabs for live DexScreener pages</span>';return}
  el('sourcePills').innerHTML=defs.map(([key,label])=>{let source=snapshot.sources?.[key],count=source?.tokens?.length||0;return '<span class="source-pill">'+label+': '+count+'</span>'}).join('')+'<span class="source-pill">Snapshot: '+(snapshot.updatedAt?esc(new Date(snapshot.updatedAt).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})):'—')+'</span>';
 }
 async function scan(){if(busy)return;busy=true;el('scan').disabled=true;el('state').textContent='Scanning all discovery sources…';try{
