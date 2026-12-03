@@ -21,4 +21,89 @@ el('list').innerHTML=a.length?a.map(p=>{let xp=profile(p),s=state(p),age=p.pairC
 async function get(path){let r=await fetch(api+path);if(!r.ok)throw Error('API error '+r.status);return r.json()}
 async function scan(){if(busy)return;busy=true;el('scan').disabled=true;el('state').textContent='Scanning…';try{let [a,b,c]=await Promise.all([get('/token-profiles/latest/v1'),get('/token-boosts/latest/v1'),get('/token-boosts/top/v1')]);let all=[...(a||[]),...(b||[]),...(c||[])].filter(x=>x.chainId==='solana'&&x.tokenAddress);let uniq=[...new Map(all.map(x=>[x.tokenAddress,x])).values()].slice(0,45),old=saved();let fresh=await Promise.all(uniq.map(async x=>{let prev=rows.find(p=>p.address===x.tokenAddress)||{},p={...prev,address:x.tokenAddress,name:prev.name||x.description||x.tokenAddress.slice(0,7),symbol:prev.symbol||'',description:x.description||prev.description||'',icon:x.icon||prev.icon||'',links:x.links||prev.links||[],url:x.url||prev.url||'',discovered:prev.discovered||Date.now(),community:old[x.tokenAddress]?.community||prev.community||'',watch:old[x.tokenAddress]?.watch??prev.watch??false,volume:prev.volume||0,liquidity:prev.liquidity||0,marketCap:prev.marketCap||0,pairCreatedAt:prev.pairCreatedAt||0};try{let d=await get('/latest/dex/tokens/'+x.tokenAddress),pair=(d.pairs||[]).filter(z=>z.chainId==='solana').sort((m,n)=>(n.liquidity?.usd||0)-(m.liquidity?.usd||0))[0];if(pair){p.name=pair.baseToken?.name||p.name;p.symbol=pair.baseToken?.symbol||p.symbol;p.volume=pair.volume?.h24||0;p.liquidity=pair.liquidity?.usd||0;p.marketCap=pair.marketCap||pair.fdv||0;p.pairCreatedAt=pair.pairCreatedAt||0;p.url=pair.url||p.url}}catch{}return p}));let m=new Map(rows.map(p=>[p.address,p]));fresh.forEach(p=>m.set(p.address,p));rows=[...m.values()];persist();el('last').textContent=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});el('state').textContent='Scan complete';el('notice').textContent='Found '+fresh.length+' Solana tokens in latest profile and boost feeds. These feeds do not represent every token on Solana.';draw()}catch(e){el('state').textContent='Scan unavailable';el('notice').textContent=e.message+'. Try again later; public API access may be limited.'}finally{busy=false;el('scan').disabled=false}}
 el('scan').onclick=scan;el('q').oninput=draw;el('sort').onchange=draw;el('age').onchange=draw;document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');filter=b.dataset.f;draw()});el('list').onclick=e=>{let w=e.target.closest('[data-watch]');if(w){let p=rows.find(x=>x.address===w.dataset.watch);p.watch=!p.watch;persist();draw();return}let b=e.target.closest('[data-save]');if(b){let p=rows.find(x=>x.address===b.dataset.save),v=el('community-'+b.dataset.save).value.trim(),u=url(v);if(v&&!u){alert('Enter a valid URL.');return}if(u&&!/x\.com\/(i\/communities\/|communities\/)/i.test(u)){alert('Please paste an actual X Community URL, not a profile link.');return}p.community=u;persist();draw()}};draw();scan();setInterval(scan,300000);
+</script>
+<script>
+/* DexScreener community-only view and wider feed discovery */
+function radarDexCommunityLinks(p){
+  return (p.links||[]).filter(l=>{
+    const u=(l.url||'').toLowerCase(), t=((l.type||'')+' '+(l.label||'')).toLowerCase();
+    return /x\\.com\\/(?:i\\/)?communities\\//.test(u) ||
+      /twitter\\.com\\/(?:i\\/)?communities\\//.test(u) ||
+      /discord\\.(?:gg|com\\/invite)/.test(u) || /t\\.me\\//.test(u) ||
+      /telegram\\.me\\//.test(u) || /community|discord|telegram/.test(t);
+  });
+}
+const radarOriginalDraw=draw;
+draw=function(){
+  const originalRows=rows, originalFilter=filter;
+  if(filter==='dexcommunity'){ rows=rows.filter(p=>radarDexCommunityLinks(p).length>0); filter='all'; }
+  radarOriginalDraw();
+  const visible=filter==='all'?rows:rows;
+  document.querySelectorAll('#list .card').forEach((card,i)=>{
+    const p=rows[i]; if(!p)return;
+    const links=radarDexCommunityLinks(p);
+    const holder=card.querySelector('.links');
+    if(holder) links.forEach(l=>{
+      const href=url(l.url); if(!href)return;
+      const a=document.createElement('a'); a.className='link community'; a.href=href;
+      a.target='_blank'; a.rel='noopener'; a.textContent='↗ '+(l.label||l.type||'DexScreener community');
+      holder.insertBefore(a,holder.firstChild);
+    });
+  });
+  rows=originalRows; filter=originalFilter;
+  el('total').textContent=rows.length;
+  el('communities').textContent=rows.filter(p=>p.community).length;
+  el('checking').textContent=rows.filter(p=>!p.community).length;
+};
+const dexTab=document.createElement('button');
+dexTab.className='tab'; dexTab.dataset.f='dexcommunity'; dexTab.textContent='DexScreener communities';
+const watchTab=document.querySelector('[data-f="watch"]');
+watchTab.parentNode.insertBefore(dexTab,watchTab);
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active'); filter=b.dataset.f; draw();
+});
+scan=async function(){
+  if(busy)return; busy=true; el('scan').disabled=true; el('state').textContent='Scanning…';
+  try{
+    const paths=['/token-profiles/latest/v1','/token-profiles/recent-updates/v1','/token-boosts/latest/v1','/token-boosts/top/v1','/community-takeovers/latest/v1'];
+    const feeds=await Promise.all(paths.map(p=>get(p).catch(()=>[])));
+    const merged=new Map();
+    feeds.flat().filter(x=>x&&x.chainId==='solana'&&x.tokenAddress).forEach(x=>{
+      const old=merged.get(x.tokenAddress)||{};
+      const links=[...(old.links||[]),...(x.links||[])].filter((v,i,a)=>a.findIndex(z=>z.url===v.url)===i);
+      merged.set(x.tokenAddress,{...old,...x,links});
+    });
+    const oldSaved=saved(), prior=new Map(rows.map(p=>[p.address,p]));
+    const fresh=[...merged.values()].map(x=>{
+      const p=prior.get(x.tokenAddress)||{}, s=oldSaved[x.tokenAddress]||{};
+      return {...p,address:x.tokenAddress,name:p.name||x.description||x.tokenAddress.slice(0,7),
+        symbol:p.symbol||'',description:x.description||p.description||'',icon:x.icon||p.icon||'',
+        links:x.links||p.links||[],url:x.url||p.url||'',discovered:p.discovered||Date.now(),
+        community:s.community||p.community||'',watch:s.watch??p.watch??false,
+        volume:p.volume||0,liquidity:p.liquidity||0,marketCap:p.marketCap||0,pairCreatedAt:p.pairCreatedAt||0};
+    });
+    for(let i=0;i<fresh.length;i+=30){
+      const chunk=fresh.slice(i,i+30), addresses=chunk.map(p=>p.address).join(',');
+      try{
+        const pairs=await get('/tokens/v1/solana/'+addresses);
+        (pairs||[]).forEach(pair=>{
+          const p=fresh.find(x=>x.address===pair.baseToken?.address);
+          if(!p||pair.chainId!=='solana'||(pair.liquidity?.usd||0)<p.liquidity)return;
+          p.name=pair.baseToken?.name||p.name;p.symbol=pair.baseToken?.symbol||p.symbol;
+          p.volume=pair.volume?.h24||0;p.liquidity=pair.liquidity?.usd||0;
+          p.marketCap=pair.marketCap||pair.fdv||0;p.pairCreatedAt=pair.pairCreatedAt||0;p.url=pair.url||p.url;
+        });
+      }catch(e){}
+    }
+    const combined=new Map(rows.map(p=>[p.address,p]));fresh.forEach(p=>combined.set(p.address,p));
+    rows=[...combined.values()];persist();
+    el('last').textContent=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+    el('state').textContent='Scan complete';
+    el('notice').textContent='Found '+fresh.length+' Solana projects across DexScreener profile, profile-update, boost and community-takeover feeds. Use “DexScreener communities” to show only listings with community/social-group links. Feeds are rolling lists, not every Solana token.';
+    draw();
+  }catch(e){el('state').textContent='Scan unavailable';el('notice').textContent=e.message+'. Try again later; public API access may be limited.'}
+  finally{busy=false;el('scan').disabled=false;}
+};
+const waitForFirstScan=setInterval(()=>{if(!busy){clearInterval(waitForFirstScan);scan();}},500);
 </script></body></html>
