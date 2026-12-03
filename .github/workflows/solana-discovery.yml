@@ -42,5 +42,15 @@ jobs:
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git commit -m "Refresh Solana discovery snapshot"
-            git push
+            for attempt in 1 2 3; do
+              git fetch origin main
+              git rebase origin/main
+              if git push origin HEAD:main; then
+                exit 0
+              fi
+              echo "Push race on attempt $attempt; retrying after syncing main."
+              sleep 2
+            done
+            echo "Could not publish after three attempts."
+            exit 1
           fi
