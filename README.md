@@ -4,15 +4,15 @@ Free browser dashboard for Solana token discovery.
 
 ## Features
 - Reads latest Solana token profiles and boosted-token feeds from public DexScreener endpoints.
-- Adds Solana pairs from DexScreener Trending 5M, Trending 1H, New 5M and New 1H rankings; no minimum liquidity, volume, market-cap or Community-link requirement is applied to discovery.
+- Includes dedicated Trending 5M, Trending 1H and New Pairs tabs that open the matching DexScreener pages; automatic ranking import is not yet available.
 - Enriches discovered tokens with market pairs and available activity metrics.
 - Search, sorting, new/established filters, and a watchlist.
 - Add an exact X Community URL to a project. X profile URLs are never presented as Community links.
 - Keeps projects visible when a Community URL is not known.
 
 ## Current limitations
-- The browser scans every five minutes while open and loads the latest published ranking snapshot on each scan. A separate GitHub Actions job refreshes that snapshot every five minutes; scheduled starts can occasionally be delayed by GitHub.
-- The Trending/New ranking retrieval uses DexScreener's website screener connection because those ranking lists are not included in its documented public REST endpoints. This internal connection can change without notice; the original documented profile, boost and search feeds remain as fallbacks.
+- The browser scans the documented DexScreener profile, boost and pair-search feeds every five minutes while open.
+- Trending 5M, Trending 1H, and New Pairs tabs are present, with direct links to the corresponding DexScreener pages. Automatic import is not active: DexScreener's official public REST documentation does not expose these ranking lists, the website pages returned a Cloudflare 403 to the GitHub background runner during testing, and the attempted internal ranking socket returned 404. The experimental import workflow is therefore manual-only and does not overwrite data when source requests fail.
 - Watchlist and manually added Community URLs are saved in the current browser only, not synced to a cloud database.
 - Optional deep X Community lookups use a manually triggered GitHub Actions workflow and your TwitterAPIs key stored as a repository secret.
 - DexScreener feeds are discovery sources, not a complete list of all Solana tokens.
@@ -25,8 +25,8 @@ Free browser dashboard for Solana token discovery.
 
 The site uses no paid subscription or custom domain.
 
-## Trending and New ranking refresh
-The workflow `Refresh DexScreener rankings` runs on a five-minute schedule and can also be run manually from GitHub Actions. It reads two pages per Trending ranking and up to five newest-pair pages, then publishes only Solana token metadata and the source labels. New 5M and New 1H are separated by pair creation time. It commits only when the discovered token set or project metadata changes, so unchanged scans do not create unnecessary commits. This workflow uses the free standard GitHub-hosted runner for this public repository and does not use the paid TwitterAPIs balance.
+## Trending and New ranking import status
+DexScreener's official public REST API documentation does not list the website's Trending/New ranking pages. An experimental background import was tested, but the website returned HTTP 403 from the GitHub runner and the internal ranking connection returned HTTP 404. The experimental workflow is manual-only and does not publish an empty snapshot when requests fail. The dashboard keeps direct links to DexScreener's live Trending 5M, Trending 1H and New Pairs pages. The standard profile, boost and pair-search feeds continue to work independently.
 
 ## Deep X Community lookup (optional free-credit test)
 
