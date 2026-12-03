@@ -31,12 +31,12 @@ The optional GitHub Actions workflow checks X accounts linked from DexScreener a
 1. In the repository, open **Settings → Secrets and variables → Actions → New repository secret**.
 2. Name the secret exactly `TWITTERAPIS_KEY` and paste the API key there. Do not put the key in `index.html`, `community-data.json`, or a chat message.
 3. Open **Actions → Discover X profile communities → Run workflow**.
-4. Keep the default first-run limits: maximum 250 new profiles and maximum $0.40 in API reads. The script checks the provider balance first and preserves at least $0.05. The workflow is manual only; it does not run repeatedly in the background.
+4. Keep the default first-run limits: maximum 20 new profiles and maximum $0.04 in API reads, so we can validate the results before a larger batch. Once the lookup is confirmed, you can raise the inputs to at most 250 profiles and $0.40 per run. The script checks the provider balance first and preserves at least $0.05. The workflow is manual only; it does not run repeatedly in the background.
 5. When it finishes, the generated public data file `community-data.json` is committed to the repository. GitHub Pages redeploys the site, and Community memberships appear under the matching project cards.
 
 ### API usage and privacy
 - The provider's balance-check endpoint is free. Each X profile lookup and each Community-membership page is currently listed at $0.0008 per request.
-- A first pass of 250 profiles normally uses about $0.40 if each profile needs one user lookup and one membership page. Profiles with more than 100 Communities may need additional pages, still subject to the hard run budget.
+- A 20-profile test normally uses about $0.032 if each profile needs one user lookup and one membership page. A 250-profile batch normally uses about $0.40. Profiles with more than 100 Communities may need additional pages, still subject to the hard run budget.
 - Results are public X profile and Community metadata. The API key stays in GitHub Actions Secrets and is not published to the website.
 - Completed profiles are cached for 30 days. Failed and partial lookups are eligible for retry. Run the workflow manually again to process more profiles or new profiles.
 - The discovery input comes from DexScreener's current token-profile, boost and community-takeover feeds plus a curated set of Solana token searches. It is not a complete index of every Solana X account.
