@@ -6,6 +6,7 @@ Free browser dashboard for Solana token discovery.
 - Reads latest Solana token profiles and boosted-token feeds from public DexScreener endpoints.
 - Includes dedicated Trending 5M, Trending 1H and New Pairs tabs that open the matching DexScreener pages; automatic ranking import is not yet available.
 - Enriches discovered tokens with market pairs and available activity metrics.
+- Uses 57 keyword searches alongside the five DexScreener profile/boost feeds. All Projects has no minimum liquidity, volume, market-cap, or Community-link requirement.
 - Search, sorting, new/established filters, and a watchlist.
 - Add an exact X Community URL to a project. X profile URLs are never presented as Community links.
 - Keeps projects visible when a Community URL is not known.
