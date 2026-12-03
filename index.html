@@ -8,21 +8,67 @@
 <p class="notice" id="notice">Live DexScreener discovery feeds plus established-coin searches. Auto-refreshes every 5 minutes while this page is open.</p><div class="section-title"><h3 id="viewtitle">All discovered projects</h3><span id="shown">0 projects</span></div><section class="grid" id="list"><div class="empty">Press Scan now to discover Solana projects.</div></section>
 <footer class="foot">Market data is informational, may be delayed, and is not investment advice. X profiles are not Community links. Community URLs must be verified before adding.</footer></main>
 <script>
-const api='https://api.dexscreener.com',key='scradar-projects';let rows=[],filter='all',busy=false;const el=id=>document.getElementById(id);
+const api='https://api.dexscreener.com',key='scradar-projects',cacheKey='scradar-project-cache-v2';let rows=[],filter='all',busy=false;const el=id=>document.getElementById(id);
 const fmt=n=>!n?'—':n>=1e9?'$'+(n/1e9).toFixed(2)+'B':n>=1e6?'$'+(n/1e6).toFixed(2)+'M':n>=1e3?'$'+(n/1e3).toFixed(1)+'K':'$'+Number(n).toFixed(0);
 const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const url=s=>{try{let u=new URL(s);return /^https?:$/.test(u.protocol)?u.href:''}catch{return ''}};
 const links=p=>(p.links||[]).filter(l=>url(l.url));
-const isXCommunity=l=>/https?:\/\/(www\.)?(x\.com|twitter\.com)\/(i\/)?communities\//i.test(l.url||'');
-const isXProfile=l=>/https?:\/\/(www\.)?(x\.com|twitter\.com)\//i.test(l.url||'')&&!isXCommunity(l)&&!/(share|intent|search|hashtag)\//i.test(l.url||'');
+function socialPath(l){
+  try{
+    const u=new URL(l.url);
+    const host=u.hostname.toLowerCase().replace(/^www\\./,'');
+    if(!/^https?:$/.test(u.protocol)||!['x.com','twitter.com'].includes(host))return null;
+    return u.pathname.split('/').filter(Boolean);
+  }catch{return null}
+}
+const isXCommunity=l=>{
+  const p=socialPath(l);if(!p)return false;
+  return (p[0]?.toLowerCase()==='communities'&&p.length>=2)||
+    (p[0]?.toLowerCase()==='i'&&p[1]?.toLowerCase()==='communities'&&p.length>=3);
+};
+const isXProfile=l=>{
+  const p=socialPath(l);
+  if(!p||p.length!==1||isXCommunity(l))return false;
+  const handle=p[0];
+  return /^[A-Za-z0-9_]{1,15}$/.test(handle)&&
+    !['i','intent','search','home','explore','hashtag','share','settings','messages','notifications'].includes(handle.toLowerCase());
+};
 const profile=p=>links(p).find(isXProfile);
 const xCommunities=p=>links(p).filter(isXCommunity);
-const telegramLinks=p=>links(p).filter(l=>/t\.me\//i.test(l.url||'')||/telegram\.me\//i.test(l.url||''));
-const discordLinks=p=>links(p).filter(l=>/discord\.(gg|com\/invite)/i.test(l.url||''));
+const telegramLinks=p=>links(p).filter(l=>{
+  try{const u=new URL(l.url),h=u.hostname.toLowerCase().replace(/^www\\./,'');
+    return ['t.me','telegram.me'].includes(h)&&!!u.pathname.split('/').filter(Boolean)[0]&&!['share','addstickers','proxy','login'].includes(u.pathname.split('/').filter(Boolean)[0].toLowerCase());
+  }catch{return false}
+});
+const discordLinks=p=>links(p).filter(l=>{
+  try{const u=new URL(l.url),h=u.hostname.toLowerCase().replace(/^www\\./,'');
+    return h==='discord.gg'||(h==='discord.com'&&/^\\/invite\\//i.test(u.pathname));
+  }catch{return false}
+});
 const state=p=>p.community||xCommunities(p).length?'found':profile(p)?'check':'none';
-const dexCommunityLinks=p=>links(p).filter(l=>isXCommunity(l)||/discord\.(gg|com\/invite)|t\.me\/|telegram\.me\//i.test(l.url||''));
-function saved(){try{return JSON.parse(localStorage.getItem(key)||'{}')}catch{return {}}}function persist(){localStorage.setItem(key,JSON.stringify(Object.fromEntries(rows.map(p=>[p.address,{community:p.community||'',watch:!!p.watch}]))))}
-function draw(){let q=el('q').value.toLowerCase(),age=el('age').value,sort=el('sort').value;let a=rows.filter(p=>(filter==='all'||filter==='found'&&state(p)==='found'||filter==='check'&&state(p)!=='found'||filter==='watch'&&p.watch||filter==='dexcommunity'&&dexCommunityLinks(p).length>0)&&(!q||[p.name,p.symbol,p.address].some(v=>(v||'').toLowerCase().includes(q)))&&(age==='all'||age==='new'&&(!p.pairCreatedAt||Date.now()-p.pairCreatedAt<6048e5)||age==='old'&&p.pairCreatedAt&&Date.now()-p.pairCreatedAt>=6048e5));a.sort((x,y)=>sort==='liquidity'?y.liquidity-x.liquidity:sort==='newest'?y.discovered-x.discovered:y.volume-x.volume);
+const dexCommunityLinks=p=>links(p).filter(l=>isXCommunity(l)||telegramLinks({links:[l]}).length>0||discordLinks({links:[l]}).length>0);
+function restoreCache(){try{const c=JSON.parse(localStorage.getItem(cacheKey)||'[]');if(Array.isArray(c))rows=c.filter(p=>p&&p.address&&Array.isArray(p.links))}catch{rows=[]}}
+function saved(){try{return JSON.parse(localStorage.getItem(key)||'{}')}catch{return {}}}
+function persist(){
+  try{localStorage.setItem(key,JSON.stringify(Object.fromEntries(rows.map(p=>[p.address,{community:p.community||'',watch:!!p.watch}]))))}catch{}
+  try{localStorage.setItem(cacheKey,JSON.stringify(rows.slice(-1200)))}catch{el('notice').textContent='Browser storage is full; this scan is visible now but may not persist after you close the page.'}
+}
+function matchesFilter(p){
+  switch(filter){
+    case 'all': return true;
+    case 'found': return state(p)==='found';
+    case 'check': return state(p)!=='found';
+    case 'watch': return !!p.watch;
+    case 'dexcommunity': return dexCommunityLinks(p).length>0;
+    case 'xcommunity': return !!p.community&&isXCommunity({url:p.community})||xCommunities(p).length>0;
+    case 'xprofile': return !!profile(p);
+    case 'top': return !!profile(p)&&(Number(p.marketCap)>=1000000||Number(p.liquidity)>=100000||Number(p.volume)>=250000);
+    case 'telegram': return telegramLinks(p).length>0;
+    case 'discord': return discordLinks(p).length>0;
+    default: return true;
+  }
+}
+function draw(){let q=el('q').value.toLowerCase(),age=el('age').value,sort=el('sort').value;let a=rows.filter(p=>matchesFilter(p)&&(!q||[p.name,p.symbol,p.address].some(v=>(v||'').toLowerCase().includes(q)))&&(age==='all'||age==='new'&&(!p.pairCreatedAt||Date.now()-p.pairCreatedAt<6048e5)||age==='old'&&p.pairCreatedAt&&Date.now()-p.pairCreatedAt>=6048e5));a.sort((x,y)=>sort==='liquidity'?y.liquidity-x.liquidity:sort==='newest'?y.discovered-x.discovered:y.volume-x.volume);
 el('total').textContent=rows.length;el('communities').textContent=rows.filter(p=>p.community||xCommunities(p).length>0).length;el('xprofiles').textContent=rows.filter(p=>!!profile(p)).length;el('shown').textContent=a.length+' projects';el('viewtitle').textContent=({all:'All discovered projects',found:'Projects with a saved community',check:'Projects to check',watch:'Your watchlist',dexcommunity:'Projects with community links',xcommunity:'Projects with X Community links',xprofile:'Projects with X profiles',top:'Established and high-visibility coins',telegram:'Telegram communities',discord:'Discord communities'})[filter]||'Projects';
 el('list').innerHTML=a.length?a.map(p=>{let xp=profile(p),xc=xCommunities(p),tg=telegramLinks(p),dc=discordLinks(p),s=state(p),age=p.pairCreatedAt?Math.floor((Date.now()-p.pairCreatedAt)/864e5)+'d old':'age unknown';return '<article class="card"><div class="cardhead"><img class="avatar" src="'+(url(p.icon)||'')+'" onerror="this.style.visibility=\'hidden\'"><div class="name"><b>'+esc(p.name)+'</b><span class="ticker">$'+esc(p.symbol)+' · '+age+'</span></div><span class="status '+(s==='found'?'found':s==='check'?'check':'')+'">'+(s==='found'?'X Community':s==='check'?'X profile only':'No X link found')+'</span></div><p class="desc">'+esc(p.description||'No project description available.')+'</p><div class="metrics"><div class="metric"><small>24H VOLUME</small><b>'+fmt(p.volume)+'</b></div><div class="metric"><small>LIQUIDITY</small><b>'+fmt(p.liquidity)+'</b></div><div class="metric"><small>FDV / CAP</small><b>'+fmt(p.marketCap)+'</b></div></div><div class="links">'+(p.community?'<a class="link community" target="_blank" rel="noopener" href="'+esc(p.community)+'">↗ Open X Community</a>':'')+(xp?'<a class="link" target="_blank" rel="noopener" href="'+esc(url(xp.url))+'">X profile ↗</a>':'')+xc.map(l=>'<a class="link community" target="_blank" rel="noopener" href="'+esc(url(l.url))+'">↗ X Community</a>').join('')+tg.map(l=>'<a class="link" target="_blank" rel="noopener" href="'+esc(url(l.url))+'">↗ Telegram</a>').join('')+dc.map(l=>'<a class="link" target="_blank" rel="noopener" href="'+esc(url(l.url))+'">↗ Discord</a>').join('')+dexCommunityLinks(p).filter(l=>!isXCommunity(l)&&!tg.includes(l)&&!dc.includes(l)).map(l=>'<a class="link community" target="_blank" rel="noopener" href="'+esc(url(l.url))+'">↗ '+esc(l.label||l.type||'DexScreener community')+'</a>').join('')+'<a class="link" target="_blank" rel="noopener" href="'+esc(p.url||'https://dexscreener.com/solana/'+p.address)+'">DexScreener ↗</a><button class="link" data-watch="'+p.address+'">'+(p.watch?'★ Saved':'☆ Watchlist')+'</button></div><details class="edit"><summary>Add or edit actual X Community link</summary><div class="field"><input id="community-'+p.address+'" value="'+esc(p.community)+'" placeholder="https://x.com/i/communities/…"><button data-save="'+p.address+'">Save</button></div><small class="notice">Paste the exact Community URL, not an X profile. Saved in this browser.</small></details></article>'}).join(''):'<div class="empty">No projects match these filters. Try another search or scan.</div>'}
 async function get(path){let r=await fetch(api+path);if(!r.ok)throw Error('API error '+r.status);return r.json()}
@@ -40,6 +86,6 @@ for(let i=0;i<addresses.length;i+=30){let chunk=addresses.slice(i,i+30);try{let 
 let old=saved(),fresh=[...merged.values()].map(x=>{let prev=rows.find(p=>p.address===x.tokenAddress)||{},pair=x.pair||{},meta=old[x.tokenAddress]||{};return {...prev,address:x.tokenAddress,name:pair.baseToken?.name||x.description||prev.name||x.tokenAddress.slice(0,7),symbol:pair.baseToken?.symbol||prev.symbol||'',description:x.description||prev.description||'',icon:x.icon||pair.info?.imageUrl||prev.icon||'',links:[...(prev.links||[]),...(x.links||[])].filter((l,i,a)=>l.url&&a.findIndex(z=>z.url===l.url)===i),url:pair.url||x.url||prev.url||'',discovered:prev.discovered||Date.now(),community:meta.community||prev.community||'',watch:meta.watch??prev.watch??false,volume:pair.volume?.h24||prev.volume||0,liquidity:pair.liquidity?.usd||prev.liquidity||0,marketCap:pair.marketCap||pair.fdv||prev.marketCap||0,pairCreatedAt:pair.pairCreatedAt||prev.pairCreatedAt||0}});
 let m=new Map(rows.map(p=>[p.address,p]));fresh.forEach(p=>{let prior=m.get(p.address);if(prior)p.watch=p.watch||prior.watch;m.set(p.address,p)});rows=[...m.values()];persist();el('last').textContent=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});el('state').textContent='Scan complete';el('notice').textContent='Scanned '+feedTokens.length+' profile-feed entries and '+pairResults.length+' market pairs across '+queries.length+' established-coin searches. Results are merged by token address; DexScreener coverage is not exhaustive.';draw()
 }catch(e){el('state').textContent='Scan unavailable';el('notice').textContent=e.message+'. Try again later; DexScreener public API access may be limited.'}finally{busy=false;el('scan').disabled=false}}
-el('scan').onclick=scan;el('q').oninput=draw;el('sort').onchange=draw;el('age').onchange=draw;document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');filter=b.dataset.f;draw()});el('list').onclick=e=>{let w=e.target.closest('[data-watch]');if(w){let p=rows.find(x=>x.address===w.dataset.watch);p.watch=!p.watch;persist();draw();return}let b=e.target.closest('[data-save]');if(b){let p=rows.find(x=>x.address===b.dataset.save),v=el('community-'+b.dataset.save).value.trim(),u=url(v);if(v&&!u){alert('Enter a valid URL.');return}if(u&&!/x\.com\/(i\/communities\/|communities\/)/i.test(u)){alert('Please paste an actual X Community URL, not a profile link.');return}p.community=u;persist();draw()}};draw();scan();setInterval(scan,300000);
+el('scan').onclick=scan;el('q').oninput=draw;el('sort').onchange=draw;el('age').onchange=draw;document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');filter=b.dataset.f;draw()});el('list').onclick=e=>{let w=e.target.closest('[data-watch]');if(w){let p=rows.find(x=>x.address===w.dataset.watch);p.watch=!p.watch;persist();draw();return}let b=e.target.closest('[data-save]');if(b){let p=rows.find(x=>x.address===b.dataset.save),v=el('community-'+b.dataset.save).value.trim(),u=url(v);if(v&&!u){alert('Enter a valid URL.');return}if(u&&!/x\.com\/(i\/communities\/|communities\/)/i.test(u)){alert('Please paste an actual X Community URL, not a profile link.');return}p.community=u;persist();draw()}};restoreCache();draw();scan();setInterval(scan,300000);
 </script>
 </body></html>
