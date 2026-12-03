@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 
 const API = "https://api.twitterapis.com";
 const DEX = "https://api.dexscreener.com";
-const KEY = (process.env.TWITTERAPIS_KEY || "").trim().replace(/^Bearer\\s+/i, "").replace(/^([\'"])(.*)\\1$/, "$2");
+const KEY = (process.env.TWITTERAPIS_KEY || "").trim().replace(/^Bearer\s+/i, "").replace(/^"(.*)"$|^'(.*)'$/, (_, doubleQuoted, singleQuoted) => doubleQuoted ?? singleQuoted);
 const MAX_PROFILES = Math.max(1, Math.min(250, Number(process.env.MAX_PROFILES || 250)));
 const MAX_SPEND_USD = Math.max(0.01, Math.min(0.40, Number(process.env.MAX_SPEND_USD || 0.40)));
 const READ_PRICE = 0.0008;
