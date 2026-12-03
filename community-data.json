@@ -1,6 +1,1223 @@
 {
   "version": 1,
-  "updatedAt": null,
-  "accounts": {},
-  "lastRun": null
+  "updatedAt": "2026-12-03T13:19:47.169Z",
+  "accounts": {
+    "abhinavxj": {
+      "handle": "AbhinavXJ",
+      "user": {
+        "id": "1663994484529717249",
+        "username": "AbhinavXJ",
+        "name": "abhinav (e/acc)",
+        "followersCount": 31409,
+        "profileUrl": "https://x.com/AbhinavXJ"
+      },
+      "projects": [
+        {
+          "address": "6fZGmytn9TRPUwMYAxehRNpbo7AFDsKGT7dsGBpupump",
+          "name": "jelliykitdotsite free website to all college students!",
+          "symbol": ""
+        }
+      ],
+      "checkedAt": "2026-12-03T13:18:07.565Z",
+      "status": "checked",
+      "communityPages": 1,
+      "communities": [
+        {
+          "id": "1502734040079687681",
+          "name": "React / NextJS Devs",
+          "description": "This community is to bring React and NextJS devs together. Share your knowledge and news here about React, NextJS, JavaScript, Web Dev and Web 3.0",
+          "url": "https://x.com/i/communities/1502734040079687681",
+          "memberCount": 16020,
+          "moderatorCount": 1,
+          "role": "Joined · role not confirmed",
+          "creator": {
+            "id": "3241383859",
+            "username": "sharjeelyunus",
+            "name": "Sharjeel Yunus"
+          },
+          "admin": {
+            "id": "3241383859",
+            "username": "sharjeelyunus",
+            "name": "Sharjeel Yunus"
+          },
+          "primaryTopic": "Software",
+          "joinPolicy": "Open",
+          "createdAt": 1647114689260
+        },
+        {
+          "id": "1699807431709041070",
+          "name": "Software Engineering",
+          "description": "A community for software engineers and aspiring ones.",
+          "url": "https://x.com/i/communities/1699807431709041070",
+          "memberCount": 249059,
+          "moderatorCount": 10,
+          "role": "Joined · role not confirmed",
+          "creator": {
+            "id": "1456631298383097861",
+            "username": "mjovanc",
+            "name": "Marcus"
+          },
+          "admin": {
+            "id": "1456631298383097861",
+            "username": "mjovanc",
+            "name": "Marcus"
+          },
+          "primaryTopic": "Software",
+          "joinPolicy": "Open",
+          "createdAt": 1694100647275
+        },
+        {
+          "id": "1493446837214187523",
+          "name": "Build in Public",
+          "description": "Share what you're working on. Get feedback. Help each other move forward. – Sponsored by bolt.new ⚡",
+          "url": "https://x.com/i/communities/1493446837214187523",
+          "memberCount": 271958,
+          "moderatorCount": 6,
+          "role": "Joined · role not confirmed",
+          "creator": {
+            "id": "641633",
+            "username": "marckohlbrugge",
+            "name": "Marc Köhlbrugge"
+          },
+          "admin": {
+            "id": "641633",
+            "username": "marckohlbrugge",
+            "name": "Marc Köhlbrugge"
+          },
+          "primaryTopic": "Entrepreneurship",
+          "joinPolicy": "Open",
+          "createdAt": 1644900447551
+        },
+        {
+          "id": "1685641800449462272",
+          "name": "Golang Insiders",
+          "description": "An exclusive club for keen Go enthusiasts to explore, learn, and grow. High quality content and friendly discussion only",
+          "url": "https://x.com/i/communities/1685641800449462272",
+          "memberCount": 11946,
+          "moderatorCount": 1,
+          "role": "Joined · role not confirmed",
+          "creator": {
+            "id": "123591924",
+            "username": "MattJamesBoyle",
+            "name": "Matt Boyle"
+          },
+          "admin": {
+            "id": "123591924",
+            "username": "MattJamesBoyle",
+            "name": "Matt Boyle"
+          },
+          "primaryTopic": "Software",
+          "joinPolicy": "RestrictedJoinRequestsRequireModeratorApproval",
+          "createdAt": 1690723297599
+        },
+        {
+          "id": "1471580197908586507",
+          "name": "Startup Community",
+          "description": "The #1 online community for helping startups succeed. Click for more —> www.startupasap.com",
+          "url": "https://x.com/i/communities/1471580197908586507",
+          "memberCount": 194944,
+          "moderatorCount": 10,
+          "role": "Joined · role not confirmed",
+          "creator": {
+            "id": "1274090521321930758",
+            "username": "StartupASAP",
+            "name": "Startup Community"
+          },
+          "admin": {
+            "id": "1274090521321930758",
+            "username": "StartupASAP",
+            "name": "Startup Community"
+          },
+          "primaryTopic": "Entrepreneurship",
+          "joinPolicy": "Open",
+          "createdAt": 1639687034477
+        },
+        {
+          "id": "1937187794922684588",
+          "name": "Quant Finance Community",
+          "description": "This community is open to all people who have interest in quant,finance and trading.",
+          "url": "https://x.com/i/communities/1937187794922684588",
+          "memberCount": 3321,
+          "moderatorCount": 1,
+          "role": "Joined · role not confirmed",
+          "creator": {
+            "id": "1718335248612667392",
+            "username": "PriyanshuP1405",
+            "name": "Priyanshu Priyank"
+          },
+          "admin": {
+            "id": "1718335248612667392",
+            "username": "PriyanshuP1405",
+            "name": "Priyanshu Priyank"
+          },
+          "primaryTopic": "",
+          "joinPolicy": "Open",
+          "createdAt": 1750696536183
+        },
+        {
+          "id": "1471178821906821122",
+          "name": "Java",
+          "description": "Java community at Twitter",
+          "url": "https://x.com/i/communities/1471178821906821122",
+          "memberCount": 28602,
+          "moderatorCount": 2,
+          "role": "Joined · role not confirmed",
+          "creator": {
+            "id": "12387972",
+            "username": "arungupta",
+            "name": "Arun Gupta"
+          },
+          "admin": {
+            "id": "12387972",
+            "username": "arungupta",
+            "name": "Arun Gupta"
+          },
+          "primaryTopic": "Software",
+          "joinPolicy": "Open",
+          "createdAt": 1639591338982
+        },
+        {
+          "id": "1638354269777666049",
+          "name": "Twitter Gym community",
+          "description": "For people who workout share tips and ideas No Negativity",
+          "url": "https://x.com/i/communities/1638354269777666049",
+          "memberCount": 39109,
+          "moderatorCount": 23,
+          "role": "Joined · role not confirmed",
+          "creator": {
+            "id": "1415160761748541451",
+            "username": "OvOBrezzzy",
+            "name": "𝗕𝗿𝗲𝗲𝘇𝘆’🦉"
+          },
+          "admin": {
+            "id": "1415160761748541451",
+            "username": "OvOBrezzzy",
+            "name": "𝗕𝗿𝗲𝗲𝘇𝘆’🦉"
+          },
+          "primaryTopic": "Health & Fitness",
+          "joinPolicy": "Open",
+          "createdAt": 1679449071726
+        },
+        {
+          "id": "1927084198482899052",
+          "name": "Dedsec",
+          "description": "Build . Ship . Repeat",
+          "url": "https://x.com/i/communities/1927084198482899052",
+          "memberCount": 754,
+          "moderatorCount": 2,
+          "role": "Joined · role not confirmed",
+          "creator": {
+            "id": "1574071111519961088",
+            "username": "Abhinavstwt",
+            "name": "Abhinav"
+          },
+          "admin": {
+            "id": "1574071111519961088",
+            "username": "Abhinavstwt",
+            "name": "Abhinav"
+          },
+          "primaryTopic": "Technology",
+          "joinPolicy": "Open",
+          "createdAt": 1748287651071
+        },
+        {
+          "id": "1966214267428024753",
+          "name": "Grind Nation",
+          "description": "Tech grind unfiltered",
+          "url": "https://x.com/i/communities/1966214267428024753",
+          "memberCount": 5325,
+          "moderatorCount": 15,
+          "role": "Joined · role not confirmed",
+          "creator": {
+            "id": "1869389793748013057",
+            "username": "d4rsh_tw",
+            "name": "D4rsh🦅"
+          },
+          "admin": {
+            "id": "1869389793748013057",
+            "username": "d4rsh_tw",
+            "name": "D4rsh🦅"
+          },
+          "primaryTopic": "",
+          "joinPolicy": "Open",
+          "createdAt": 1757616986508
+        },
+        {
+          "id": "1967947526599790861",
+          "name": "Peak Engineering",
+          "description": "Seen an engineering marvel that blew your mind, or built one yourself? Share it and let’s celebrate what true engineering is.",
+          "url": "https://x.com/i/communities/1967947526599790861",
+          "memberCount": 2516,
+          "moderatorCount": 5,
+          "role": "Creator & admin",
+          "creator": {
+            "id": "1663994484529717249",
+            "username": "AbhinavXJ",
+            "name": "abhinav (e/acc)"
+          },
+          "admin": {
+            "id": "1663994484529717249",
+            "username": "AbhinavXJ",
+            "name": "abhinav (e/acc)"
+          },
+          "primaryTopic": "",
+          "joinPolicy": "Open",
+          "createdAt": 1758030227698
+        },
+        {
+          "id": "1957844073156603930",
+          "name": "Hive",
+          "description": "To praise the State for the glorious work it does under the Mandate of Heaven.",
+          "url": "https://x.com/i/communities/1957844073156603930",
+          "memberCount": 207,
+          "moderatorCount": 2,
+          "role": "Joined · role not confirmed",
+          "creator": {
+            "id": "1616024261671673857",
+            "username": "StillTypeWritin",
+            "name": "StillTypeWriting"
+          },
+          "admin": {
+            "id": "1616024261671673857",
+            "username": "StillTypeWritin",
+            "name": "StillTypeWriting"
+          },
+          "primaryTopic": "",
+          "joinPolicy": "Open",
+          "createdAt": 1755621376684
+        },
+        {
+          "id": "1979544826384388487",
+          "name": "theantijobboard",
+          "description": "jobs that don't exist on the internet yet",
+          "url": "https://x.com/i/communities/1979544826384388487",
+          "memberCount": 131,
+          "moderatorCount": 1,
+          "role": "Joined · role not confirmed",
+          "creator": {
+            "id": "1903168924382085120",
+            "username": "theantijobboard",
+            "name": "The Anti Job Board"
+          },
+          "admin": {
+            "id": "1903168924382085120",
+            "username": "theantijobboard",
+            "name": "The Anti Job Board"
+          },
+          "primaryTopic": "Software",
+          "joinPolicy": "RestrictedJoinRequestsRequireModeratorApproval",
+          "createdAt": 1760795239434
+        },
+        {
+          "id": "1488952693443997701",
+          "name": "Web Developers",
+          "description": "Community",
+          "url": "https://x.com/i/communities/1488952693443997701",
+          "memberCount": 117658,
+          "moderatorCount": 6,
+          "role": "Joined · role not confirmed",
+          "creator": {
+            "id": "202982523",
+            "username": "denicmarko",
+            "name": "Marko Denic"
+          },
+          "admin": {
+            "id": "202982523",
+            "username": "denicmarko",
+            "name": "Marko Denic"
+          },
+          "primaryTopic": "Software",
+          "joinPolicy": "Open",
+          "createdAt": 1643828960181
+        },
+        {
+          "id": "1995206086736191817",
+          "name": "Competitive Programmers",
+          "description": "Contest discussions and more",
+          "url": "https://x.com/i/communities/1995206086736191817",
+          "memberCount": 1275,
+          "moderatorCount": 2,
+          "role": "Joined · role not confirmed",
+          "creator": {
+            "id": "1820014055525916672",
+            "username": "who_shiv4m",
+            "name": "Be Shivam"
+          },
+          "admin": {
+            "id": "1820014055525916672",
+            "username": "who_shiv4m",
+            "name": "Be Shivam"
+          },
+          "primaryTopic": "",
+          "joinPolicy": "Open",
+          "createdAt": 1764529174874
+        }
+      ]
+    },
+    "acedatacloud": {
+      "handle": "acedatacloud",
+      "user": {
+        "id": "1785493267485954049",
+        "username": "acedatacloud",
+        "name": "AceDataCloud",
+        "followersCount": 5621,
+        "profileUrl": "https://x.com/acedatacloud"
+      },
+      "projects": [
+        {
+          "address": "GnHpRsrcyfHSMZNzmpjAzTFQA26vnbRMzbKQ11ZKpump",
+          "name": "Ace Data Cloud",
+          "symbol": "ACE"
+        }
+      ],
+      "checkedAt": "2026-12-03T13:18:09.098Z",
+      "status": "checked",
+      "communityPages": 1,
+      "communities": [
+        {
+          "id": "2003719297793950097",
+          "name": "Ace Data Cloud",
+          "description": "Official community for Ace Data Cloud. For platform updates, launches, ecosystem news, and community discussions across our cloud services.",
+          "url": "https://x.com/i/communities/2003719297793950097",
+          "memberCount": 207,
+          "moderatorCount": 2,
+          "role": "Creator & admin",
+          "creator": {
+            "id": "1785493267485954049",
+            "username": "acedatacloud",
+            "name": "AceDataCloud"
+          },
+          "admin": {
+            "id": "1785493267485954049",
+            "username": "acedatacloud",
+            "name": "AceDataCloud"
+          },
+          "primaryTopic": "Artificial Intelligence",
+          "joinPolicy": "Open",
+          "createdAt": 1766558882559
+        }
+      ]
+    },
+    "basketdotxyz": {
+      "handle": "Basketdotxyz",
+      "user": {
+        "id": "2119920982076907521",
+        "username": "Basketdotxyz",
+        "name": "Basket",
+        "followersCount": 1998,
+        "profileUrl": "https://x.com/Basketdotxyz"
+      },
+      "projects": [
+        {
+          "address": "3Tg6YnNrfPdFfsY14MaNsDMWLseAyrUDS3myJtbaJN6f",
+          "name": "Basket",
+          "symbol": "BASKET"
+        }
+      ],
+      "checkedAt": "2026-12-03T13:18:10.487Z",
+      "status": "checked",
+      "communityPages": 1,
+      "communities": []
+    },
+    "bigsteppacoin": {
+      "handle": "bigsteppacoin",
+      "user": {
+        "id": "2122177450608148481",
+        "username": "bigsteppacoin",
+        "name": "big steppa",
+        "followersCount": 57,
+        "profileUrl": "https://x.com/bigsteppacoin"
+      },
+      "projects": [
+        {
+          "address": "6StXSU7RvsbuwNG2gPw7nmu2UTVM3ZD2aewHA7fMpump",
+          "name": "big steppa",
+          "symbol": "steppa"
+        }
+      ],
+      "checkedAt": "2026-12-03T13:18:11.920Z",
+      "status": "checked",
+      "communityPages": 1,
+      "communities": [
+        {
+          "id": "1971288376352325861",
+          "name": "big steppa",
+          "description": "$steppa 6StXSU7RvsbuwNG2gPw7nmu2UTVM3ZD2aewHA7fMpump",
+          "url": "https://x.com/i/communities/1971288376352325861",
+          "memberCount": 283,
+          "moderatorCount": 3,
+          "role": "Joined · role not confirmed",
+          "creator": {
+            "id": "1845974820829196288",
+            "username": "60zionklb",
+            "name": "Mesna"
+          },
+          "admin": {
+            "id": "1845974820829196288",
+            "username": "60zionklb",
+            "name": "Mesna"
+          },
+          "primaryTopic": "",
+          "joinPolicy": "Open",
+          "createdAt": 1758826748349
+        }
+      ]
+    },
+    "bonk_inu": {
+      "handle": "bonk_inu",
+      "user": {
+        "id": "1553567565577854976",
+        "username": "bonk_inu",
+        "name": "BONK!!!",
+        "followersCount": 449677,
+        "profileUrl": "https://x.com/bonk_inu"
+      },
+      "projects": [
+        {
+          "address": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+          "name": "Bonk",
+          "symbol": "Bonk"
+        }
+      ],
+      "checkedAt": "2026-12-03T13:18:13.244Z",
+      "status": "checked",
+      "communityPages": 1,
+      "communities": []
+    },
+    "bruhvengersfun": {
+      "handle": "bruhvengersfun",
+      "projects": [
+        {
+          "address": "PgFtGGquvnv2zEkjG2N2QPvBTBrafuExGYEqahRpump",
+          "name": "Even superheroes have bad days. **$BRUH — The Bruhvengers** is a meme narrative inspired by the public exchanges between Elon Musk and CZ, reimagining two of crypto and tech's most recognizable figures as a completely exhausted superhero duo. Now, we have Jensen Huang in the team.",
+          "symbol": ""
+        }
+      ],
+      "checkedAt": "2026-12-03T13:19:07.672Z",
+      "status": "lookup_error",
+      "communities": [],
+      "error": "Upstream request to X failed with no response (transport/proxy error); the account was briefly benched. Retry shortly."
+    },
+    "bunkerpadsol": {
+      "handle": "BunkerPadSol",
+      "user": {
+        "id": "2128456926757572608",
+        "username": "BunkerPadSol",
+        "name": "BunkerPad",
+        "followersCount": 13,
+        "profileUrl": "https://x.com/BunkerPadSol"
+      },
+      "projects": [
+        {
+          "address": "6euiMba4aXULSgb8JDwhyqRd3UXqNe9kuA6fectKV9ZK",
+          "name": "Quantum safe developer fees, secured by hash signatures.",
+          "symbol": ""
+        }
+      ],
+      "checkedAt": "2026-12-03T13:19:10.135Z",
+      "status": "checked",
+      "communityPages": 1,
+      "communities": []
+    },
+    "buttensoronsol": {
+      "handle": "Buttensoronsol",
+      "user": {
+        "id": "2038064819429875712",
+        "username": "Buttensoronsol",
+        "name": "Buttensor",
+        "followersCount": 92,
+        "profileUrl": "https://x.com/Buttensoronsol"
+      },
+      "projects": [
+        {
+          "address": "2pouN3by7twkiZGy5aEKYUpf78ALDpKRTNu2WsQkpkqt",
+          "name": "Buttensor",
+          "symbol": "BUTT"
+        }
+      ],
+      "checkedAt": "2026-12-03T13:19:12.044Z",
+      "status": "checked",
+      "communityPages": 1,
+      "communities": []
+    },
+    "cartoonmoney_ai": {
+      "handle": "cartoonmoney_ai",
+      "user": {
+        "id": "2105081091279187968",
+        "username": "cartoonmoney_ai",
+        "name": "Cartoon Money",
+        "followersCount": 1712,
+        "profileUrl": "https://x.com/cartoonmoney_ai"
+      },
+      "projects": [
+        {
+          "address": "DtcicPCKTKeAh7TDEzTym3hXeoHAoMiBdYJhMYxZpump",
+          "name": "Someone asked AI to build a game the entire crypto space would love. So it recreated the crypto world for us to own. 🪙 Built & controlled by Agentic AI.",
+          "symbol": ""
+        }
+      ],
+      "checkedAt": "2026-12-03T13:19:14.727Z",
+      "status": "checked",
+      "communityPages": 1,
+      "communities": []
+    },
+    "catloki_coin": {
+      "handle": "catloki_coin",
+      "projects": [
+        {
+          "address": "9YJN9DVpujzEA2smVVLeS5PA7Kkz67yA3JAHwFuNX91K",
+          "name": "CATLOKI",
+          "symbol": "CLOKI"
+        }
+      ],
+      "checkedAt": "2026-12-03T13:19:15.637Z",
+      "status": "lookup_error",
+      "communities": [],
+      "error": "The requested resource was not found."
+    },
+    "catwifblunt": {
+      "handle": "catwifblunt",
+      "user": {
+        "id": "2127673705803493376",
+        "username": "catwifblunt",
+        "name": "catwifblunt",
+        "followersCount": 44,
+        "profileUrl": "https://x.com/catwifblunt"
+      },
+      "projects": [
+        {
+          "address": "CGKAZKWmVzXMEPoTQCtAi6cBKpk7iZ3wADMopwe2pump",
+          "name": "catwifblunt",
+          "symbol": "wif"
+        }
+      ],
+      "checkedAt": "2026-12-03T13:19:17.390Z",
+      "status": "checked",
+      "communityPages": 1,
+      "communities": []
+    },
+    "circuitsol": {
+      "handle": "CircuitSOL",
+      "user": {
+        "id": "2070592936753156096",
+        "username": "CircuitSOL",
+        "name": "Circuit",
+        "followersCount": 77,
+        "profileUrl": "https://x.com/CircuitSOL"
+      },
+      "projects": [
+        {
+          "address": "HygNWegGFjQqNMCsQmXbFgr3ViybkEN6fQtmvLXVXJmd",
+          "name": "Circuit",
+          "symbol": "Circuit"
+        }
+      ],
+      "checkedAt": "2026-12-03T13:19:20.267Z",
+      "status": "checked",
+      "communityPages": 1,
+      "communities": []
+    },
+    "coinbase": {
+      "handle": "coinbase",
+      "user": {
+        "id": "574032254",
+        "username": "coinbase",
+        "name": "Coinbase 🛡️",
+        "followersCount": 7153794,
+        "profileUrl": "https://x.com/coinbase"
+      },
+      "projects": [
+        {
+          "address": "cbbtcf3aa214zXHbiAZQwf4122FBYbraNdFqgw4iMij",
+          "name": "Coinbase Wrapped BTC",
+          "symbol": "cbBTC"
+        }
+      ],
+      "checkedAt": "2026-12-03T13:19:23.618Z",
+      "status": "checked",
+      "communityPages": 1,
+      "communities": []
+    },
+    "collector_crypt": {
+      "handle": "Collector_Crypt",
+      "user": {
+        "id": "1488914036607623170",
+        "username": "Collector_Crypt",
+        "name": "Collector Crypt",
+        "followersCount": 101681,
+        "profileUrl": "https://x.com/Collector_Crypt"
+      },
+      "projects": [
+        {
+          "address": "CARDSccUMFKoPRZxt5vt3ksUbxEFEcnZ3H2pd3dKxYjp",
+          "name": "Collector Crypt",
+          "symbol": "CARDS"
+        }
+      ],
+      "checkedAt": "2026-12-03T13:19:27.823Z",
+      "status": "checked",
+      "communityPages": 1,
+      "communities": [
+        {
+          "id": "1811692731909259498",
+          "name": "Blinks",
+          "description": "Discover and share amazing blinks",
+          "url": "https://x.com/i/communities/1811692731909259498",
+          "memberCount": 5105,
+          "moderatorCount": 6,
+          "role": "Joined · role not confirmed",
+          "creator": {
+            "id": "1042653228234682368",
+            "username": "iirfan",
+            "name": "Irfan"
+          },
+          "admin": {
+            "id": "1042653228234682368",
+            "username": "iirfan",
+            "name": "Irfan"
+          },
+          "primaryTopic": "",
+          "joinPolicy": "Open",
+          "createdAt": 1720776181569
+        }
+      ]
+    },
+    "cosmobotsol": {
+      "handle": "cosmobotsol",
+      "user": {
+        "id": "2116972401665708032",
+        "username": "cosmobotsol",
+        "name": "Cosmobot",
+        "followersCount": 110,
+        "profileUrl": "https://x.com/cosmobotsol"
+      },
+      "projects": [
+        {
+          "address": "CzJcUEJWPEVSsGk4izHpnUcBoWetutJztG336mpQAwcB",
+          "name": "Prompted for the moon. I took it literally. Cosmobot is the AI astronaut meme coin on Solana.\n\nFair launch on PumpFun. Fixed supply 1,000,000,000. No presale. Mint and freeze authority disabled. 3% locked until 3 Dec 2027. The team never DMs first and never asks for your wallet, seed or payment.\n\nEntertainment only. Not financial advice.",
+          "symbol": ""
+        }
+      ],
+      "checkedAt": "2026-12-03T13:19:30.017Z",
+      "status": "checked",
+      "communityPages": 1,
+      "communities": []
+    },
+    "cto_popcat": {
+      "handle": "cto_popcat",
+      "user": {
+        "id": "1812900850433511424",
+        "username": "cto_popcat",
+        "name": "$popcat dto",
+        "followersCount": 64,
+        "profileUrl": "https://x.com/cto_popcat"
+      },
+      "projects": [
+        {
+          "address": "9xyMQCsGAvs6oZS3vhH9dNMb3R3ToWU8A3dvQhyHpump",
+          "name": "Popcat",
+          "symbol": "POPCAT"
+        }
+      ],
+      "checkedAt": "2026-12-03T13:19:32.204Z",
+      "status": "checked",
+      "communityPages": 1,
+      "communities": []
+    },
+    "darkfarms1": {
+      "handle": "Darkfarms1",
+      "user": {
+        "id": "1362045599638503427",
+        "username": "Darkfarms1",
+        "name": "Darkfarms㊙️",
+        "followersCount": 175698,
+        "profileUrl": "https://x.com/Darkfarms1"
+      },
+      "projects": [
+        {
+          "address": "ukHH6c7mMyiWCf1b9pnWe25TSpkDDt3H5pQZgZ74J82",
+          "name": "BOOK OF MEME",
+          "symbol": "BOME"
+        }
+      ],
+      "checkedAt": "2026-12-03T13:19:34.536Z",
+      "status": "checked",
+      "communityPages": 1,
+      "communities": [
+        {
+          "id": "1516072584944787459",
+          "name": "Darkfarms",
+          "description": "Community for collectors of Darkfarms art",
+          "url": "https://x.com/i/communities/1516072584944787459",
+          "memberCount": 2,
+          "moderatorCount": 2,
+          "role": "Joined · role not confirmed",
+          "creator": {
+            "id": "1445434353056686087",
+            "username": "robotlovecoffee",
+            "name": "RLC 🤖❤️☕️"
+          },
+          "admin": {
+            "id": "1445434353056686087",
+            "username": "robotlovecoffee",
+            "name": "RLC 🤖❤️☕️"
+          },
+          "primaryTopic": "",
+          "joinPolicy": "RestrictedJoinRequestsRequireModeratorApproval",
+          "createdAt": 1650294846176
+        },
+        {
+          "id": "1866529509551288674",
+          "name": "Book of Meme",
+          "description": "BOME - an experimental project poised to redefine web3 culture by amalgamating memes, decentralized storage solutions, and degen shitcoin trading and gambling",
+          "url": "https://x.com/i/communities/1866529509551288674",
+          "memberCount": 728,
+          "moderatorCount": 4,
+          "role": "Joined · role not confirmed",
+          "creator": {
+            "id": "18953080",
+            "username": "SundayFundayLFG",
+            "name": "Sunday Funday㊙️"
+          },
+          "admin": {
+            "id": "18953080",
+            "username": "SundayFundayLFG",
+            "name": "Sunday Funday㊙️"
+          },
+          "primaryTopic": "",
+          "joinPolicy": "Open",
+          "createdAt": 1733850288184
+        }
+      ]
+    },
+    "degodsnft": {
+      "handle": "DeGodsNFT",
+      "projects": [
+        {
+          "address": "degod39zqQWzpG6h4b7SJLLTCFE6FeZnZD8BwHBFxaN",
+          "name": "degod",
+          "symbol": "degod"
+        }
+      ],
+      "checkedAt": "2026-12-03T13:19:34.848Z",
+      "status": "lookup_error",
+      "communities": [],
+      "error": "The requested resource was not found."
+    },
+    "dogwifcoin": {
+      "handle": "dogwifcoin",
+      "user": {
+        "id": "1650331044971773952",
+        "username": "dogwifcoin",
+        "name": "dogwifcoin",
+        "followersCount": 140966,
+        "profileUrl": "https://x.com/dogwifcoin"
+      },
+      "projects": [
+        {
+          "address": "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm",
+          "name": "dogwifhat",
+          "symbol": "$WIF"
+        }
+      ],
+      "checkedAt": "2026-12-03T13:19:36.063Z",
+      "status": "checked",
+      "communityPages": 1,
+      "communities": [
+        {
+          "id": "1814000998945579465",
+          "name": "WIF Degens",
+          "description": "hat tech on top",
+          "url": "https://x.com/i/communities/1814000998945579465",
+          "memberCount": 471,
+          "moderatorCount": 1,
+          "role": "Joined · role not confirmed",
+          "creator": null,
+          "admin": null,
+          "primaryTopic": "",
+          "joinPolicy": "Open",
+          "createdAt": 1721326515316
+        }
+      ]
+    },
+    "dollardreamyt": {
+      "handle": "DollarDreamYT",
+      "user": {
+        "id": "1463696875",
+        "username": "DollarDreamYT",
+        "name": "DollarDream",
+        "followersCount": 855,
+        "profileUrl": "https://x.com/DollarDreamYT"
+      },
+      "projects": [
+        {
+          "address": "2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo",
+          "name": "PayPal USD",
+          "symbol": "PYUSD"
+        }
+      ],
+      "checkedAt": "2026-12-03T13:19:37.746Z",
+      "status": "checked",
+      "communityPages": 1,
+      "communities": [
+        {
+          "id": "1829041731444056127",
+          "name": "Motivation Community",
+          "description": "Time to give solana some $motivation - 6NK9tUwu84T7S3bCQx3a8e7Y4gQXjSpuDr9sKccSpump",
+          "url": "https://x.com/i/communities/1829041731444056127",
+          "memberCount": 147,
+          "moderatorCount": 2,
+          "role": "Creator & admin",
+          "creator": {
+            "id": "1463696875",
+            "username": "DollarDreamYT",
+            "name": "DollarDream"
+          },
+          "admin": {
+            "id": "1463696875",
+            "username": "DollarDreamYT",
+            "name": "DollarDream"
+          },
+          "primaryTopic": "",
+          "joinPolicy": "Open",
+          "createdAt": 1724912505388
+        },
+        {
+          "id": "1843893611064176767",
+          "name": "Your mom $YOURMOM CTO",
+          "description": "Shilled by Satoshi himself",
+          "url": "https://x.com/i/communities/1843893611064176767",
+          "memberCount": 975,
+          "moderatorCount": 1,
+          "role": "Joined · role not confirmed",
+          "creator": {
+            "id": "1056431300083703808",
+            "username": "nySportsTalkSOL",
+            "name": "NYSportsTalk.sol"
+          },
+          "admin": {
+            "id": "1056431300083703808",
+            "username": "nySportsTalkSOL",
+            "name": "NYSportsTalk.sol"
+          },
+          "primaryTopic": "Finance",
+          "joinPolicy": "Open",
+          "createdAt": 1728453469423
+        },
+        {
+          "id": "1855241090711830860",
+          "name": "Jam Cat Community",
+          "description": "Shilling and Jamming Ca: 51zudBR4NmATG35goida4dLQH5YPn9k8hVkLcizNpump",
+          "url": "https://x.com/i/communities/1855241090711830860",
+          "memberCount": 479,
+          "moderatorCount": 3,
+          "role": "Joined · role not confirmed",
+          "creator": {
+            "id": "1183704058999312384",
+            "username": "danj4k",
+            "name": "Dani"
+          },
+          "admin": {
+            "id": "1183704058999312384",
+            "username": "danj4k",
+            "name": "Dani"
+          },
+          "primaryTopic": "",
+          "joinPolicy": "Open",
+          "createdAt": 1731158919398
+        },
+        {
+          "id": "1866407217596924090",
+          "name": "YUMI NEW DOGE",
+          "description": "",
+          "url": "https://x.com/i/communities/1866407217596924090",
+          "memberCount": 532,
+          "moderatorCount": 5,
+          "role": "Joined · role not confirmed",
+          "creator": null,
+          "admin": null,
+          "primaryTopic": "",
+          "joinPolicy": "Open",
+          "createdAt": 1733821131507
+        },
+        {
+          "id": "1917984369710645466",
+          "name": "Boop Dog | Cult",
+          "description": "A cult of boop dog enjoyoors G3MppeiNBwopyiAADX72ed8ch29h6ScJePgyuCyboop",
+          "url": "https://x.com/i/communities/1917984369710645466",
+          "memberCount": 97,
+          "moderatorCount": 2,
+          "role": "Creator & admin",
+          "creator": {
+            "id": "1463696875",
+            "username": "DollarDreamYT",
+            "name": "DollarDream"
+          },
+          "admin": {
+            "id": "1463696875",
+            "username": "DollarDreamYT",
+            "name": "DollarDream"
+          },
+          "primaryTopic": "",
+          "joinPolicy": "Open",
+          "createdAt": 1746118082825
+        },
+        {
+          "id": "1919613396925735044",
+          "name": "$CHUCHO",
+          "description": "H2hBV3Cs6HxntWMcznSz1yy2DoUyqVt6Jhtd6PZMpump",
+          "url": "https://x.com/i/communities/1919613396925735044",
+          "memberCount": 115,
+          "moderatorCount": 2,
+          "role": "Joined · role not confirmed",
+          "creator": {
+            "id": "1363142145801031680",
+            "username": "spicycrypto420",
+            "name": "?"
+          },
+          "admin": {
+            "id": "1363142145801031680",
+            "username": "spicycrypto420",
+            "name": "?"
+          },
+          "primaryTopic": "",
+          "joinPolicy": "Open",
+          "createdAt": 1746506473180
+        },
+        {
+          "id": "1936120632762417162",
+          "name": "Gorbagana Mafia",
+          "description": "Meme to momentum",
+          "url": "https://x.com/i/communities/1936120632762417162",
+          "memberCount": 6432,
+          "moderatorCount": 9,
+          "role": "Joined · role not confirmed",
+          "creator": {
+            "id": "1935878395973242880",
+            "username": "Gorbagana_chain",
+            "name": "Gorbagana Chain (trashnet arc)"
+          },
+          "admin": {
+            "id": "1935878395973242880",
+            "username": "Gorbagana_chain",
+            "name": "Gorbagana Chain (trashnet arc)"
+          },
+          "primaryTopic": "Cryptocurrency",
+          "joinPolicy": "Open",
+          "createdAt": 1750442104892
+        },
+        {
+          "id": "1919068775178965467",
+          "name": "partyhats club",
+          "description": "BD3hwWCWEWMeGtGXgMHg37dLEcfyC6dFDbQVkdEDNUni",
+          "url": "https://x.com/i/communities/1919068775178965467",
+          "memberCount": 728,
+          "moderatorCount": 2,
+          "role": "Joined · role not confirmed",
+          "creator": {
+            "id": "1919035944033816576",
+            "username": "partyhatsclub",
+            "name": "partyhats"
+          },
+          "admin": {
+            "id": "1919035944033816576",
+            "username": "partyhatsclub",
+            "name": "partyhats"
+          },
+          "primaryTopic": "",
+          "joinPolicy": "Open",
+          "createdAt": 1746376625239
+        },
+        {
+          "id": "1952491205519949904",
+          "name": "Bonkinals 🐕",
+          "description": "1,000 Bonkinal NFTs. A Pixel-Perfect Collection powered by LetsBonk & MPL-404 Hybrid Technology",
+          "url": "https://x.com/i/communities/1952491205519949904",
+          "memberCount": 48,
+          "moderatorCount": 1,
+          "role": "Joined · role not confirmed",
+          "creator": {
+            "id": "1951040846125580288",
+            "username": "bonkinals",
+            "name": "Bonkinals | Bonk-404 Collection 🐶"
+          },
+          "admin": {
+            "id": "1951040846125580288",
+            "username": "bonkinals",
+            "name": "Bonkinals | Bonk-404 Collection 🐶"
+          },
+          "primaryTopic": "",
+          "joinPolicy": "Open",
+          "createdAt": 1754345153587
+        },
+        {
+          "id": "1982995714461323705",
+          "name": "Monarch Community",
+          "description": "The realm of Monarch enriches its members. wt9bhEHxESab7keDv3F4Wvkzk3pgbZntcG7wniJMRCH",
+          "url": "https://x.com/i/communities/1982995714461323705",
+          "memberCount": 6,
+          "moderatorCount": 1,
+          "role": "Joined · role not confirmed",
+          "creator": {
+            "id": "1982972036973723648",
+            "username": "mrchsol",
+            "name": "Monarch | Regal Economics"
+          },
+          "admin": {
+            "id": "1982972036973723648",
+            "username": "mrchsol",
+            "name": "Monarch | Regal Economics"
+          },
+          "primaryTopic": "",
+          "joinPolicy": "Open",
+          "createdAt": 1761617995266
+        },
+        {
+          "id": "2001369090838139281",
+          "name": "Theoriq",
+          "description": "CA:",
+          "url": "https://x.com/i/communities/2001369090838139281",
+          "memberCount": 159,
+          "moderatorCount": 1,
+          "role": "Joined · role not confirmed",
+          "creator": {
+            "id": "997973338134900737",
+            "username": "OvolsNFT",
+            "name": "Ovols"
+          },
+          "admin": {
+            "id": "997973338134900737",
+            "username": "OvolsNFT",
+            "name": "Ovols"
+          },
+          "primaryTopic": "",
+          "joinPolicy": "Open",
+          "createdAt": 1765998549555
+        }
+      ]
+    },
+    "doomcat_sol": {
+      "handle": "DoomCat_sol",
+      "user": {
+        "id": "1922943749832966150",
+        "username": "DoomCat_sol",
+        "name": "Doom Cat",
+        "followersCount": 91,
+        "profileUrl": "https://x.com/DoomCat_sol"
+      },
+      "projects": [
+        {
+          "address": "6e8ytBjL9aDYLthGzcjb3hegdXnSdb8SrKmpfwkVpump",
+          "name": "avengers doomsCat\nThe multiverse is collapsing. Heroes will fall. One cat, nine lives, absolute power. $DOOMCAT — The final boss of Solana. Doom is inevitable.",
+          "symbol": ""
+        }
+      ],
+      "checkedAt": "2026-12-03T13:19:38.886Z",
+      "status": "checked",
+      "communityPages": 1,
+      "communities": []
+    },
+    "driftprotocol": {
+      "handle": "DriftProtocol",
+      "projects": [
+        {
+          "address": "DriFtupJYLTosbwoN8koMbEYSx54aFAVLddWsbksjwg7",
+          "name": "Drift",
+          "symbol": "DRIFT"
+        }
+      ],
+      "checkedAt": "2026-12-03T13:19:40.029Z",
+      "status": "lookup_error",
+      "communities": [],
+      "error": "The requested resource was not found."
+    },
+    "fartboy_cto": {
+      "handle": "FARTBOY_CTO",
+      "user": {
+        "id": "1848345625273798656",
+        "username": "FARTBOY_CTO",
+        "name": "FARTBOY💨",
+        "followersCount": 9039,
+        "profileUrl": "https://x.com/FARTBOY_CTO"
+      },
+      "projects": [
+        {
+          "address": "y1AZt42vceCmStjW4zetK3VoNarC1VxJ5iDjpiupump",
+          "name": "FARTBOY",
+          "symbol": "FARTBOY"
+        }
+      ],
+      "checkedAt": "2026-12-03T13:19:41.786Z",
+      "status": "checked",
+      "communityPages": 1,
+      "communities": []
+    },
+    "fartcoinofsol": {
+      "handle": "FartCoinOfSOL",
+      "projects": [
+        {
+          "address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+          "name": "Fartcoin ",
+          "symbol": "Fartcoin "
+        }
+      ],
+      "checkedAt": "2026-12-03T13:19:44.866Z",
+      "status": "lookup_error",
+      "communities": [],
+      "error": "X returned a response for this community that this API does not recognise. This is a parser gap on our side, not a problem with the id you supplied, and it has been logged. Retrying will not help."
+    },
+    "fartcointrees": {
+      "handle": "FARTCOINtrees",
+      "user": {
+        "id": "2060754481055232002",
+        "username": "FARTCOINtrees",
+        "name": "FARTCOIN",
+        "followersCount": 329,
+        "profileUrl": "https://x.com/FARTCOINtrees"
+      },
+      "projects": [
+        {
+          "address": "HnXDnwTa68tRhLRZdJkVRLAeYrUkCYgFgDavtwD1pump",
+          "name": "Fartcoin",
+          "symbol": "Fartcoin"
+        }
+      ],
+      "checkedAt": "2026-12-03T13:19:46.989Z",
+      "status": "checked",
+      "communityPages": 1,
+      "communities": [
+        {
+          "id": "1928909703746134405",
+          "name": "$FARTCOIN Community",
+          "description": "Pushing $FARTCOIN to the moon to save the Earth. One tree at a time. Trading fees redirected to @RainforestUS by @andyayrey",
+          "url": "https://x.com/i/communities/1928909703746134405",
+          "memberCount": 110,
+          "moderatorCount": 3,
+          "role": "Joined · role not confirmed",
+          "creator": {
+            "id": "1928767254281498624",
+            "username": "repostthecatsol",
+            "name": "Fartcoin CM"
+          },
+          "admin": {
+            "id": "1928767254281498624",
+            "username": "repostthecatsol",
+            "name": "Fartcoin CM"
+          },
+          "primaryTopic": "",
+          "joinPolicy": "Open",
+          "createdAt": 1748722885442
+        }
+      ]
+    }
+  },
+  "lastRun": {
+    "discoveredProfiles": 108,
+    "newlyCheckedProfiles": 20,
+    "cachedProfilesSkipped": 0,
+    "failedProfiles": 5,
+    "attemptedApiCalls": 47,
+    "startingCredits": 0.5164,
+    "spendCeiling": 0.04
+  }
 }
