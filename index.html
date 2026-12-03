@@ -145,7 +145,7 @@ async function scan(){
   rows=[...combined.values()];
   persist();
 
-  drawSourcePills(null);
+  el('sourcePills').innerHTML='<span class="source-pill">Discovery snapshot: '+incoming.length+' projects</span><span class="source-pill">Updated: '+(refreshedAt?esc(refreshedAt.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})):'recently')+'</span><span class="source-pill">Trending/New pages: open DexScreener tabs below</span>';
   el('last').textContent=refreshedAt?refreshedAt.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'Updated';
   el('state').textContent='Loaded '+incoming.length+' projects';
   el('notice').textContent='Loaded '+incoming.length+' Solana projects from the latest server snapshot ('+
