@@ -13,14 +13,14 @@ const fmt=n=>!n?'—':n>=1e9?'$'+(n/1e9).toFixed(2)+'B':n>=1e6?'$'+(n/1e6).toFix
 const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const url=s=>{try{let u=new URL(s);return /^https?:$/.test(u.protocol)?u.href:''}catch{return ''}};
 const links=p=>(p.links||[]).filter(l=>url(l.url));
-const isXCommunity=l=>/https?:\\/\\/(www\\.)?(x\\.com|twitter\\.com)\\/(i\\/)?communities\\//i.test(l.url||'');
-const isXProfile=l=>/https?:\\/\\/(www\\.)?(x\\.com|twitter\\.com)\\//i.test(l.url||'')&&!isXCommunity(l)&&!/\\/(share|intent|search|hashtag)\\//i.test(l.url||'');
+const isXCommunity=l=>/https?:\/\/(www\.)?(x\.com|twitter\.com)\/(i\/)?communities\//i.test(l.url||'');
+const isXProfile=l=>/https?:\/\/(www\.)?(x\.com|twitter\.com)\//i.test(l.url||'')&&!isXCommunity(l)&&!\/(share|intent|search|hashtag)\//i.test(l.url||'');
 const profile=p=>links(p).find(isXProfile);
 const xCommunities=p=>links(p).filter(isXCommunity);
-const telegramLinks=p=>links(p).filter(l=>/t\\.me\\//i.test(l.url||'')||/telegram\\.me\\//i.test(l.url||''));
-const discordLinks=p=>links(p).filter(l=>/discord\\.(gg|com\\/invite)/i.test(l.url||''));
+const telegramLinks=p=>links(p).filter(l=>/t\.me\//i.test(l.url||'')||/telegram\.me\//i.test(l.url||''));
+const discordLinks=p=>links(p).filter(l=>/discord\.(gg|com\/invite)/i.test(l.url||''));
 const state=p=>p.community||xCommunities(p).length?'found':profile(p)?'check':'none';
-const dexCommunityLinks=p=>links(p).filter(l=>isXCommunity(l)||/discord\\.(gg|com\\/invite)|t\\.me\\/|telegram\\.me\\//i.test(l.url||''));
+const dexCommunityLinks=p=>links(p).filter(l=>isXCommunity(l)||/discord\.(gg|com\/invite)|t\.me\/|telegram\.me\//i.test(l.url||''));
 function saved(){try{return JSON.parse(localStorage.getItem(key)||'{}')}catch{return {}}}function persist(){localStorage.setItem(key,JSON.stringify(Object.fromEntries(rows.map(p=>[p.address,{community:p.community||'',watch:!!p.watch}]))))}
 function draw(){let q=el('q').value.toLowerCase(),age=el('age').value,sort=el('sort').value;let a=rows.filter(p=>(filter==='all'||filter==='found'&&state(p)==='found'||filter==='check'&&state(p)!=='found'||filter==='watch'&&p.watch||filter==='dexcommunity'&&dexCommunityLinks(p).length>0)&&(!q||[p.name,p.symbol,p.address].some(v=>(v||'').toLowerCase().includes(q)))&&(age==='all'||age==='new'&&(!p.pairCreatedAt||Date.now()-p.pairCreatedAt<6048e5)||age==='old'&&p.pairCreatedAt&&Date.now()-p.pairCreatedAt>=6048e5));a.sort((x,y)=>sort==='liquidity'?y.liquidity-x.liquidity:sort==='newest'?y.discovered-x.discovered:y.volume-x.volume);
 el('total').textContent=rows.length;el('communities').textContent=rows.filter(p=>p.community||xCommunities(p).length>0).length;el('xprofiles').textContent=rows.filter(p=>!!profile(p)).length;el('shown').textContent=a.length+' projects';el('viewtitle').textContent=({all:'All discovered projects',found:'Projects with a saved community',check:'Projects to check',watch:'Your watchlist',dexcommunity:'Projects with community links',xcommunity:'Projects with X Community links',xprofile:'Projects with X profiles',top:'Established and high-visibility coins',telegram:'Telegram communities',discord:'Discord communities'})[filter]||'Projects';
