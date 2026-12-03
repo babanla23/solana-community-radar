@@ -4,13 +4,14 @@ import WebSocket from "ws";
 const OUTPUT = "dexscreener-data.json";
 const USER_AGENT = "DEX Screener/2.0.852004 Mozilla/5.0 (Linux; Android 11; sdk_gphone_x86 Build/RSR1.201013.001; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/125.0.6422.165 Mobile Safari/537.36";
 const MAX_PAGES = 2;
+const NEW_PAIR_PAGES = 5;
 const PAGE_TIMEOUT_MS = 18000;
 
 const RANKINGS = [
-  { key: "trending5m", label: "Trending 5M", timeframe: "m5", rankBy: "trendingScoreM5", order: "desc" },
-  { key: "trending1h", label: "Trending 1H", timeframe: "h1", rankBy: "trendingScoreH1", order: "desc" },
-  { key: "new5m", label: "New 5M", timeframe: "m5", rankBy: "pairAge", order: "asc" },
-  { key: "new1h", label: "New 1H", timeframe: "h1", rankBy: "pairAge", order: "asc" }
+  { key: "trending5m", label: "Trending 5M", timeframe: "h24", rankBy: "trendingScoreM5", order: "desc", maxPages: MAX_PAGES },
+  { key: "trending1h", label: "Trending 1H", timeframe: "h24", rankBy: "trendingScoreH1", order: "desc", maxPages: MAX_PAGES },
+  { key: "new5m", label: "New 5M", timeframe: "h24", rankBy: "pairAge", order: "asc", maxAgeMinutes: 5, maxPages: NEW_PAIR_PAGES },
+  { key: "new1h", label: "New 1H", timeframe: "h24", rankBy: "pairAge", order: "asc", maxAgeMinutes: 60, maxPages: NEW_PAIR_PAGES }
 ];
 
 function getCookieHeader(response) {
@@ -143,7 +144,7 @@ function normaliseToken(pair) {
 async function collectRanking(definition, cookieHeader) {
   const pairs = [];
   let pagesRead = 0;
-  for (let page = 1; page <= MAX_PAGES; page++) {
+  for (let page = 1; page <= (definition.maxPages || MAX_PAGES); page++) {
     const pagePairs = await requestPage(rankingUrl(definition, page), cookieHeader);
     pagesRead++;
     pairs.push(...pagePairs);
@@ -198,11 +199,24 @@ async function main() {
     .catch(() => ({ version: 1, sources: {}, tokens: [] }));
   const cookies = await getDexCookies();
 
+  const requestCache = new Map();
   const results = await Promise.all(RANKINGS.map(async definition => {
     try {
-      const result = await collectRanking(definition, cookies);
-      if (!result.tokens.length) throw new Error("The ranking returned no Solana tokens; keeping the last successful snapshot.");
-      console.log(definition.label + ": " + result.tokens.length + " unique Solana tokens across " +
+      // New 5M and New 1H share the same newest-first DexScreener ranking.
+      // Cache that socket request once, then apply the two creation-time windows locally.
+      const cacheKey = [definition.timeframe, definition.rankBy, definition.order, definition.maxPages || MAX_PAGES].join("|");
+      if (!requestCache.has(cacheKey)) {
+        requestCache.set(cacheKey, collectRanking(definition, cookies));
+      }
+      const rawResult = await requestCache.get(cacheKey);
+      if (!rawResult.pairRows) throw new Error("The ranking returned no pair rows; keeping the last successful snapshot.");
+      const result = definition.maxAgeMinutes
+        ? { ...rawResult, tokens: rawResult.tokens.filter(token => {
+            const age = Date.now() - Number(token.pairCreatedAt || 0);
+            return token.pairCreatedAt && age >= 0 && age <= definition.maxAgeMinutes * 60 * 1000;
+          }) }
+        : rawResult;
+      console.log(definition.label + ": " + result.tokens.length + " unique Solana tokens within the requested view across " +
         result.pairRows + " pair rows (" + result.pagesRead + " pages).");
       return { definition, result, error: null };
     } catch (error) {
