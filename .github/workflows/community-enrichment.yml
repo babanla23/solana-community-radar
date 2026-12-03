@@ -1,10 +1,6 @@
 name: Discover X profile communities
 
 on:
-  # One-time trigger for the capped credential validation run.
-  push:
-    paths:
-      - '.github/workflows/community-enrichment.yml'
   workflow_dispatch:
     inputs:
       max_profiles:
