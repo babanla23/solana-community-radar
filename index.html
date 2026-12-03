@@ -36,13 +36,14 @@ const isXProfile=l=>{
 const profile=p=>links(p).find(isXProfile);
 const xCommunities=p=>links(p).filter(isXCommunity);
 const telegramLinks=p=>links(p).filter(l=>{
+  const type=String(l.type||l.label||'').toLowerCase();
   try{const u=new URL(l.url),h=u.hostname.toLowerCase().replace(/^www\./,'');
     const first=u.pathname.split('/').filter(Boolean)[0]||'';
-    return ['t.me','telegram.me'].includes(h)&&!!first&&!['share','addstickers','proxy','login'].includes(first.toLowerCase());
-  }catch{return false}
+    return type.includes('telegram')||(['t.me','telegram.me'].includes(h)&&!!first&&!['share','addstickers','proxy','login'].includes(first.toLowerCase()));
+  }catch{return type.includes('telegram')}
 });
 const discordLinks=p=>links(p).filter(l=>{
-  const type=String(l.type||'').toLowerCase();
+  const type=String(l.type||l.label||'').toLowerCase();
   try{const u=new URL(l.url),h=u.hostname.toLowerCase().replace(/^www\./,'');
     return type==='discord'||['discord.gg','discord.com','discordapp.com'].includes(h);
   }catch{return type==='discord'}
@@ -93,7 +94,7 @@ const pairResults=results.slice(paths.length).flatMap(x=>x.pairs||[]).filter(x=>
 const merged=new Map();
 function addToken(address,meta,pair){let p=merged.get(address)||{tokenAddress:address,links:[],description:'',icon:'',url:''};if(meta)p={...p,...meta,links:[...(p.links||[]),...(meta.links||[])]};if(pair){p.pair=(!p.pair||(pair.liquidity?.usd||0)>(p.pair.liquidity?.usd||0))?pair:p.pair;let social=(pair.info?.socials||[]).map(x=>({type:x.type||'social',label:x.type||'Social',url:x.url}));p.links=[...(p.links||[]),...social]}p.links=(p.links||[]).filter((l,i,a)=>l.url&&a.findIndex(z=>z.url===l.url)===i);merged.set(address,p)}
 feedTokens.forEach(x=>addToken(x.tokenAddress,x,null));pairResults.forEach(x=>addToken(x.baseToken.address,null,x));
-const addresses=[...merged.keys()].slice(0,900);
+const addresses=[...merged.entries()].filter(([address,item])=>!item.pair).map(([address])=>address).slice(0,900);
 for(let i=0;i<addresses.length;i+=30){let chunk=addresses.slice(i,i+30);try{let pairs=await get('/tokens/v1/solana/'+chunk.join(','));(pairs||[]).forEach(pair=>{if(pair.chainId==='solana'&&pair.baseToken?.address)addToken(pair.baseToken.address,null,pair)})}catch{}}
 let old=saved(),fresh=[...merged.values()].map(x=>{let prev=rows.find(p=>p.address===x.tokenAddress)||{},pair=x.pair||{},meta=old[x.tokenAddress]||{};return {...prev,address:x.tokenAddress,name:pair.baseToken?.name||x.description||prev.name||x.tokenAddress.slice(0,7),symbol:pair.baseToken?.symbol||prev.symbol||'',description:x.description||prev.description||'',icon:x.icon||pair.info?.imageUrl||prev.icon||'',links:[...(prev.links||[]),...(x.links||[])].filter((l,i,a)=>l.url&&a.findIndex(z=>z.url===l.url)===i),url:pair.url||x.url||prev.url||'',discovered:prev.discovered||Date.now(),community:meta.community||prev.community||'',watch:meta.watch??prev.watch??false,volume:pair.volume?.h24||prev.volume||0,liquidity:pair.liquidity?.usd||prev.liquidity||0,marketCap:pair.marketCap||pair.fdv||prev.marketCap||0,pairCreatedAt:pair.pairCreatedAt||prev.pairCreatedAt||0}});
 let m=new Map(rows.map(p=>[p.address,p]));fresh.forEach(p=>{let prior=m.get(p.address);if(prior)p.watch=p.watch||prior.watch;m.set(p.address,p)});rows=[...m.values()];persist();el('last').textContent=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});el('state').textContent='Scan complete';el('notice').textContent='Scanned '+feedTokens.length+' profile-feed entries and '+pairResults.length+' market pairs across '+queries.length+' established-coin searches. Current matches — X Communities: '+rows.filter(p=>xCommunities(p).length>0||p.community&&isXCommunity({url:p.community})).length+', X profiles: '+rows.filter(p=>!!profile(p)).length+', Telegram: '+rows.filter(p=>telegramLinks(p).length>0).length+', Discord: '+rows.filter(p=>discordLinks(p).length>0).length+'. DexScreener coverage is not exhaustive.';draw()
