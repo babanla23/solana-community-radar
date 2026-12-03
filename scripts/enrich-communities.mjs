@@ -52,7 +52,10 @@ async function dexGet(path) {
 }
 
 async function apiGet(path, params = {}) {
-  const url = new URL(path, API);
+  // Billing endpoints live at the API root; X data endpoints live under /twitter.
+  const isBillingRoute = path.startsWith("/account/") || path.startsWith("/feedback");
+  const routedPath = isBillingRoute ? path : "/twitter" + path;
+  const url = new URL(routedPath, API);
   for (const [key, value] of Object.entries(params)) {
     if (value !== undefined && value !== null && value !== "") url.searchParams.set(key, String(value));
   }
