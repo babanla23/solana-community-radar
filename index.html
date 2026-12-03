@@ -110,7 +110,7 @@ function drawSourcePills(snapshot){
  el('sourcePills').innerHTML=defs.map(([key,label])=>{let source=snapshot.sources?.[key],count=source?.tokens?.length||0;return '<span class="source-pill">'+label+': '+count+'</span>'}).join('')+'<span class="source-pill">Snapshot: '+(snapshot.updatedAt?esc(new Date(snapshot.updatedAt).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})):'—')+'</span>';
 }
 async function scan(){if(busy)return;busy=true;el('scan').disabled=true;el('state').textContent='Scanning all discovery sources…';try{
-const queries=['solana','bonk','jupiter','jito','raydium','wif','pump','orca','pyth','render','helium','drift','tensor','bome','popcat','mew','pengu','trump','fartcoin','moodeng','nosana','grass','kmno','cloud','step','mnde','honey','nos','jup'];
+const queries=['solana','bonk','jupiter','jito','raydium','wif','pump','orca','pyth','render','helium','drift','tensor','bome','popcat','mew','pengu','trump','fartcoin','moodeng','nosana','grass','kmno','cloud','step','mnde','honey','nos','jup','pumpfun','pump.fun','pumpswap','moonshot','moonit','bags','believe','launchlab','meteora','solana meme','meme coin','depin','ai agent','agent','defi','gaming','nft','launchpad','samo','slerf','wen','saga','jito restaking','perps','token2022','cat coin','dog coin','frog coin'];
 const paths=['/token-profiles/latest/v1','/token-profiles/recent-updates/v1','/token-boosts/latest/v1','/token-boosts/top/v1','/community-takeovers/latest/v1'];
 const [results,snapshot]=await Promise.all([
  Promise.all([...paths.map(path=>get(path).catch(()=>[])),...queries.map(q=>get('/latest/dex/search?q='+encodeURIComponent(q)).catch(()=>({pairs:[]})))]),
