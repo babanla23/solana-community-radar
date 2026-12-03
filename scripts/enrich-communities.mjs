@@ -12,8 +12,12 @@ if (!KEY) {
   console.error("Missing TWITTERAPIS_KEY. Add it as a GitHub Actions repository secret.");
   process.exit(1);
 }
-if (!/^[\\x21-\\x7E]+$/.test(KEY)) {
-  console.error("TWITTERAPIS_KEY contains a non-ASCII or masked character. Re-copy the full, revealed API key from the provider dashboard and replace the GitHub secret. Do not paste the key into chat.");
+const invalidKeyCharacter = [...KEY].some(character => {
+  const code = character.codePointAt(0);
+  return code < 33 || code > 126;
+});
+if (invalidKeyCharacter) {
+  console.error("TWITTERAPIS_KEY contains a masked bullet, whitespace, or non-ASCII character. Copy the full revealed API key from the provider dashboard and replace the GitHub secret. Do not paste the key into chat.");
   process.exit(1);
 }
 
