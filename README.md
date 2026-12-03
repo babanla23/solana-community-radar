@@ -4,7 +4,10 @@ Free browser dashboard for Solana token discovery.
 
 ## Features
 - Reads latest Solana token profiles and boosted-token feeds from public DexScreener endpoints.
-- Includes dedicated Trending 5M, Trending 1H and New Pairs tabs that open the matching DexScreener pages; automatic ranking import is not yet available.
+- Opens on a Radar Top 300 priority list of active and newly created Solana tokens, with separate Trending 6H, 1H, 5M and New 1H/5M views.
+- Ranks tokens using DexScreener market data: 6H/1H/5M volume and transactions, liquidity, positive price movement and pair age.
+- Keeps All Projects available separately, including projects without a Community link or market-data minimum.
+- The Radar Top 300 is an independent estimate, not DexScreener's exact proprietary ranking order.
 - Enriches discovered tokens with market pairs and available activity metrics.
 - Uses 57 keyword searches alongside the five DexScreener profile/boost feeds. All Projects has no minimum liquidity, volume, market-cap, or Community-link requirement.
 - Search, sorting, new/established filters, and a watchlist.
@@ -12,8 +15,8 @@ Free browser dashboard for Solana token discovery.
 - Keeps projects visible when a Community URL is not known.
 
 ## Current limitations
-- The browser scans the documented DexScreener profile, boost and pair-search feeds every five minutes while open.
-- Trending 5M, Trending 1H, and New Pairs tabs are present, with direct links to the corresponding DexScreener pages. Automatic import is not active: DexScreener's official public REST documentation does not expose these ranking lists, the website pages returned a Cloudflare 403 to the GitHub background runner during testing, and the attempted internal ranking socket returned 404. The experimental import workflow is therefore manual-only and does not overwrite data when source requests fail.
+- A free GitHub Actions runner refreshes the discovery snapshot approximately every five minutes. The phone downloads a single static JSON file rather than sending dozens of market-data requests itself.
+- DexScreener's public API documents pair market data, but not the proprietary ranking used on its homepage. The Radar therefore calculates and labels its own Top 300 score from available activity, liquidity and age metrics; the exact DexScreener board remains available through the link on the dashboard.
 - Watchlist and manually added Community URLs are saved in the current browser only, not synced to a cloud database.
 - Optional deep X Community lookups use a manually triggered GitHub Actions workflow and your TwitterAPIs key stored as a repository secret.
 - DexScreener feeds are discovery sources, not a complete list of all Solana tokens.
@@ -26,8 +29,10 @@ Free browser dashboard for Solana token discovery.
 
 The site uses no paid subscription or custom domain.
 
-## Trending and New ranking import status
-DexScreener's official public REST API documentation does not list the website's Trending/New ranking pages. An experimental background import was tested, but the website returned HTTP 403 from the GitHub runner and the internal ranking connection returned HTTP 404. The experimental workflow is manual-only and does not publish an empty snapshot when requests fail. The dashboard keeps direct links to DexScreener's live Trending 5M, Trending 1H and New Pairs pages. The standard profile, boost and pair-search feeds continue to work independently.
+## How the Radar Top 300 is ranked
+The discovery runner collects Solana token profiles, boosts, community takeovers and pair-search results through DexScreener's public API. It calculates percentile scores for 6H activity (50% of the overall score), 1H activity (20%), 5M activity (10%) and pair freshness (20%). Each activity window considers volume, transaction count, positive price movement and liquidity. The dashboard displays the first 300 projects in this Radar ranking, plus separate 6H/1H/5M activity and recent-pair views.
+
+This is a transparent independent estimate, not a copy of DexScreener's proprietary rank order. See the [official DexScreener API reference](https://docs.dexscreener.com/api/reference) for the public market-data endpoints.
 
 ## Deep X Community lookup (optional free-credit test)
 
