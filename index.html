@@ -16,7 +16,7 @@ const links=p=>(p.links||[]).filter(l=>url(l.url));
 function socialPath(l){
   try{
     const u=new URL(l.url);
-    const host=u.hostname.toLowerCase().replace(/^www\\./,'');
+    const host=u.hostname.toLowerCase().replace(/^www\./,'');
     if(!/^https?:$/.test(u.protocol)||!['x.com','twitter.com'].includes(host))return null;
     return u.pathname.split('/').filter(Boolean);
   }catch{return null}
@@ -36,13 +36,14 @@ const isXProfile=l=>{
 const profile=p=>links(p).find(isXProfile);
 const xCommunities=p=>links(p).filter(isXCommunity);
 const telegramLinks=p=>links(p).filter(l=>{
-  try{const u=new URL(l.url),h=u.hostname.toLowerCase().replace(/^www\\./,'');
-    return ['t.me','telegram.me'].includes(h)&&!!u.pathname.split('/').filter(Boolean)[0]&&!['share','addstickers','proxy','login'].includes(u.pathname.split('/').filter(Boolean)[0].toLowerCase());
+  try{const u=new URL(l.url),h=u.hostname.toLowerCase().replace(/^www\./,'');
+    const first=u.pathname.split('/').filter(Boolean)[0]||'';
+    return ['t.me','telegram.me'].includes(h)&&!!first&&!['share','addstickers','proxy','login'].includes(first.toLowerCase());
   }catch{return false}
 });
 const discordLinks=p=>links(p).filter(l=>{
-  try{const u=new URL(l.url),h=u.hostname.toLowerCase().replace(/^www\\./,'');
-    return h==='discord.gg'||(h==='discord.com'&&/^\\/invite\\//i.test(u.pathname));
+  try{const u=new URL(l.url),h=u.hostname.toLowerCase().replace(/^www\./,'');
+    return h==='discord.gg'||(h==='discord.com'&&/^\/invite\//i.test(u.pathname));
   }catch{return false}
 });
 const state=p=>p.community||xCommunities(p).length?'found':profile(p)?'check':'none';
