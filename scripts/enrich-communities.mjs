@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 
 const API = "https://api.twitterapis.com";
 const DEX = "https://api.dexscreener.com";
-const KEY = (process.env.TWITTERAPIS_KEY || "").trim();
+const KEY = (process.env.TWITTERAPIS_KEY || "").trim().replace(/^Bearer\\s+/i, "").replace(/^([\'"])(.*)\\1$/, "$2");
 const MAX_PROFILES = Math.max(1, Math.min(250, Number(process.env.MAX_PROFILES || 250)));
 const MAX_SPEND_USD = Math.max(0.01, Math.min(0.40, Number(process.env.MAX_SPEND_USD || 0.40)));
 const READ_PRICE = 0.0008;
@@ -59,7 +59,14 @@ async function apiGet(path, params = {}) {
   for (const [key, value] of Object.entries(params)) {
     if (value !== undefined && value !== null && value !== "") url.searchParams.set(key, String(value));
   }
-  return getJson(url, { authorization: "Bearer " + KEY });
+  try {
+    return await getJson(url, { authorization: "Bearer " + KEY });
+  } catch (error) {
+    // TwitterAPIs status guidance also documents x-api-key as an accepted auth header.
+    // A 401 is not billed, so safely try the equivalent header once before stopping.
+    if (error.status !== 401) throw error;
+    return getJson(url, { "x-api-key": KEY });
+  }
 }
 
 function cleanUrl(value) {
