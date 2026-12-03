@@ -2,8 +2,6 @@ name: Refresh DexScreener rankings
 # Refresh the discovery snapshot independently of the static Pages deployment.
 
 on:
-  schedule:
-    - cron: "*/5 * * * *"
   workflow_dispatch:
   push:
     branches: [main]
