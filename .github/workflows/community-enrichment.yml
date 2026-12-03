@@ -32,9 +32,9 @@ jobs:
           node-version: 20
       - name: Look up X profiles and their Communities
         env:
-          TWITTERAPIS_KEY: \${{ secrets.TWITTERAPIS_KEY }}
-          MAX_PROFILES: \${{ inputs.max_profiles }}
-          MAX_SPEND_USD: \${{ inputs.max_spend_usd }}
+          TWITTERAPIS_KEY: ${{ secrets.TWITTERAPIS_KEY }}
+          MAX_PROFILES: ${{ inputs.max_profiles }}
+          MAX_SPEND_USD: ${{ inputs.max_spend_usd }}
         run: node scripts/enrich-communities.mjs
       - name: Save public Community results
         run: |
