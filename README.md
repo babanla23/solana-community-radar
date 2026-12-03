@@ -40,3 +40,5 @@ The optional GitHub Actions workflow checks X accounts linked from DexScreener a
 - Results are public X profile and Community metadata. The API key stays in GitHub Actions Secrets and is not published to the website.
 - Completed profiles are cached for 30 days. Failed and partial lookups are eligible for retry. Run the workflow manually again to process more profiles or new profiles.
 - The discovery input comes from DexScreener's current token-profile, boost and community-takeover feeds plus a curated set of Solana token searches. It is not a complete index of every Solana X account.
+
+Latest X Community lookup data is published in `community-data.json`; the Community Discovery workflow is manual-only and has a capped first test.
