@@ -86,7 +86,11 @@ function addProfile(map, item, source) {
     volume: 0,
     liquidity: 0,
     marketCap: 0,
-    pairCreatedAt: 0
+    pairCreatedAt: 0,
+    volumeM5: 0, volumeH1: 0, volumeH6: 0,
+    txnsM5: 0, txnsH1: 0, txnsH6: 0,
+    priceChangeM5: 0, priceChangeH1: 0, priceChangeH6: 0,
+    boostsActive: 0
   };
 
   current.name = item.description || current.name;
@@ -114,7 +118,11 @@ function addPair(map, pair, source) {
     volume: 0,
     liquidity: 0,
     marketCap: 0,
-    pairCreatedAt: 0
+    pairCreatedAt: 0,
+    volumeM5: 0, volumeH1: 0, volumeH6: 0,
+    txnsM5: 0, txnsH1: 0, txnsH6: 0,
+    priceChangeM5: 0, priceChangeH1: 0, priceChangeH6: 0,
+    boostsActive: 0
   };
 
   const liquidity = Number(pair.liquidity?.usd || 0);
@@ -139,10 +147,95 @@ function addPair(map, pair, source) {
     current.pairCreatedAt = Number(pair.pairCreatedAt || current.pairCreatedAt || 0);
     current.priceUsd = Number(pair.priceUsd || 0);
     current.fdv = Number(pair.fdv || 0);
+    current.volumeM5 = Number(pair.volume?.m5 || 0);
+    current.volumeH1 = Number(pair.volume?.h1 || 0);
+    current.volumeH6 = Number(pair.volume?.h6 || 0);
+    current.txnsM5 = Number(pair.txns?.m5?.buys || 0) + Number(pair.txns?.m5?.sells || 0);
+    current.txnsH1 = Number(pair.txns?.h1?.buys || 0) + Number(pair.txns?.h1?.sells || 0);
+    current.txnsH6 = Number(pair.txns?.h6?.buys || 0) + Number(pair.txns?.h6?.sells || 0);
+    current.priceChangeM5 = Number(pair.priceChange?.m5 || 0);
+    current.priceChangeH1 = Number(pair.priceChange?.h1 || 0);
+    current.priceChangeH6 = Number(pair.priceChange?.h6 || 0);
+    current.boostsActive = Number(pair.boosts?.active || 0);
   }
 
   if (pair.info?.imageUrl && !current.icon) current.icon = pair.info.imageUrl;
   map.set(address, current);
+}
+
+function percentileMap(tokens, field) {
+  const positive = tokens
+    .filter(token => Number(token[field] || 0) > 0)
+    .sort((a, b) => Number(a[field]) - Number(b[field]));
+  const scores = new Map();
+  for (let start = 0; start < positive.length;) {
+    let end = start + 1;
+    const value = Number(positive[start][field]);
+    while (end < positive.length && Number(positive[end][field]) === value) end++;
+    const averageRank = (start + end - 1) / 2;
+    const score = positive.length > 1 ? averageRank / (positive.length - 1) * 100 : 100;
+    for (let i = start; i < end; i++) scores.set(positive[i].address, score);
+    start = end;
+  }
+  return scores;
+}
+
+function applyRadarRanking(tokens) {
+  const fields = [
+    "volumeM5", "txnsM5", "priceChangeM5",
+    "volumeH1", "txnsH1", "priceChangeH1",
+    "volumeH6", "txnsH6", "priceChangeH6", "liquidity"
+  ];
+  const ranks = Object.fromEntries(fields.map(field => [field, percentileMap(tokens, field)]));
+  const value = (field, address) => ranks[field].get(address) || 0;
+  const now = Date.now();
+
+  const scored = tokens.map(token => {
+    const address = token.address;
+    const liquidity = value("liquidity", address);
+    const trend5mScore =
+      value("volumeM5", address) * 0.38 +
+      value("txnsM5", address) * 0.32 +
+      value("priceChangeM5", address) * 0.12 +
+      liquidity * 0.18;
+    const trend1hScore =
+      value("volumeH1", address) * 0.38 +
+      value("txnsH1", address) * 0.32 +
+      value("priceChangeH1", address) * 0.12 +
+      liquidity * 0.18;
+    const trend6hScore =
+      value("volumeH6", address) * 0.38 +
+      value("txnsH6", address) * 0.32 +
+      value("priceChangeH6", address) * 0.12 +
+      liquidity * 0.18;
+    const ageMs = token.pairCreatedAt > 0 ? Math.max(0, now - token.pairCreatedAt) : Infinity;
+    const newScore = Number.isFinite(ageMs)
+      ? Math.max(0, 100 - ageMs / (7 * 24 * 60 * 60 * 1000) * 100)
+      : 0;
+    const priorityScore =
+      trend6hScore * 0.50 +
+      trend1hScore * 0.20 +
+      trend5mScore * 0.10 +
+      newScore * 0.20;
+
+    return {
+      ...token,
+      trend5mScore: Number(trend5mScore.toFixed(2)),
+      trend1hScore: Number(trend1hScore.toFixed(2)),
+      trend6hScore: Number(trend6hScore.toFixed(2)),
+      newScore: Number(newScore.toFixed(2)),
+      priorityScore: Number(priorityScore.toFixed(2))
+    };
+  });
+
+  return scored
+    .sort((a, b) =>
+      b.priorityScore - a.priorityScore ||
+      b.trend6hScore - a.trend6hScore ||
+      b.volumeH6 - a.volumeH6 ||
+      b.pairCreatedAt - a.pairCreatedAt
+    )
+    .map((token, index) => ({ ...token, priorityRank: index + 1 }));
 }
 
 function stableSignature(tokens) {
@@ -161,7 +254,23 @@ function stableSignature(tokens) {
     pairCreatedAt: token.pairCreatedAt,
     priceUsd: token.priceUsd,
     fdv: token.fdv,
-    pairAddress: token.pairAddress
+    pairAddress: token.pairAddress,
+    volumeM5: token.volumeM5,
+    volumeH1: token.volumeH1,
+    volumeH6: token.volumeH6,
+    txnsM5: token.txnsM5,
+    txnsH1: token.txnsH1,
+    txnsH6: token.txnsH6,
+    priceChangeM5: token.priceChangeM5,
+    priceChangeH1: token.priceChangeH1,
+    priceChangeH6: token.priceChangeH6,
+    boostsActive: token.boostsActive,
+    trend5mScore: token.trend5mScore,
+    trend1hScore: token.trend1hScore,
+    trend6hScore: token.trend6hScore,
+    newScore: token.newScore,
+    priorityScore: token.priorityScore,
+    priorityRank: token.priorityRank
   })).sort((a, b) => a.address.localeCompare(b.address)));
 }
 
@@ -261,10 +370,11 @@ async function main() {
     tokens: list
   };
 
-  const changed = stableSignature(list) !== stableSignature(previous.tokens || []);
+  const rankedList = applyRadarRanking(list);
+  const changed = stableSignature(rankedList) !== stableSignature(previous.tokens || []);
   if (changed) {
     next.updatedAt = new Date().toISOString();
-    await fs.writeFile(OUTPUT, JSON.stringify(next) + "\n");
+    await fs.writeFile(OUTPUT, JSON.stringify({ ...next, tokens: rankedList }) + "\n");
     console.log("Published snapshot updated: " + list.length + " unique Solana tokens.");
   } else {
     console.log("Snapshot contents unchanged; no unnecessary commit will be made.");
