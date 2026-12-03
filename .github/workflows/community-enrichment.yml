@@ -14,6 +14,8 @@ on:
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
 
 concurrency:
   group: community-enrichment
@@ -21,6 +23,9 @@ concurrency:
 
 jobs:
   enrich:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -47,3 +52,14 @@ jobs:
           git add community-data.json
           git commit -m "Update X Community discovery data"
           git push
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - name: Upload website
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - name: Publish updated radar
+        id: deployment
+        uses: actions/deploy-pages@v4
