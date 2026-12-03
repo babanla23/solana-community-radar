@@ -38,21 +38,25 @@ draw=function(){
   const originalRows=rows, originalFilter=filter;
   if(filter==='dexcommunity'){ rows=rows.filter(p=>radarDexCommunityLinks(p).length>0); filter='all'; }
   radarOriginalDraw();
-  const visible=filter==='all'?rows:rows;
-  document.querySelectorAll('#list .card').forEach((card,i)=>{
-    const p=rows[i]; if(!p)return;
-    const links=radarDexCommunityLinks(p);
-    const holder=card.querySelector('.links');
-    if(holder) links.forEach(l=>{
-      const href=url(l.url); if(!href)return;
-      const a=document.createElement('a'); a.className='link community'; a.href=href;
-      a.target='_blank'; a.rel='noopener'; a.textContent='↗ '+(l.label||l.type||'DexScreener community');
-      holder.insertBefore(a,holder.firstChild);
+  if(originalFilter==='dexcommunity'){
+    const q=el('q').value.toLowerCase(), age=el('age').value, sort=el('sort').value;
+    const displayed=rows.filter(p=>(!q||[p.name,p.symbol,p.address].some(v=>(v||'').toLowerCase().includes(q)))&&
+      (age==='all'||age==='new'&&(!p.pairCreatedAt||Date.now()-p.pairCreatedAt<604800000)||age==='old'&&p.pairCreatedAt&&Date.now()-p.pairCreatedAt>=604800000));
+    displayed.sort((x,y)=>sort==='liquidity'?y.liquidity-x.liquidity:sort==='newest'?y.discovered-x.discovered:y.volume-x.volume);
+    document.querySelectorAll('#list .card').forEach((card,i)=>{
+      const p=displayed[i]; if(!p)return;
+      const holder=card.querySelector('.links');
+      if(holder) radarDexCommunityLinks(p).forEach(l=>{
+        const href=url(l.url); if(!href)return;
+        const link=document.createElement('a'); link.className='link community'; link.href=href;
+        link.target='_blank'; link.rel='noopener'; link.textContent='↗ '+(l.label||l.type||'DexScreener community');
+        holder.insertBefore(link,holder.firstChild);
+      });
     });
-  });
+  }
   rows=originalRows; filter=originalFilter;
   el('total').textContent=rows.length;
-  el('communities').textContent=rows.filter(p=>p.community).length;
+  el('communities').textContent=rows.filter(p=>p.community||radarDexCommunityLinks(p).length>0).length;
   el('checking').textContent=rows.filter(p=>!p.community).length;
 };
 const dexTab=document.createElement('button');
