@@ -4,13 +4,15 @@ Free browser dashboard for Solana token discovery.
 
 ## Features
 - Reads latest Solana token profiles and boosted-token feeds from public DexScreener endpoints.
+- Adds Solana pairs from DexScreener Trending 5M, Trending 1H, New 5M and New 1H rankings; no minimum liquidity, volume, market-cap or Community-link requirement is applied to discovery.
 - Enriches discovered tokens with market pairs and available activity metrics.
 - Search, sorting, new/established filters, and a watchlist.
 - Add an exact X Community URL to a project. X profile URLs are never presented as Community links.
 - Keeps projects visible when a Community URL is not known.
 
 ## Current limitations
-- Scans every five minutes while this webpage is open. Background scans while all browsers are closed are not yet configured.
+- The browser scans every five minutes while open and loads the latest published ranking snapshot on each scan. A separate GitHub Actions job refreshes that snapshot every five minutes; scheduled starts can occasionally be delayed by GitHub.
+- The Trending/New ranking retrieval uses DexScreener's website screener connection because those ranking lists are not included in its documented public REST endpoints. This internal connection can change without notice; the original documented profile, boost and search feeds remain as fallbacks.
 - Watchlist and manually added Community URLs are saved in the current browser only, not synced to a cloud database.
 - Optional deep X Community lookups use a manually triggered GitHub Actions workflow and your TwitterAPIs key stored as a repository secret.
 - DexScreener feeds are discovery sources, not a complete list of all Solana tokens.
@@ -22,6 +24,9 @@ Free browser dashboard for Solana token discovery.
 4. GitHub will publish the site at https://babanla23.github.io/solana-community-radar/.
 
 The site uses no paid subscription or custom domain.
+
+## Trending and New ranking refresh
+The workflow `Refresh DexScreener rankings` runs on a five-minute schedule and can also be run manually from GitHub Actions. It reads two pages per Trending ranking and up to five newest-pair pages, then publishes only Solana token metadata and the source labels. New 5M and New 1H are separated by pair creation time. It commits only when the discovered token set or project metadata changes, so unchanged scans do not create unnecessary commits. This workflow uses the free standard GitHub-hosted runner for this public repository and does not use the paid TwitterAPIs balance.
 
 ## Deep X Community lookup (optional free-credit test)
 
