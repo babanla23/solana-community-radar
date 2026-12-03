@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 
 const API = "https://api.twitterapis.com";
 const DEX = "https://api.dexscreener.com";
-const KEY = process.env.TWITTERAPIS_KEY;
+const KEY = (process.env.TWITTERAPIS_KEY || "").trim();
 const MAX_PROFILES = Math.max(1, Math.min(250, Number(process.env.MAX_PROFILES || 250)));
 const MAX_SPEND_USD = Math.max(0.01, Math.min(0.40, Number(process.env.MAX_SPEND_USD || 0.40)));
 const READ_PRICE = 0.0008;
@@ -10,6 +10,10 @@ const OUTPUT = "community-data.json";
 
 if (!KEY) {
   console.error("Missing TWITTERAPIS_KEY. Add it as a GitHub Actions repository secret.");
+  process.exit(1);
+}
+if (!/^[\\x21-\\x7E]+$/.test(KEY)) {
+  console.error("TWITTERAPIS_KEY contains a non-ASCII or masked character. Re-copy the full, revealed API key from the provider dashboard and replace the GitHub secret. Do not paste the key into chat.");
   process.exit(1);
 }
 
