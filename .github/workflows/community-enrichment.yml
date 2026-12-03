@@ -6,11 +6,11 @@ on:
       max_profiles:
         description: "Maximum new X profiles to check in this run (free-credit safety cap: 250)"
         required: true
-        default: "250"
+        default: "20"
       max_spend_usd:
         description: "Maximum credits to spend in USD (hard cap: $0.40; keeps a $0.10 buffer from the starter $0.50)"
         required: true
-        default: "0.40"
+        default: "0.04"
 
 permissions:
   contents: write
