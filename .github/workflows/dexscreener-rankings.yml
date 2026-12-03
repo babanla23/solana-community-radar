@@ -3,11 +3,6 @@ name: Refresh DexScreener rankings
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - "scripts/sync-dexscreener-rankings.mjs"
-      - ".github/workflows/dexscreener-rankings.yml"
 
 permissions:
   contents: write
