@@ -197,6 +197,34 @@ async function main() {
   const previous = await fs.readFile(OUTPUT, "utf8")
     .then(JSON.parse)
     .catch(() => ({ version: 1, sources: {}, tokens: [] }));
+  // Diagnostic: test the public ranking pages' server-rendered HTML before using the internal socket.
+  for (const target of [
+    "https://dexscreener.com/solana?rankBy=trendingScoreM5&order=desc",
+    "https://dexscreener.com/solana?rankBy=trendingScoreH1&order=desc",
+    "https://dexscreener.com/new-pairs/solana?rankBy=pairAge&order=asc"
+  ]) {
+    try {
+      const response = await fetch(target, { headers: {
+        "User-Agent": USER_AGENT,
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        "Accept-Language": "en-US,en;q=0.9"
+      }});
+      const html = await response.text();
+      const serverDataIndex = html.indexOf("__SERVER_DATA");
+      const pairIndex = html.indexOf('"pairs"');
+      const initialStateIndex = html.indexOf("__INITIAL_STATE__");
+      const nextDataIndex = html.indexOf("__NEXT_DATA__");
+      console.log("HTML TEST " + target + " status=" + response.status +
+        " bytes=" + html.length + " serverData=" + serverDataIndex +
+        " pairs=" + pairIndex + " initialState=" + initialStateIndex +
+        " nextData=" + nextDataIndex + " title=" + (html.match(/<title[^>]*>(.*?)<\/title>/i)?.[1] || "").slice(0,120));
+      if (serverDataIndex >= 0) console.log("SERVER_DATA CONTEXT " + html.slice(Math.max(0,serverDataIndex-100),serverDataIndex+1500));
+      else if (pairIndex >= 0) console.log("PAIRS CONTEXT " + html.slice(Math.max(0,pairIndex-100),pairIndex+1200));
+    } catch (error) {
+      console.log("HTML TEST FAILED " + target + ": " + error.message);
+    }
+  }
+
   const cookies = await getDexCookies();
 
   const requestCache = new Map();
