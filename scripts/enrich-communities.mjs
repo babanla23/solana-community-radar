@@ -100,7 +100,7 @@ function classifyRole(community, userId) {
   if (creatorId === id && adminId === id) return "Creator & admin";
   if (creatorId === id) return "Creator";
   if (adminId === id) return "Admin";
-  return "Member / association";
+  return "Joined · role not confirmed";
 }
 
 function normaliseCommunity(community, userId) {
@@ -203,7 +203,7 @@ async function main() {
   for (const candidate of candidates) {
     const existing = previous.accounts[candidate.handle.toLowerCase()];
     const checkedAt = existing?.checkedAt ? Date.parse(existing.checkedAt) : 0;
-    const isFresh = checkedAt && now - checkedAt < 30 * 24 * 60 * 60 * 1000;
+    const isFresh = existing?.status === "checked" && checkedAt && now - checkedAt < 30 * 24 * 60 * 60 * 1000;
     if (isFresh) {
       existing.projects = mergeProjects(existing.projects, candidate.projects);
       skippedCached++;
@@ -232,6 +232,7 @@ async function main() {
       let allCommunities = [];
       let cursor = "";
       let pageCount = 0;
+      let truncatedBySafetyLimit = false;
       do {
         if (callBudget < 1) break;
         callsAttempted++;
@@ -246,8 +247,9 @@ async function main() {
         cursor = membershipPayload?.next_cursor || membershipPayload?.data?.next_cursor || "";
         pageCount++;
         if (membershipPayload?.has_more === false || page.length === 0) cursor = "";
-        if (pageCount >= 20) {
+        if (pageCount >= 20 && cursor) {
           console.warn("Pagination safety limit reached for @" + candidate.handle + ".");
+          truncatedBySafetyLimit = true;
           cursor = "";
         }
       } while (cursor);
@@ -268,7 +270,7 @@ async function main() {
         },
         projects: mergeProjects(existing?.projects, candidate.projects),
         checkedAt: new Date().toISOString(),
-        status: cursor ? "partial" : "checked",
+        status: cursor || truncatedBySafetyLimit ? "partial" : "checked",
         communityPages: pageCount,
         communities
       };
