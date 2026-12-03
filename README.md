@@ -12,7 +12,7 @@ Free browser dashboard for Solana token discovery.
 ## Current limitations
 - Scans every five minutes while this webpage is open. Background scans while all browsers are closed are not yet configured.
 - Watchlist and manually added Community URLs are saved in the current browser only, not synced to a cloud database.
-- X Community URL discovery is manual; no paid X API is used.
+- Optional deep X Community lookups use a manually triggered GitHub Actions workflow and your TwitterAPIs key stored as a repository secret.
 - DexScreener feeds are discovery sources, not a complete list of all Solana tokens.
 
 ## Publish for free with GitHub Pages
