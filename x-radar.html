@@ -15,11 +15,11 @@ a{color:inherit}.wrap{max-width:1180px;margin:auto;padding:24px 18px}.top{displa
 <main class="wrap">
 <header class="top">
  <div class="brand"><div class="logo">◎</div><div><div class="eyebrow">SOLANA SOCIAL INTELLIGENCE</div><h1>X Radar</h1><div class="signature">FROM PLUTO</div></div></div>
- <div class="actions"><a class="btn" href="./index.html">← Community Radar</a><span class="status" id="connection"><i class="dot"></i> Awaiting first test run</span></div>
+ <div class="actions"><a class="btn" href="./index.html">← Community Radar</a><a class="btn primary" href="https://github.com/babanla23/solana-community-radar/actions/workflows/x-radar-test.yml" target="_blank" rel="noopener">Collect latest posts ↗</a><span class="status" id="connection"><i class="dot"></i> Checking feed…</span></div>
 </header>
 <section class="hero">
  <h2>Catch the conversation<br>before it catches fire.</h2>
- <p>Explore X conversations around Solana tokens, projects, narratives and emerging topics. Search from Community Radar, then open the full conversation on X.</p>
+ <p>Search Solana conversations and read collected public posts here in Community Radar. Open the original X post whenever you want to join the conversation.</p>
 </section>
 <div class="stats">
  <div class="stat"><small>Posts collected</small><strong id="postCount">—</strong></div>
@@ -28,7 +28,7 @@ a{color:inherit}.wrap{max-width:1180px;margin:auto;padding:24px 18px}.top{displa
  <div class="stat"><small>Last data refresh</small><strong id="lastRefresh" style="font-size:15px">Not connected</strong></div>
 </div>
 <div class="panel">
- <div class="section"><h3>Search X from Community Radar</h3><span class="muted">Search opens on X</span></div>
+ <div class="section"><h3>Search X from Community Radar</h3><span class="muted">Live keyword search · X post feed below</span></div>
  <form class="searchbar" id="searchForm">
   <input id="query" autocomplete="off" placeholder="Try $SOL, Pump.fun, a token name, #Solana or an X handle">
   <button class="primary" type="submit">Search X ↗</button>
@@ -36,7 +36,7 @@ a{color:inherit}.wrap{max-width:1180px;margin:auto;padding:24px 18px}.top{displa
  <div class="chips" id="presets">
   <button class="chip" data-query="Solana">Solana</button><button class="chip" data-query="Solana meme coins">Solana meme coins</button><button class="chip" data-query="Pump.fun">Pump.fun</button><button class="chip" data-query="PumpSwap">PumpSwap</button><button class="chip" data-query="$SOL"> $SOL </button><button class="chip" data-query="Solana AI agents">Solana AI agents</button><button class="chip" data-query="Solana DePIN">Solana DePIN</button>
  </div>
- <p class="note">Search opens the matching results on X. The curated feed below is collected by a capped server-side search; your API key never enters the browser.</p>
+ <p class="note">The post feed is collected securely on GitHub Actions. Use “Collect latest posts” to request a fresh one-page snapshot; this does not expose your API key to the browser.</p>
 </div>
 
 <section class="panel" style="margin-top:12px">
@@ -54,10 +54,10 @@ a{color:inherit}.wrap{max-width:1180px;margin:auto;padding:24px 18px}.top{displa
   <div class="list">
    <div class="query"><div><b>Conversation volume</b><small>Posts over time for each tracked topic</small></div><span class="muted">Planned</span></div>
    <div class="query"><div><b>Velocity detection</b><small>Spot topics gaining attention unusually fast</small></div><span class="muted">Planned</span></div>
-   <div class="query"><div><b>Post feed</b><small>Read posts, authors and engagement inside Radar</small></div><span class="muted">Planned</span></div>
+   <div class="query"><div><b>In-app post feed</b><small>Posts, authors, timestamps and engagement</small></div><span class="muted">Feed ready</span></div>
    <div class="query"><div><b>Trending narratives</b><small>Discover emerging Solana conversations</small></div><span class="muted">Planned</span></div>
   </div>
-  <div class="notice"><b>Controlled data collection.</b><br>The current controlled test makes exactly one search call (one page) and preserves at least $0.05 in API credits. No retries, pagination or scheduled polling are enabled.</div>
+  <div class="notice"><b>Controlled data collection.</b><br>Each manual collection makes exactly one search call (one page), with a $0.05 protected balance. No retries, pagination or automatic paid polling are enabled. The feed checks for newly published snapshots every 60 seconds at no API cost.</div>
  </aside>
 </div>
 <footer class="foot">X Radar — FROM PLUTO · Original posts and conversations remain on X.</footer>
@@ -72,7 +72,7 @@ function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;',
 function formatDate(value){if(!value)return 'Time unavailable';const d=new Date(value);return Number.isNaN(d.getTime())?'Time unavailable':d.toLocaleString();}
 function renderFeed(){
  const all=radarData?.tweets||[];
- const rows=activeFilter==='all'?all:all.filter(t=>t.searchId===activeFilter);
+ const rows=activeFilter==='all'?all:all.filter(t=>{const hay=(String(t.searchLabel||'')+' '+String(t.text||'')).toLowerCase();if(activeFilter==='solana')return /solana|\\$sol|\\bsol\\b/.test(hay);if(activeFilter==='pump')return /pump\\.fun|pumpswap|pumpfun/.test(hay);if(activeFilter==='meme')return /meme|memecoin|\\$[a-z0-9]+/.test(hay);return t.searchId===activeFilter;});
  $('tweetFeed').innerHTML=rows.length?rows.map(t=>{
   const u=t.author?.username||'';
   const author=u?'@'+u:(t.author?.name||'X user');
@@ -83,7 +83,7 @@ function renderFeed(){
 }
 async function loadRadarData(){
  try{
-  const response=await fetch('./x-radar-data.json?v='+Date.now(),{cache:'no-store'});
+  const response=await fetch('https://raw.githubusercontent.com/babanla23/solana-community-radar/main/x-radar-data.json?v='+Date.now(),{cache:'no-store'});
   if(!response.ok)throw new Error('No published X Radar snapshot yet');
   radarData=await response.json();
   $('postCount').textContent=radarData.totalUniqueTweets??(radarData.tweets||[]).length;
@@ -93,7 +93,7 @@ async function loadRadarData(){
   $('feedMeta').textContent=(radarData.callsMade||0)+' search calls · '+(radarData.totalUniqueTweets||0)+' unique posts';
   renderFeed();
  }catch(error){
-  $('tweetFeed').innerHTML='<div class="empty">No X Radar data has been published yet. The feed will populate after a successful one-search collection.</div>';
+  $('connection').innerHTML='<i class="dot"></i> Waiting for first collection';\n  $('feedMeta').textContent='No published snapshot yet';\n  $('postCount').textContent='0';\n  $('lastRefresh').textContent='Not connected';\n  $('tweetFeed').innerHTML='<div class="empty">No posts have been published yet. Select “Collect latest posts” above, then run the one-search collection on GitHub. This feed will update automatically when the snapshot is published.</div>';
  }
 }
 $('searchForm').addEventListener('submit',e=>{e.preventDefault();xSearch($('query').value);});
@@ -101,7 +101,7 @@ $('presets').addEventListener('click',e=>{const b=e.target.closest('[data-query]
 $('saveForm').addEventListener('submit',e=>{e.preventDefault();const q=$('saveQuery').value.trim();if(!q)return;let items=[];try{items=JSON.parse(localStorage.getItem(storageKey)||'[]')}catch{}if(!items.some(x=>x.toLowerCase()===q.toLowerCase()))items.unshift(q);localStorage.setItem(storageKey,JSON.stringify(items.slice(0,50)));$('saveQuery').value='';load();});
 $('savedList').addEventListener('click',e=>{const b=e.target.closest('[data-remove]');if(!b)return;let items=JSON.parse(localStorage.getItem(storageKey)||'[]');items.splice(Number(b.dataset.remove),1);localStorage.setItem(storageKey,JSON.stringify(items));load();});
 $('feedFilters').addEventListener('click',e=>{const b=e.target.closest('[data-filter]');if(!b)return;activeFilter=b.dataset.filter;document.querySelectorAll('#feedFilters .chip').forEach(x=>x.classList.toggle('active',x===b));if(radarData)renderFeed();});
-load();loadRadarData();
+load();loadRadarData();setInterval(loadRadarData,60000);
 </script>
 </body>
 </html>
