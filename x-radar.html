@@ -43,7 +43,8 @@ a{color:inherit}.wrap{max-width:1180px;margin:auto;padding:24px 18px}.top{displa
  <div class="section"><h3>Latest Solana conversations</h3><span class="muted" id="feedMeta">Waiting for first data collection</span></div>
  <div class="chips" id="feedFilters"><button class="chip active" data-filter="all">All posts</button><button class="chip" data-filter="solana">Solana</button><button class="chip" data-filter="pump">Pump.fun ecosystem</button><button class="chip" data-filter="meme">Meme coins</button></div>
  <div class="list" id="tweetFeed"><div class="empty">The post feed will appear here after the first successful one-search collection.</div></div>
-</section>\n<div class="grid">
+</section>
+<div class="grid">
  <section class="panel">
   <div class="section"><h3>My tracked searches</h3><span class="muted">Saved in this browser</span></div>
   <form class="searchbar" id="saveForm"><input id="saveQuery" placeholder="Add a keyword or phrase to track"><button type="submit">＋ Save</button></form>
@@ -93,7 +94,11 @@ async function loadRadarData(){
   $('feedMeta').textContent=(radarData.callsMade||0)+' search calls · '+(radarData.totalUniqueTweets||0)+' unique posts';
   renderFeed();
  }catch(error){
-  $('connection').innerHTML='<i class="dot"></i> Waiting for first collection';\n  $('feedMeta').textContent='No published snapshot yet';\n  $('postCount').textContent='0';\n  $('lastRefresh').textContent='Not connected';\n  $('tweetFeed').innerHTML='<div class="empty">No posts have been published yet. Select “Collect latest posts” above, then run the one-search collection on GitHub. This feed will update automatically when the snapshot is published.</div>';
+  $('connection').innerHTML='<i class="dot"></i> Waiting for first collection';
+  $('feedMeta').textContent='No published snapshot yet';
+  $('postCount').textContent='0';
+  $('lastRefresh').textContent='Not connected';
+  $('tweetFeed').innerHTML='<div class="empty">No posts have been published yet. Select “Collect latest posts” above, then run the one-search collection on GitHub. This feed will update automatically when the snapshot is published.</div>';
  }
 }
 $('searchForm').addEventListener('submit',e=>{e.preventDefault();xSearch($('query').value);});
