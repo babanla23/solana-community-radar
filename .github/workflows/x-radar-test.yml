@@ -1,0 +1,38 @@
+name: X Radar — capped three-search test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: x-radar-test
+  cancel-in-progress: false
+
+jobs:
+  search:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out Community Radar
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run capped X Radar search
+        env:
+          TWITTERAPIS_KEY: ${{ secrets.TWITTERAPIS_KEY }}
+        run: node scripts/sync-x-radar.mjs
+      - name: Publish X Radar results
+        run: |
+          if git diff --quiet -- x-radar-data.json; then
+            echo "No new X Radar data to publish."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add x-radar-data.json
+          git commit -m "Publish capped X Radar search results"
+          git push
