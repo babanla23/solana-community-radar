@@ -1,0 +1,33 @@
+name: X Radar — free provider health check
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/x-radar-health.yml"
+      - "scripts/sync-x-radar.mjs"
+
+permissions:
+  contents: read
+
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check TwitterAPIs read capacity (free, no key, no paid search)
+        run: |
+          node --input-type=module <<'NODE'
+          const response = await fetch("https://api.twitterapis.com/health", {
+            headers: { accept: "application/json" },
+            signal: AbortSignal.timeout(10000)
+          });
+          if (!response.ok) throw new Error("Health endpoint HTTP " + response.status);
+          const health = await response.json();
+          console.log("TwitterAPIs health:", JSON.stringify(health));
+          if (String(health.reads || "").toLowerCase() !== "ok") {
+            throw new Error("Read capacity is not confirmed healthy. No paid search was attempted.");
+          }
+          console.log("Read capacity is healthy. No API credits were used.");
+          NODE
