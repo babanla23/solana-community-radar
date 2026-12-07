@@ -119,17 +119,17 @@ $('searchForm').addEventListener('submit',async e=>{
  try{
   const response=await fetch(WORKER_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query,limit:100})});
   const data=await response.json().catch(()=>({}));
-  if(!response.ok)throw new Error(data.error||'Search failed ('+response.status+').');
+  if(!response.ok){const diagnostic=[data.providerDetail,data.retryAfter?'Retry after: '+data.retryAfter+' seconds.':''].filter(Boolean).join(' · ');throw new Error((data.error||'Search failed ('+response.status+').')+(diagnostic?'\\nProvider detail: '+diagnostic:''));}
   liveTweets=Array.isArray(data.tweets)?data.tweets:[];
   $('postCount').textContent=String(liveTweets.length);
   $('feedCount').textContent=String(data.pagesFetched||1);
   $('lastRefresh').textContent='Just now';
   $('connection').innerHTML='<i class="dot" style="background:#9af0bf"></i> Live search connected';
-  $('feedMeta').textContent=liveTweets.length+' posts · '+(data.pagesFetched||1)+' page(s) · query: '+query;
+  $('feedMeta').textContent=liveTweets.length+' posts · '+(data.pagesFetched||1)+' page(s) · query: '+query+(data.warning?' · '+data.warning:'');
   renderFeed();
  }catch(error){
   $('feedMeta').textContent='Search could not be completed.';
-  $('tweetFeed').innerHTML='<div class="empty">'+escapeHtml(error.message||'Unable to search X. Check the Worker configuration and try again.')+'</div>';
+  $('tweetFeed').innerHTML='<div class="empty" style="white-space:pre-wrap">'+escapeHtml(error.message||'Unable to search X. Check the Worker configuration and try again.')+'</div>'; 
   $('connection').innerHTML='<i class="dot"></i> Search error';
  }finally{button.disabled=false;button.textContent='Search X';}
 });
