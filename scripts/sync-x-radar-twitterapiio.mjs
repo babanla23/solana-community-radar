@@ -6,6 +6,8 @@ const OUTPUT = "x-radar-data.json";
 const CREDITS_PER_TWEET = 15;
 const MAX_TWEETS = 20;
 const MAX_SEARCH_CREDITS = CREDITS_PER_TWEET * MAX_TWEETS;
+const BALANCE_CHECK_CREDITS = 15; // Conservatively include the account-info request minimum.
+const MAX_TOTAL_CREDITS = MAX_SEARCH_CREDITS + BALANCE_CHECK_CREDITS;
 const PRESERVE_CREDITS = 300;
 const SEARCH = {
   id: "solana",
@@ -64,9 +66,9 @@ async function main() {
   // plus the protected reserve is available.
   const account = await request("/oapi/my/info");
   const startingCredits = Number(account.recharge_credits || 0);
-  const requiredCredits = MAX_SEARCH_CREDITS + PRESERVE_CREDITS;
+  const requiredCredits = MAX_TOTAL_CREDITS + PRESERVE_CREDITS;
   console.log("Starting credits: " + startingCredits);
-  console.log("Maximum one-page search spend: " + MAX_SEARCH_CREDITS + " credits ($0.0030).");
+  console.log("Maximum collection spend including balance check: " + MAX_TOTAL_CREDITS + " credits ($0.00315).");
   console.log("Protected reserve: " + PRESERVE_CREDITS + " credits ($0.0030).");
 
   if (!Number.isFinite(startingCredits) || startingCredits < requiredCredits) {
@@ -90,7 +92,7 @@ async function main() {
     maximumCalls: 1,
     retriesUsed: 0,
     maximumTweets: MAX_TWEETS,
-    estimatedMaximumSpendUsd: 0.003,
+    estimatedMaximumSpendUsd: 0.00315,
     startingCredits,
     preservedCredits: PRESERVE_CREDITS,
     totalUniqueTweets: tweets.length,
