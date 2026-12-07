@@ -22,7 +22,7 @@ function corsHeaders(origin) {
   return {
     "Access-Control-Allow-Origin": origin || ALLOWED_ORIGIN,
     "Access-Control-Allow-Methods": "POST, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization",
     "Access-Control-Max-Age": "86400",
     "Vary": "Origin"
   };
@@ -78,6 +78,46 @@ export default {
     if (request.method !== "POST") {
       return json({ error: "Use POST to submit an X search." }, 405, origin);
     }
+
+    // Owner-only collection trigger. The browser never receives the GitHub token.
+    const requestUrl = new URL(request.url);
+    if (requestUrl.pathname.endsWith("/collect")) {
+      const supplied = request.headers.get("Authorization") || "";
+      if (!env.RADAR_ADMIN_TOKEN || supplied !== "Bearer " + env.RADAR_ADMIN_TOKEN) {
+        return json({ error: "Not authorized to start a collection." }, 401, origin);
+      }
+      if (!env.GITHUB_ACTIONS_TOKEN) {
+        return json({ error: "Collection service is not configured yet." }, 503, origin);
+      }
+      const clientIp = request.headers.get("CF-Connecting-IP") || "unknown";
+      const now = Date.now();
+      const recent = (recentRequests.get("collect:" + clientIp) || []).filter(ts => now - ts < 5 * 60_000);
+      if (recent.length >= 1) {
+        return json({ error: "A collection was recently requested. Please wait five minutes." }, 429, origin);
+      }
+      recent.push(now);
+      recentRequests.set("collect:" + clientIp, recent);
+      try {
+        const dispatch = await fetch("https://api.github.com/repos/babanla23/solana-community-radar/actions/workflows/x-radar-twitterapiio.yml/dispatches", {
+          method: "POST",
+          headers: {
+            "Accept": "application/vnd.github+json",
+            "Authorization": "Bearer " + env.GITHUB_ACTIONS_TOKEN,
+            "X-GitHub-Api-Version": "2022-11-28",
+            "User-Agent": "PLUTO-Community-Radar"
+          },
+          body: JSON.stringify({ ref: "main" })
+        });
+        if (dispatch.status !== 204) {
+          const detail = (await dispatch.text()).slice(0, 300);
+          return json({ error: "GitHub could not start the collection workflow.", detail, status: dispatch.status }, 502, origin);
+        }
+        return json({ ok: true, message: "Collection started. The latest posts will appear after GitHub finishes publishing the snapshot." }, 202, origin);
+      } catch {
+        return json({ error: "Could not contact the collection service. Try again later." }, 502, origin);
+      }
+    }
+
     if (!env.TWITTERAPI_IO_KEY) {
       return json({ error: "The TwitterAPI.io secret is not configured on this Worker." }, 503, origin);
     }
