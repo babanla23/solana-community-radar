@@ -5,6 +5,9 @@ const KEY = (process.env.TWITTERAPIS_KEY || "").trim().replace(/^Bearer\\s+/i, "
 const OUTPUT = "x-radar-data.json";
 const PRICE_PER_CALL = 0.0008;
 const PRESERVE_BALANCE = 0.05;
+const MAX_RETRIES_TOTAL = 1;
+const FALLBACK_RETRY_DELAY_MS = 10000;
+const MAX_RETRY_DELAY_MS = 60000;
 const SEARCHES = [
   { id: "solana", label: "Solana conversation", query: "solana lang:en -is:retweet" },
   { id: "pump", label: "Pump.fun ecosystem", query: '("pump.fun" OR pumpfun OR pumpswap) lang:en -is:retweet' },
@@ -27,6 +30,7 @@ async function request(path, params = {}) {
   if (!response.ok) {
     const error = new Error(body.message || body.error || ("TwitterAPIs HTTP " + response.status));
     error.status = response.status;
+    error.retryAfter = response.headers.get('retry-after');
     throw error;
   }
   return body;
@@ -65,10 +69,10 @@ async function main() {
   // three-call test fits while preserving the existing $0.05 safety buffer.
   const balance = await request("/account/me");
   const startingCredits = Number(balance.credits_remaining || 0);
-  const maximumSpend = SEARCHES.length * PRICE_PER_CALL;
+  const maximumSpend = (SEARCHES.length + MAX_RETRIES_TOTAL) * PRICE_PER_CALL;
   const availableAfterBuffer = Math.max(0, startingCredits - PRESERVE_BALANCE);
   console.log("Starting credits: $" + startingCredits.toFixed(4));
-  console.log("Hard test ceiling: $" + maximumSpend.toFixed(4) + " across exactly three search calls.");
+  console.log("Hard test ceiling: $" + maximumSpend.toFixed(4) + " across three searches plus at most one retry.");
   console.log("Required balance including preserved buffer: $" + (maximumSpend + PRESERVE_BALANCE).toFixed(4));
 
   if (availableAfterBuffer + 1e-9 < maximumSpend) {
@@ -77,14 +81,32 @@ async function main() {
 
   const results = [];
   let callsMade = 0;
+  let retriesUsed = 0;
   for (const search of SEARCHES) {
     // Deliberately one page per query; never follow next_cursor in this test.
-    const payload = await request("/twitter/tweet/advanced_search", {
-      query: search.query,
-      product: "Latest",
-      compact: "1"
-    });
-    callsMade++;
+    const params = { query: search.query, product: "Latest", compact: "1" };
+    let payload;
+    try {
+      callsMade++;
+      payload = await request("/twitter/tweet/advanced_search", params);
+    } catch (error) {
+      const message = String(error.message || "");
+      const transient = error.status === 429 || error.status === 503 ||
+        /read capacity is temporarily unavailable|temporarily unavailable/i.test(message);
+      if (!transient || retriesUsed >= MAX_RETRIES_TOTAL) throw error;
+      let delayMs = FALLBACK_RETRY_DELAY_MS;
+      if (error.retryAfter) {
+        const seconds = Number(error.retryAfter);
+        const parsed = Number.isFinite(seconds) ? seconds * 1000 : Math.max(0, Date.parse(error.retryAfter) - Date.now());
+        if (Number.isFinite(parsed) && parsed > 0) delayMs = parsed;
+      }
+      if (delayMs > MAX_RETRY_DELAY_MS) throw new Error("Provider requested a retry delay longer than 60 seconds. Safety stop; no retry made.");
+      retriesUsed++;
+      console.log("Temporary provider capacity issue. One bounded retry in " + Math.ceil(delayMs / 1000) + " seconds.");
+      await new Promise(resolve => setTimeout(resolve, delayMs));
+      callsMade++;
+      payload = await request("/twitter/tweet/advanced_search", params);
+    }
     const tweets = Array.isArray(payload.tweets) ? payload.tweets : [];
     results.push({
       id: search.id,
@@ -112,6 +134,7 @@ async function main() {
     testMode: true,
     callsMade,
     maximumCalls: 3,
+    retriesUsed,
     estimatedMaximumSpendUsd: maximumSpend,
     startingCredits,
     preservedBalanceUsd: PRESERVE_BALANCE,
@@ -120,7 +143,7 @@ async function main() {
     tweets: [...allTweets.values()].sort((a, b) => Date.parse(b.createdAt || 0) - Date.parse(a.createdAt || 0))
   };
   await fs.writeFile(OUTPUT, JSON.stringify(output, null, 2) + "\n");
-  console.log("Saved " + output.totalUniqueTweets + " unique posts. No pagination or automatic repeat is enabled.");
+  console.log("Saved " + output.totalUniqueTweets + " unique posts. Retry count: " + retriesUsed + ". No pagination or automatic repeat is enabled.");
 }
 
 main().catch(error => {
