@@ -150,9 +150,12 @@ export default {
     const seen = new Set();
     let cursor = "";
     let pagesFetched = 0;
+    let providerWarning = "";
 
     try {
       while (tweets.length < limit && pagesFetched < MAX_PAGES) {
+        // Avoid sending paginated requests in a rapid burst to the provider.
+        if (pagesFetched > 0) await new Promise(resolve => setTimeout(resolve, 1200));
         const params = new URLSearchParams({ query, queryType: "Latest" });
         if (cursor) params.set("cursor", cursor);
 
@@ -163,13 +166,19 @@ export default {
         });
 
         if (!upstream.ok) {
-          const detail = (await upstream.text()).slice(0, 500);
+          const detail = (await upstream.text()).slice(0, 400);
+          if (upstream.status === 429 && tweets.length > 0) {
+            // Keep useful results from earlier pages instead of discarding them.
+            providerWarning = "TwitterAPI.io rate-limited a later page, so these are partial results. Wait briefly before searching again.";
+            break;
+          }
           return json({
             error: upstream.status === 429
-              ? "TwitterAPI.io rate limit reached. Please wait and try again."
+              ? "TwitterAPI.io rejected the first search request with a rate limit."
               : `X search provider returned an error (${upstream.status}).`,
             providerStatus: upstream.status,
-            detail
+            providerDetail: detail,
+            retryAfter: upstream.headers.get("Retry-After") || ""
           }, upstream.status === 429 ? 429 : 502, origin);
         }
 
@@ -194,6 +203,7 @@ export default {
         count: tweets.length,
         limit,
         pagesFetched,
+        warning: providerWarning,
         hasMore: tweets.length >= limit,
         provider: "TwitterAPI.io",
         tweets
