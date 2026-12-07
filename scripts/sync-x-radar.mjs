@@ -100,7 +100,7 @@ async function main() {
     }],
     tweets
   };
-  await fs.writeFile(OUTPUT, JSON.stringify(output, null, 2) + "\\n");
+  await fs.writeFile(OUTPUT, JSON.stringify(output, null, 2) + "\n");
   console.log("Published snapshot prepared: " + tweets.length + " posts. One request only; no retry or pagination.");
 }
 
