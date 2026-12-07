@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 
 const API = "https://api.twitterapis.com";
-const KEY = (process.env.TWITTERAPIS_KEY || "").trim().replace(/^Bearer\\s+/i, "");
+const KEY = (process.env.TWITTERAPIS_KEY || "").trim().replace(/^Bearer\s+/i, "");
 const OUTPUT = "x-radar-data.json";
 const PRICE_PER_CALL = 0.0008;
 const PRESERVE_BALANCE = 0.05;
@@ -12,7 +12,7 @@ const SEARCH = {
 };
 
 if (!KEY) throw new Error("Missing TWITTERAPIS_KEY GitHub Actions secret.");
-if (/[\\r\\n]/.test(KEY)) throw new Error("TWITTERAPIS_KEY contains a line break. Update it in GitHub Secrets; never paste it into chat.");
+if (/[\r\n]/.test(KEY)) throw new Error("TWITTERAPIS_KEY contains a line break. Update it in GitHub Secrets; never paste it into chat.");
 
 async function request(path, params = {}) {
   const url = new URL(path, API);
