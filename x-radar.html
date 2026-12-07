@@ -19,7 +19,7 @@ a{color:inherit}.wrap{max-width:1180px;margin:auto;padding:24px 18px}.top{displa
 </header>
 <section class="hero">
  <h2>Catch the conversation<br>before it catches fire.</h2>
- <p>Search Solana conversations and read collected public posts here in Community Radar. Open the original X post whenever you want to join the conversation.</p>
+ <p>Search any public X conversation by ticker, phrase, hashtag or username. Results appear here with authors, timestamps and engagement. Open the original post on X whenever you want to join the conversation.</p>
 </section>
 <div class="stats">
  <div class="stat"><small>Posts collected</small><strong id="postCount">—</strong></div>
@@ -28,21 +28,21 @@ a{color:inherit}.wrap{max-width:1180px;margin:auto;padding:24px 18px}.top{displa
  <div class="stat"><small>Last data refresh</small><strong id="lastRefresh" style="font-size:15px">Not connected</strong></div>
 </div>
 <div class="panel">
- <div class="section"><h3>Search X from Community Radar</h3><span class="muted">Search the in-app feed · Open X for live results</span></div>
+ <div class="section"><h3>Live X conversation search</h3><span class="muted">Search runs only when you click Search</span></div>
  <form class="searchbar" id="searchForm">
   <input id="query" autocomplete="off" placeholder="Try $SOL, Pump.fun, a token name, #Solana or an X handle">
-  <button class="primary" type="submit">Search loaded posts</button><button id="openLiveSearch" type="button">Open live X ↗</button>
+  <button class="primary" type="submit">Search X</button><button id="openLiveSearch" type="button">Open live X ↗</button>
  </form>
  <div class="chips" id="presets">
   <button class="chip" data-query="Solana">Solana</button><button class="chip" data-query="Solana meme coins">Solana meme coins</button><button class="chip" data-query="Pump.fun">Pump.fun</button><button class="chip" data-query="PumpSwap">PumpSwap</button><button class="chip" data-query="$SOL"> $SOL </button><button class="chip" data-query="Solana AI agents">Solana AI agents</button><button class="chip" data-query="Solana DePIN">Solana DePIN</button>
  </div>
- <p class="note">The post feed is collected securely on GitHub Actions. Use “Collect latest posts” to request a fresh one-page snapshot; this does not expose your API key to the browser.</p>
+ <p class="note">Live searches use the secure PLUTO backend. Your API key stays on the server. Each search can return up to 100 recent posts; no background or scheduled paid searches run.</p>
 </div>
 
 <section class="panel" style="margin-top:12px">
- <div class="section"><h3>Latest Solana conversations</h3><span class="muted" id="feedMeta">Waiting for first data collection</span></div>
+ <div class="section"><h3 id="feedTitle">X conversation results</h3><span class="muted" id="feedMeta">Enter a query and click Search X</span></div>
  <div class="chips" id="feedFilters"><button class="chip active" data-filter="all">All posts</button><button class="chip" data-filter="solana">Solana</button><button class="chip" data-filter="pump">Pump.fun ecosystem</button><button class="chip" data-filter="meme">Meme coins</button></div>
- <div class="list" id="tweetFeed"><div class="empty">The post feed will appear here after the first successful one-search collection.</div></div>
+ <div class="list" id="tweetFeed"><div class="empty">Search for any topic, for example $LAURA, BONK, Pump.fun or a username. Your live results will appear here.</div></div>
 </section>
 <div class="grid">
  <section class="panel">
@@ -55,25 +55,26 @@ a{color:inherit}.wrap{max-width:1180px;margin:auto;padding:24px 18px}.top{displa
   <div class="list">
    <div class="query"><div><b>Conversation volume</b><small>Posts over time for each tracked topic</small></div><span class="muted">Planned</span></div>
    <div class="query"><div><b>Velocity detection</b><small>Spot topics gaining attention unusually fast</small></div><span class="muted">Planned</span></div>
-   <div class="query"><div><b>In-app post feed</b><small>Posts, authors, timestamps and engagement</small></div><span class="muted">Snapshot-based</span></div>
+   <div class="query"><div><b>Live in-app post feed</b><small>Posts, authors, timestamps and engagement</small></div><span class="muted">Connected next</span></div>
    <div class="query"><div><b>Trending narratives</b><small>Discover emerging Solana conversations</small></div><span class="muted">Planned</span></div>
   </div>
-  <div class="notice"><b>Controlled data collection.</b><br>Each manual collection makes exactly one search page (up to 20 posts). Maximum collection spend is about $0.00315 including a conservative allowance for the balance check, with a $0.003 protected reserve. No retries, pagination or automatic paid polling are enabled. The feed checks for published snapshots every 60 seconds at no API cost.</div>
+  <div class="notice"><b>Controlled data collection.</b><br>Searches are user-triggered only. The backend caps each search at 100 posts and up to five provider pages. No scheduled searches or automatic paid polling are enabled. Provider charges depend on the current TwitterAPI.io plan and actual pages fetched.</div>
  </aside>
 </div>
 <footer class="foot">X Radar — FROM PLUTO · Original posts and conversations remain on X.</footer>
 </main>
 <script>
 const storageKey='pluto-x-radar-searches-v1';
+const WORKER_URL='https://radar-search.babanlaakorede23.workers.dev/';
 const $=id=>document.getElementById(id);
-let radarData=null,activeFilter='all',activeSearch='';
+let radarData=null,liveTweets=null,activeFilter='all',activeSearch='';
 function xSearch(q){const value=String(q||'').trim();if(!value)return;window.open('https://x.com/search?q='+encodeURIComponent(value)+'&src=typed_query&f=live','_blank','noopener');}
 function load(){try{const items=JSON.parse(localStorage.getItem(storageKey)||'[]');$('tracked').textContent=items.length;$('savedList').innerHTML=items.length?items.map((q,i)=>'<div class="query"><div><b>'+escapeHtml(q)+'</b><small>Saved search · '+(i+1)+'</small></div><span><a href="https://x.com/search?q='+encodeURIComponent(q)+'&src=typed_query&f=live" target="_blank" rel="noopener">Open X ↗</a> <button data-remove="'+i+'" aria-label="Remove saved search">×</button></span></div>').join(''):'<div class="empty">No saved searches yet. Add topics you want to monitor.</div>';}catch{}}
 function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function formatDate(value){if(!value)return 'Time unavailable';const d=new Date(value);return Number.isNaN(d.getTime())?'Time unavailable':d.toLocaleString();}
 function renderFeed(){
- const source=radarData?.tweets||[];
- const searched=activeSearch?source.filter(t=>(String(t.text||'')+' '+String(t.author?.name||'')+' '+String(t.author?.username||'')+' '+String(t.searchLabel||'')).toLowerCase().includes(activeSearch)):source;
+ const source=liveTweets!==null?liveTweets:(radarData?.tweets||[]);
+ const searched=liveTweets!==null?source:(activeSearch?source.filter(t=>(String(t.text||'')+' '+String(t.author?.name||'')+' '+String(t.author?.username||'')+' '+String(t.searchLabel||'')).toLowerCase().includes(activeSearch)):source);
  const all=searched;
  const rows=activeFilter==='all'?all:all.filter(t=>{const hay=(String(t.searchLabel||'')+' '+String(t.text||'')).toLowerCase();if(activeFilter==='solana')return /solana|\$sol|\bsol\b/.test(hay);if(activeFilter==='pump')return /pump\.fun|pumpswap|pumpfun/.test(hay);if(activeFilter==='meme')return /meme|memecoin|\$[a-z0-9]+/.test(hay);return t.searchId===activeFilter;});
  $('tweetFeed').innerHTML=rows.length?rows.map(t=>{
@@ -82,7 +83,7 @@ function renderFeed(){
   const metrics=t.metrics||{};
   const postUrl=t.url|| (t.id&&u?'https://x.com/'+encodeURIComponent(u)+'/status/'+t.id:'https://x.com/search?q='+encodeURIComponent(t.searchLabel||'Solana'));
   return '<article class="query" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>'+escapeHtml(t.author?.name||author)+' <span class="muted" style="display:inline">@'+escapeHtml(u)+'</span></b><small>'+escapeHtml(t.searchLabel||'Solana search')+'</small></div><p style="white-space:pre-wrap;margin:10px 0;color:#e4edf8">'+escapeHtml(t.text)+'</p><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center"><small>♥ '+(metrics.likes||0)+'　↻ '+(metrics.reposts||0)+'　▢ '+(metrics.replies||0)+'　·　'+escapeHtml(formatDate(t.createdAt))+'</small><a href="'+escapeHtml(postUrl)+'" target="_blank" rel="noopener">Open post on X ↗</a></div></article>';
- }).join(''):'<div class="empty">No posts were returned for this filter in the latest snapshot.</div>';
+ }).join(''):'<div class="empty">No posts were returned for this search or filter. Try another query.</div>';
 }
 async function loadRadarData(){
  try{
@@ -103,13 +104,40 @@ async function loadRadarData(){
   $('tweetFeed').innerHTML='<div class="empty">No X post snapshot is available yet. The feed will display real posts here as soon as a collection succeeds. Use “Open live X” to search X directly in the meantime.</div>';
  }
 }
-$('searchForm').addEventListener('submit',e=>{e.preventDefault();activeSearch=$('query').value.trim().toLowerCase();if(radarData)renderFeed();$('feedMeta').textContent=activeSearch?'In-app results for “'+$('query').value.trim()+'” · '+(radarData?.tweets||[]).filter(t=>(String(t.text||'')+' '+String(t.author?.name||'')+' '+String(t.author?.username||'')+' '+String(t.searchLabel||'')).toLowerCase().includes(activeSearch)).length+' matching posts':'Showing all posts in the latest snapshot';});
+$('searchForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const query=$('query').value.trim();
+ if(!query){$('feedMeta').textContent='Enter a search term first.';return;}
+ const button=$('searchForm').querySelector('button[type="submit"]');
+ button.disabled=true;button.textContent='Searching…';
+ $('feedMeta').textContent='Searching X for “'+query+'”…';
+ $('tweetFeed').innerHTML='<div class="empty">Fetching matching public X posts…</div>';
+ $('feedTitle').textContent='Results for '+query;
+ liveTweets=null;activeSearch='';activeFilter='all';
+ document.querySelectorAll('#feedFilters .chip').forEach(x=>x.classList.toggle('active',x.dataset.filter==='all'));
+ try{
+  const response=await fetch(WORKER_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query,limit:100})});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(data.error||'Search failed ('+response.status+').');
+  liveTweets=Array.isArray(data.tweets)?data.tweets:[];
+  $('postCount').textContent=String(liveTweets.length);
+  $('feedCount').textContent=String(data.pagesFetched||1);
+  $('lastRefresh').textContent='Just now';
+  $('connection').innerHTML='<i class="dot" style="background:#9af0bf"></i> Live search connected';
+  $('feedMeta').textContent=liveTweets.length+' posts · '+(data.pagesFetched||1)+' page(s) · query: '+query;
+  renderFeed();
+ }catch(error){
+  $('feedMeta').textContent='Search could not be completed.';
+  $('tweetFeed').innerHTML='<div class="empty">'+escapeHtml(error.message||'Unable to search X. Check the Worker configuration and try again.')+'</div>';
+  $('connection').innerHTML='<i class="dot"></i> Search error';
+ }finally{button.disabled=false;button.textContent='Search X';}
+});
 $('openLiveSearch').addEventListener('click',()=>xSearch($('query').value));
-$('presets').addEventListener('click',e=>{const b=e.target.closest('[data-query]');if(!b)return;$('query').value=b.dataset.query;activeSearch=b.dataset.query.toLowerCase();if(radarData)renderFeed();$('feedMeta').textContent='In-app results for “'+b.dataset.query+'”';});
+$('presets').addEventListener('click',e=>{const b=e.target.closest('[data-query]');if(!b)return;$('query').value=b.dataset.query;$('query').focus();$('feedMeta').textContent='Ready to search “'+b.dataset.query+'” — click Search X to fetch live posts.';});
 $('saveForm').addEventListener('submit',e=>{e.preventDefault();const q=$('saveQuery').value.trim();if(!q)return;let items=[];try{items=JSON.parse(localStorage.getItem(storageKey)||'[]')}catch{}if(!items.some(x=>x.toLowerCase()===q.toLowerCase()))items.unshift(q);localStorage.setItem(storageKey,JSON.stringify(items.slice(0,50)));$('saveQuery').value='';load();});
 $('savedList').addEventListener('click',e=>{const b=e.target.closest('[data-remove]');if(!b)return;let items=JSON.parse(localStorage.getItem(storageKey)||'[]');items.splice(Number(b.dataset.remove),1);localStorage.setItem(storageKey,JSON.stringify(items));load();});
 $('feedFilters').addEventListener('click',e=>{const b=e.target.closest('[data-filter]');if(!b)return;activeFilter=b.dataset.filter;document.querySelectorAll('#feedFilters .chip').forEach(x=>x.classList.toggle('active',x===b));if(radarData)renderFeed();});
-load();loadRadarData();setInterval(loadRadarData,60000);
+load();loadRadarData();
 </script>
 </body>
 </html>
