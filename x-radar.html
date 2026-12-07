@@ -15,7 +15,7 @@ a{color:inherit}.wrap{max-width:1180px;margin:auto;padding:24px 18px}.top{displa
 <main class="wrap">
 <header class="top">
  <div class="brand"><div class="logo">◎</div><div><div class="eyebrow">SOLANA SOCIAL INTELLIGENCE</div><h1>X Radar</h1><div class="signature">FROM PLUTO</div></div></div>
- <div class="actions"><a class="btn" href="./index.html">← Community Radar</a> <a class="btn" href="./audience-finder.html">◎ Audience Finder</a><a class="btn primary" href="https://github.com/babanla23/solana-community-radar/actions/workflows/x-radar-twitterapiio.yml" target="_blank" rel="noopener">Collect latest posts ↗</a><span class="status" id="connection"><i class="dot"></i> Checking feed…</span></div>
+ <div class="actions"><a class="btn" href="./index.html">← Community Radar</a> <a class="btn" href="./audience-finder.html">◎ Audience Finder</a><button class="primary" id="collectLatest" type="button">Collect latest posts</button><span class="status" id="connection"><i class="dot"></i> Checking feed…</span></div>
 </header>
 <section class="hero">
  <h2>Catch the conversation<br>before it catches fire.</h2>
@@ -66,6 +66,7 @@ a{color:inherit}.wrap{max-width:1180px;margin:auto;padding:24px 18px}.top{displa
 <script>
 const storageKey='pluto-x-radar-searches-v1';
 const WORKER_URL='https://radar-search.babanlaakorede23.workers.dev/';
+const COLLECT_URL=WORKER_URL+'collect';
 const $=id=>document.getElementById(id);
 let radarData=null,liveTweets=null,activeFilter='all',activeSearch='';
 function xSearch(q){const value=String(q||'').trim();if(!value)return;window.open('https://x.com/search?q='+encodeURIComponent(value)+'&src=typed_query&f=live','_blank','noopener');}
@@ -131,6 +132,39 @@ $('searchForm').addEventListener('submit',async e=>{
   $('tweetFeed').innerHTML='<div class="empty">'+escapeHtml(error.message||'Unable to search X. Check the Worker configuration and try again.')+'</div>';
   $('connection').innerHTML='<i class="dot"></i> Search error';
  }finally{button.disabled=false;button.textContent='Search X';}
+});
+$('collectLatest').addEventListener('click',async()=>{
+ let token=sessionStorage.getItem('plutoRadarAdminToken')||'';
+ if(!token){
+  token=window.prompt('Enter your PLUTO Radar admin access token. This is not your TwitterAPI.io key.');
+  if(!token)return;
+  token=token.trim();
+  if(!token)return;
+  sessionStorage.setItem('plutoRadarAdminToken',token);
+ }
+ const button=$('collectLatest');
+ button.disabled=true;button.textContent='Starting collection…';
+ $('feedMeta').textContent='Requesting a secure collection…';
+ try{
+  let response=await fetch(COLLECT_URL,{method:'POST',headers:{'Authorization':'Bearer '+token}});
+  let data=await response.json().catch(()=>({}));
+  if(response.status===401){
+   sessionStorage.removeItem('plutoRadarAdminToken');
+   token=window.prompt('The admin token was not accepted. Enter the correct PLUTO Radar admin token.');
+   if(token){
+    token=token.trim();sessionStorage.setItem('plutoRadarAdminToken',token);
+    response=await fetch(COLLECT_URL,{method:'POST',headers:{'Authorization':'Bearer '+token}});
+    data=await response.json().catch(()=>({}));
+   }
+  }
+  if(!response.ok)throw new Error(data.error||'Could not start collection.');
+  $('feedMeta').textContent='Collection started. Results will appear after publishing finishes; refresh the snapshot in about a minute.';
+  button.textContent='Collection started';
+  setTimeout(()=>{loadRadarData();button.disabled=false;button.textContent='Collect latest posts';},60000);
+ }catch(error){
+  $('feedMeta').textContent=error.message||'Collection could not be started.';
+  button.disabled=false;button.textContent='Collect latest posts';
+ }
 });
 $('openLiveSearch').addEventListener('click',()=>xSearch($('query').value));
 $('presets').addEventListener('click',e=>{const b=e.target.closest('[data-query]');if(!b)return;$('query').value=b.dataset.query;$('query').focus();$('feedMeta').textContent='Ready to search “'+b.dataset.query+'” — click Search X to fetch live posts.';});
