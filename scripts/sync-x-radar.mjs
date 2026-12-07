@@ -1,23 +1,18 @@
 import fs from "node:fs/promises";
 
 const API = "https://api.twitterapis.com";
-const KEY = (process.env.TWITTERAPIS_KEY || "").trim().replace(/^Bearer\\s+/i, "").replace(/^"(.*)"$|^'(.*)'$/, (_, a, b) => a ?? b);
+const KEY = (process.env.TWITTERAPIS_KEY || "").trim().replace(/^Bearer\\s+/i, "");
 const OUTPUT = "x-radar-data.json";
 const PRICE_PER_CALL = 0.0008;
 const PRESERVE_BALANCE = 0.05;
-const MAX_RETRIES_TOTAL = 1;
-const FALLBACK_RETRY_DELAY_MS = 10000;
-const MAX_RETRY_DELAY_MS = 300000;
-const SEARCHES = [
-  { id: "solana", label: "Solana conversation", query: "solana lang:en -is:retweet" },
-  { id: "pump", label: "Pump.fun ecosystem", query: '("pump.fun" OR pumpfun OR pumpswap) lang:en -is:retweet' },
-  { id: "meme", label: "Solana meme coins", query: '("solana meme" OR "solana memecoin") lang:en -is:retweet' }
-];
+const SEARCH = {
+  id: "solana",
+  label: "Solana conversation",
+  query: "solana lang:en -is:retweet"
+};
 
 if (!KEY) throw new Error("Missing TWITTERAPIS_KEY GitHub Actions secret.");
-if ([...KEY].some(c => c.codePointAt(0) < 33 || c.codePointAt(0) > 126)) {
-  throw new Error("TWITTERAPIS_KEY contains invalid characters. Replace it in GitHub Secrets; never paste it into chat.");
-}
+if (/[\\r\\n]/.test(KEY)) throw new Error("TWITTERAPIS_KEY contains a line break. Update it in GitHub Secrets; never paste it into chat.");
 
 async function request(path, params = {}) {
   const url = new URL(path, API);
@@ -30,33 +25,31 @@ async function request(path, params = {}) {
   if (!response.ok) {
     const error = new Error(body.message || body.error || ("TwitterAPIs HTTP " + response.status));
     error.status = response.status;
-    error.retryAfter = response.headers.get('retry-after');
     throw error;
   }
   return body;
 }
 
-function normaliseTweet(tweet, search) {
+function normaliseTweet(tweet) {
   const id = String(tweet.id || tweet.rest_id || "");
   const author = tweet.author || tweet.user || {};
-  const username = author.username || author.screen_name || "";
-  const url = tweet.url || (id && username ? "https://x.com/" + encodeURIComponent(username) + "/status/" + id : "");
+  const username = author.username || author.screen_name || author.userName || "";
   return {
     id,
-    searchId: search.id,
-    searchLabel: search.label,
+    searchId: SEARCH.id,
+    searchLabel: SEARCH.label,
     text: String(tweet.text || tweet.full_text || ""),
-    url,
+    url: tweet.url || (id && username ? "https://x.com/" + encodeURIComponent(username) + "/status/" + id : ""),
     createdAt: tweet.created_at || tweet.createdAt || null,
     author: {
       username,
-      name: author.name || author.display_name || username,
+      name: author.name || author.display_name || author.displayName || username,
       followers: Number(author.followers_count || author.followersCount || 0),
       verified: Boolean(author.verified || author.is_blue_verified)
     },
     metrics: {
       likes: Number(tweet.favorite_count || tweet.likeCount || tweet.favoriteCount || 0),
-      reposts: Number(tweet.retweet_count || tweet.retweetCount || tweet.retweet_count || 0),
+      reposts: Number(tweet.retweet_count || tweet.retweetCount || 0),
       replies: Number(tweet.reply_count || tweet.replyCount || 0),
       quotes: Number(tweet.quote_count || tweet.quoteCount || 0),
       views: Number(tweet.view_count || tweet.viewCount || 0)
@@ -65,88 +58,53 @@ function normaliseTweet(tweet, search) {
 }
 
 async function main() {
-  // This balance lookup is free. No paid search is attempted unless the full
-  // three-call test fits while preserving the existing $0.05 safety buffer.
+  // Check the current balance before any paid request.
   const balance = await request("/account/me");
   const startingCredits = Number(balance.credits_remaining || 0);
-  const maximumSpend = (SEARCHES.length + MAX_RETRIES_TOTAL) * PRICE_PER_CALL;
-  const availableAfterBuffer = Math.max(0, startingCredits - PRESERVE_BALANCE);
+  const requiredBalance = PRESERVE_BALANCE + PRICE_PER_CALL;
   console.log("Starting credits: $" + startingCredits.toFixed(4));
-  console.log("Hard test ceiling: $" + maximumSpend.toFixed(4) + " across three searches plus at most one retry.");
-  console.log("Required balance including preserved buffer: $" + (maximumSpend + PRESERVE_BALANCE).toFixed(4));
+  console.log("One-search maximum planned charge: $" + PRICE_PER_CALL.toFixed(4));
+  console.log("Protected balance: $" + PRESERVE_BALANCE.toFixed(2));
 
-  if (availableAfterBuffer + 1e-9 < maximumSpend) {
-    throw new Error("Safety stop: insufficient credits for all three calls while preserving $0.05. No paid searches were made.");
+  if (startingCredits + 1e-9 < requiredBalance) {
+    throw new Error("Safety stop: balance is below $" + requiredBalance.toFixed(4) + ". No paid search was made.");
   }
 
-  const results = [];
-  let callsMade = 0;
-  let retriesUsed = 0;
-  for (const search of SEARCHES) {
-    // Deliberately one page per query; never follow next_cursor in this test.
-    const params = { query: search.query, product: "Latest", compact: "1" };
-    let payload;
-    try {
-      callsMade++;
-      payload = await request("/twitter/tweet/advanced_search", params);
-    } catch (error) {
-      const message = String(error.message || "");
-      const transient = error.status === 429 || error.status === 503 ||
-        /read capacity is temporarily unavailable|temporarily unavailable/i.test(message);
-      if (!transient || retriesUsed >= MAX_RETRIES_TOTAL) throw error;
-      let delayMs = FALLBACK_RETRY_DELAY_MS;
-      if (error.retryAfter) {
-        const seconds = Number(error.retryAfter);
-        const parsed = Number.isFinite(seconds) ? seconds * 1000 : Math.max(0, Date.parse(error.retryAfter) - Date.now());
-        if (Number.isFinite(parsed) && parsed > 0) delayMs = parsed;
-      }
-      if (delayMs > MAX_RETRY_DELAY_MS) throw new Error("Provider requested a retry delay longer than five minutes. Safety stop; no retry made.");
-      retriesUsed++;
-      console.log("Temporary provider capacity issue (HTTP " + (error.status || "unknown") + "). One bounded retry in " + Math.ceil(delayMs / 1000) + " seconds.");
-      await new Promise(resolve => setTimeout(resolve, delayMs));
-      callsMade++;
-      payload = await request("/twitter/tweet/advanced_search", params);
-    }
-    const tweets = Array.isArray(payload.tweets) ? payload.tweets : [];
-    results.push({
-      id: search.id,
-      label: search.label,
-      query: search.query,
-      returned: tweets.length,
-      tweets: tweets.map(tweet => normaliseTweet(tweet, search)).filter(tweet => tweet.id && tweet.text)
-    });
-    console.log(search.label + ": " + tweets.length + " posts returned.");
-  }
+  // Exactly one search request. No retry, no pagination, no scheduled polling.
+  const payload = await request("/twitter/tweet/advanced_search", {
+    query: SEARCH.query,
+    product: "Latest",
+    compact: "1"
+  });
 
-  const allTweets = new Map();
-  for (const result of results) {
-    for (const tweet of result.tweets) {
-      const existing = allTweets.get(tweet.id);
-      if (!existing) allTweets.set(tweet.id, tweet);
-      else existing.searchLabel += " · " + result.label;
-    }
-  }
-
+  const rawTweets = Array.isArray(payload.tweets) ? payload.tweets : [];
+  const tweets = rawTweets.map(normaliseTweet).filter(tweet => tweet.id && tweet.text);
   const output = {
     version: 1,
     provider: "TwitterAPIs",
     updatedAt: new Date().toISOString(),
     testMode: true,
-    callsMade,
-    maximumCalls: 4,
-    retriesUsed,
-    estimatedMaximumSpendUsd: maximumSpend,
+    callsMade: 1,
+    maximumCalls: 1,
+    retriesUsed: 0,
+    estimatedMaximumSpendUsd: PRICE_PER_CALL,
     startingCredits,
     preservedBalanceUsd: PRESERVE_BALANCE,
-    totalUniqueTweets: allTweets.size,
-    searches: results,
-    tweets: [...allTweets.values()].sort((a, b) => Date.parse(b.createdAt || 0) - Date.parse(a.createdAt || 0))
+    totalUniqueTweets: tweets.length,
+    searches: [{
+      id: SEARCH.id,
+      label: SEARCH.label,
+      query: SEARCH.query,
+      returned: rawTweets.length,
+      tweets
+    }],
+    tweets
   };
-  await fs.writeFile(OUTPUT, JSON.stringify(output, null, 2) + "\n");
-  console.log("Saved " + output.totalUniqueTweets + " unique posts. Retry count: " + retriesUsed + ". No pagination or automatic repeat is enabled.");
+  await fs.writeFile(OUTPUT, JSON.stringify(output, null, 2) + "\\n");
+  console.log("Published snapshot prepared: " + tweets.length + " posts. One request only; no retry or pagination.");
 }
 
 main().catch(error => {
-  console.error(error.message || error);
+  console.error("X Radar test stopped: " + (error.message || error));
   process.exit(1);
 });
