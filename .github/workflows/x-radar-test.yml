@@ -1,4 +1,4 @@
-name: X Radar — capped three-search test
+name: X Radar — one-search controlled test
 
 on:
   workflow_dispatch:
