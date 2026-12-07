@@ -30,6 +30,22 @@ async function request(path, params = {}) {
   return body;
 }
 
+async function checkProviderHealth() {
+  // Public health probe: no API key and no billed read.
+  const response = await fetch(API + "/health", {
+    headers: { accept: "application/json" },
+    signal: AbortSignal.timeout(10000)
+  });
+  const health = await response.json().catch(() => null);
+  if (!response.ok || !health || typeof health !== "object") {
+    throw new Error("TwitterAPIs health check failed (HTTP " + response.status + "). No paid search was attempted.");
+  }
+  if (String(health.reads || "").toLowerCase() === "degraded") {
+    throw new Error("TwitterAPIs reports degraded read capacity. No paid search was attempted; try again later.");
+  }
+  console.log("Provider health check passed" + (health.reads ? " (reads: " + health.reads + ")" : "") + ".");
+}
+
 function normaliseTweet(tweet) {
   const id = String(tweet.id || tweet.rest_id || "");
   const author = tweet.author || tweet.user || {};
@@ -58,6 +74,9 @@ function normaliseTweet(tweet) {
 }
 
 async function main() {
+  // Stop early during provider read-capacity incidents; this probe is free.
+  await checkProviderHealth();
+
   // Check the current balance before any paid request.
   const balance = await request("/account/me");
   const startingCredits = Number(balance.credits_remaining || 0);
