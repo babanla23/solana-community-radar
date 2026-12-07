@@ -1,4 +1,4 @@
-name: X Radar — free provider health check
+name: X Radar — free provider health check (no credits used)
 
 on:
   workflow_dispatch:
