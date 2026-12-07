@@ -65,7 +65,10 @@ async function main() {
   // Account balance check. No tweet search is made unless the full one-page cap
   // plus the protected reserve is available.
   const account = await request("/oapi/my/info");
-  const startingCredits = Number(account.recharge_credits || 0);
+    const rechargeCredits = Number(account.recharge_credits || 0);
+  const bonusCredits = Number(account.total_bonus_credits || 0);
+  const startingCredits = rechargeCredits + bonusCredits;
+  console.log("Account credit fields: " + Object.entries(account).filter(([k]) => /credit/i.test(k)).map(([k, v]) => k + "=" + v).join(", "));
   const requiredCredits = MAX_TOTAL_CREDITS + PRESERVE_CREDITS;
   console.log("Starting credits: " + startingCredits);
   console.log("Maximum collection spend including balance check: " + MAX_TOTAL_CREDITS + " credits ($0.00315).");
