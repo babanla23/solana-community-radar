@@ -7,7 +7,7 @@ const PRICE_PER_CALL = 0.0008;
 const PRESERVE_BALANCE = 0.05;
 const MAX_RETRIES_TOTAL = 1;
 const FALLBACK_RETRY_DELAY_MS = 10000;
-const MAX_RETRY_DELAY_MS = 60000;
+const MAX_RETRY_DELAY_MS = 300000;
 const SEARCHES = [
   { id: "solana", label: "Solana conversation", query: "solana lang:en -is:retweet" },
   { id: "pump", label: "Pump.fun ecosystem", query: '("pump.fun" OR pumpfun OR pumpswap) lang:en -is:retweet' },
@@ -100,9 +100,9 @@ async function main() {
         const parsed = Number.isFinite(seconds) ? seconds * 1000 : Math.max(0, Date.parse(error.retryAfter) - Date.now());
         if (Number.isFinite(parsed) && parsed > 0) delayMs = parsed;
       }
-      if (delayMs > MAX_RETRY_DELAY_MS) throw new Error("Provider requested a retry delay longer than 60 seconds. Safety stop; no retry made.");
+      if (delayMs > MAX_RETRY_DELAY_MS) throw new Error("Provider requested a retry delay longer than five minutes. Safety stop; no retry made.");
       retriesUsed++;
-      console.log("Temporary provider capacity issue. One bounded retry in " + Math.ceil(delayMs / 1000) + " seconds.");
+      console.log("Temporary provider capacity issue (HTTP " + (error.status || "unknown") + "). One bounded retry in " + Math.ceil(delayMs / 1000) + " seconds.");
       await new Promise(resolve => setTimeout(resolve, delayMs));
       callsMade++;
       payload = await request("/twitter/tweet/advanced_search", params);
