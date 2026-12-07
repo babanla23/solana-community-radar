@@ -133,7 +133,7 @@ async function main() {
     updatedAt: new Date().toISOString(),
     testMode: true,
     callsMade,
-    maximumCalls: 3,
+    maximumCalls: 4,
     retriesUsed,
     estimatedMaximumSpendUsd: maximumSpend,
     startingCredits,
