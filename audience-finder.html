@@ -42,7 +42,7 @@
   <button class="chip" data-value="$SOL"> $SOL </button><button class="chip" data-value="Pump.fun">Pump.fun</button><button class="chip" data-value="Solana memecoin">Solana memecoin</button><button class="chip" data-value="new Solana launch">New Solana launch</button>
  </div>
  <p class="hint" id="modeHint">Search a ticker, token name or phrase. Use the exact ticker when possible, for example $BONK.</p>
- <div class="notice">Each search fetches up to 40 recent public posts (normally up to two provider pages). Searches are user-triggered only. No background polling or automatic DMs. Provider limits and billing still apply.</div>
+ <div class="notice">Each search fetches up to 20 recent public posts (one provider page). Searches are user-triggered only. No background polling or automatic DMs. Provider limits and billing still apply.</div>
 </section>
 <div class="grid">
  <section class="panel">
@@ -117,10 +117,10 @@ $('searchForm').addEventListener('submit',async function(e){
  e.preventDefault();
  let query;
  try{query=buildQuery();}catch(err){$('searchState').textContent=err.message;return;}
- const button=$('searchButton');button.disabled=true;button.textContent='Searching…';$('searchState').textContent='Searching public X posts…';$('resultsTitle').textContent='Searching…';$('resultsMeta').textContent=query;$('results').innerHTML='<div class="empty">Fetching up to 40 matching public posts…</div>';
+ const button=$('searchButton');button.disabled=true;button.textContent='Searching…';$('searchState').textContent='Searching public X posts…';$('resultsTitle').textContent='Searching…';$('resultsMeta').textContent=query;$('results').innerHTML='<div class="empty">Fetching up to 20 matching public posts…</div>';
  $('postCount').textContent='—';$('accountCount').textContent='—';prospects=[];lastQuery=query;
  try{
-  const response=await fetch(WORKER_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:query,limit:40})});
+  const response=await fetch(WORKER_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:query,limit:20})});
   const data=await response.json().catch(function(){return {};});
   if(!response.ok)throw new Error(data.error||'Search failed ('+response.status+').');
   const tweets=Array.isArray(data.tweets)?data.tweets:[];
