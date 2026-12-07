@@ -24,7 +24,7 @@ a{color:inherit}.wrap{max-width:1180px;margin:auto;padding:24px 18px}.top{displa
 <div class="stats">
  <div class="stat"><small>Posts collected</small><strong id="postCount">—</strong></div>
  <div class="stat"><small>Tracked conversations</small><strong id="tracked">0</strong></div>
- <div class="stat"><small>Search feeds</small><strong id="feedCount">3</strong></div>
+ <div class="stat"><small>Search feeds</small><strong id="feedCount">1</strong></div>
  <div class="stat"><small>Last data refresh</small><strong id="lastRefresh" style="font-size:15px">Not connected</strong></div>
 </div>
 <div class="panel">
@@ -36,13 +36,13 @@ a{color:inherit}.wrap{max-width:1180px;margin:auto;padding:24px 18px}.top{displa
  <div class="chips" id="presets">
   <button class="chip" data-query="Solana">Solana</button><button class="chip" data-query="Solana meme coins">Solana meme coins</button><button class="chip" data-query="Pump.fun">Pump.fun</button><button class="chip" data-query="PumpSwap">PumpSwap</button><button class="chip" data-query="$SOL"> $SOL </button><button class="chip" data-query="Solana AI agents">Solana AI agents</button><button class="chip" data-query="Solana DePIN">Solana DePIN</button>
  </div>
- <p class="note">Search opens the matching results on X. The curated feed below is collected by a capped server-side test; your API key never enters the browser.</p>
+ <p class="note">Search opens the matching results on X. The curated feed below is collected by a capped server-side search; your API key never enters the browser.</p>
 </div>
 
 <section class="panel" style="margin-top:12px">
  <div class="section"><h3>Latest Solana conversations</h3><span class="muted" id="feedMeta">Waiting for first data collection</span></div>
  <div class="chips" id="feedFilters"><button class="chip active" data-filter="all">All posts</button><button class="chip" data-filter="solana">Solana</button><button class="chip" data-filter="pump">Pump.fun ecosystem</button><button class="chip" data-filter="meme">Meme coins</button></div>
- <div class="list" id="tweetFeed"><div class="empty">The post feed will appear here after the first capped test completes.</div></div>
+ <div class="list" id="tweetFeed"><div class="empty">The post feed will appear here after the first successful one-search collection.</div></div>
 </section>\n<div class="grid">
  <section class="panel">
   <div class="section"><h3>My tracked searches</h3><span class="muted">Saved in this browser</span></div>
@@ -57,7 +57,7 @@ a{color:inherit}.wrap{max-width:1180px;margin:auto;padding:24px 18px}.top{displa
    <div class="query"><div><b>Post feed</b><small>Read posts, authors and engagement inside Radar</small></div><span class="muted">Planned</span></div>
    <div class="query"><div><b>Trending narratives</b><small>Discover emerging Solana conversations</small></div><span class="muted">Planned</span></div>
   </div>
-  <div class="notice"><b>Controlled data collection.</b><br>The first test makes exactly three search calls, one page per topic, and preserves at least $0.05 in API credits. No scheduled polling is enabled.</div>
+  <div class="notice"><b>Controlled data collection.</b><br>The current controlled test makes exactly one search call (one page) and preserves at least $0.05 in API credits. No retries, pagination or scheduled polling are enabled.</div>
  </aside>
 </div>
 <footer class="foot">X Radar — FROM PLUTO · Original posts and conversations remain on X.</footer>
@@ -93,7 +93,7 @@ async function loadRadarData(){
   $('feedMeta').textContent=(radarData.callsMade||0)+' search calls · '+(radarData.totalUniqueTweets||0)+' unique posts';
   renderFeed();
  }catch(error){
-  $('tweetFeed').innerHTML='<div class="empty">No X Radar data has been published yet. Run the one-time test from GitHub Actions to populate this feed.</div>';
+  $('tweetFeed').innerHTML='<div class="empty">No X Radar data has been published yet. The feed will populate after a successful one-search collection.</div>';
  }
 }
 $('searchForm').addEventListener('submit',e=>{e.preventDefault();xSearch($('query').value);});
