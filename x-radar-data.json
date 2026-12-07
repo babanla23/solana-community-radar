@@ -1,0 +1,866 @@
+{
+  "version": 1,
+  "provider": "TwitterAPI.io",
+  "updatedAt": "2026-12-07T13:09:23.030Z",
+  "testMode": true,
+  "callsMade": 1,
+  "maximumCalls": 1,
+  "retriesUsed": 0,
+  "maximumTweets": 20,
+  "estimatedMaximumSpendUsd": 0.00315,
+  "startingCredits": 10000,
+  "preservedCredits": 300,
+  "totalUniqueTweets": 20,
+  "searches": [
+    {
+      "id": "solana",
+      "label": "Solana conversation",
+      "query": "solana lang:en -filter:retweets",
+      "returned": 20,
+      "tweets": [
+        {
+          "id": "2129926216203288680",
+          "searchId": "solana",
+          "searchLabel": "Solana conversation",
+          "text": "$GYAT 37.45x+ 🚀🔥\n\n$9.4K → $352K MC 👀\n\n🔥 Join the VIP group for more early calls! 🔒🚀\n\nCa: 91Nq6nJzGHPBoTxP4XxwxXmo3z8WnUrkdjr8XXN3pump\n\n#PumpSwap #Solana #USA #memecoin #Donbelle \n\nTo Join dm 👉🏼https://t.co/GxlzsibmIq https://t.co/pgO8UMdCBs",
+          "url": "https://x.com/MarsSyndicxwb/status/2129926216203288680",
+          "createdAt": "Mon Dec 07 13:09:16 +0000 2026",
+          "author": {
+            "username": "MarsSyndicxwb",
+            "name": "Mars Syndicate",
+            "followers": 1223,
+            "verified": true
+          },
+          "metrics": {
+            "likes": 0,
+            "reposts": 0,
+            "replies": 0,
+            "quotes": 0,
+            "views": 0
+          }
+        },
+        {
+          "id": "2129926211811901585",
+          "searchId": "solana",
+          "searchLabel": "Solana conversation",
+          "text": "@backpayfi @solana Let’s get to the top of the chain",
+          "url": "https://x.com/MicahOlayode/status/2129926211811901585",
+          "createdAt": "Mon Dec 07 13:09:15 +0000 2026",
+          "author": {
+            "username": "MicahOlayode",
+            "name": "Bolugold_IQ",
+            "followers": 203,
+            "verified": false
+          },
+          "metrics": {
+            "likes": 0,
+            "reposts": 0,
+            "replies": 0,
+            "quotes": 0,
+            "views": 0
+          }
+        },
+        {
+          "id": "2129926206615429255",
+          "searchId": "solana",
+          "searchLabel": "Solana conversation",
+          "text": "@backpayfi @solana cool!",
+          "url": "https://x.com/harishmelwanii/status/2129926206615429255",
+          "createdAt": "Mon Dec 07 13:09:14 +0000 2026",
+          "author": {
+            "username": "harishmelwanii",
+            "name": "0xHarish ◈",
+            "followers": 765,
+            "verified": false
+          },
+          "metrics": {
+            "likes": 0,
+            "reposts": 0,
+            "replies": 0,
+            "quotes": 0,
+            "views": 0
+          }
+        },
+        {
+          "id": "2129926204790567020",
+          "searchId": "solana",
+          "searchLabel": "Solana conversation",
+          "text": "🚀 $SCHROD hit 10× since our Signyx call\n\n⛓ Solana\n📈 Market cap $103.5K → $1.04M\n⏱ 12h 39m after the call\n\nCA: 467MibxQuzAGcHPCyCrisDMkgq457Do2fR42E12qpump\n\nhttps://t.co/BAZxekCu2F\n\n#Solana #memecoin · NFA, DYOR",
+          "url": "https://x.com/futuredoghunter/status/2129926204790567020",
+          "createdAt": "Mon Dec 07 13:09:13 +0000 2026",
+          "author": {
+            "username": "futuredoghunter",
+            "name": "futuredogs",
+            "followers": 19,
+            "verified": false
+          },
+          "metrics": {
+            "likes": 0,
+            "reposts": 0,
+            "replies": 0,
+            "quotes": 0,
+            "views": 0
+          }
+        },
+        {
+          "id": "2129926202337227144",
+          "searchId": "solana",
+          "searchLabel": "Solana conversation",
+          "text": "CA: 9Mgo8Z75s7cAfDtbhJbr2V7ibr3ProxtHVyXjT4n7U3Q (Solana)\n\n#DuDu #Duck #meme #Solana https://t.co/X9pd4Y5REC",
+          "url": "https://x.com/letsdudu/status/2129926202337227144",
+          "createdAt": "Mon Dec 07 13:09:13 +0000 2026",
+          "author": {
+            "username": "letsdudu",
+            "name": "DuDu",
+            "followers": 1282,
+            "verified": true
+          },
+          "metrics": {
+            "likes": 0,
+            "reposts": 0,
+            "replies": 0,
+            "quotes": 0,
+            "views": 0
+          }
+        },
+        {
+          "id": "2129926200835592482",
+          "searchId": "solana",
+          "searchLabel": "Solana conversation",
+          "text": "@suansimte @solana noticed 🌽",
+          "url": "https://x.com/farmedink/status/2129926200835592482",
+          "createdAt": "Mon Dec 07 13:09:13 +0000 2026",
+          "author": {
+            "username": "farmedink",
+            "name": "FARM INK",
+            "followers": 2164,
+            "verified": true
+          },
+          "metrics": {
+            "likes": 0,
+            "reposts": 0,
+            "replies": 0,
+            "quotes": 0,
+            "views": 0
+          }
+        },
+        {
+          "id": "2129926190181834966",
+          "searchId": "solana",
+          "searchLabel": "Solana conversation",
+          "text": "@solana @superteam @paarugsethi @SuperteamIN Merry solana:4jfRNGVvZCCe98hWLPtizGxMAGrCDCVgLzdBHgM2pump",
+          "url": "https://x.com/BluntCap/status/2129926190181834966",
+          "createdAt": "Mon Dec 07 13:09:10 +0000 2026",
+          "author": {
+            "username": "BluntCap",
+            "name": "Blunt🎄🐕",
+            "followers": 33326,
+            "verified": true
+          },
+          "metrics": {
+            "likes": 0,
+            "reposts": 0,
+            "replies": 0,
+            "quotes": 0,
+            "views": 0
+          }
+        },
+        {
+          "id": "2129926189683016174",
+          "searchId": "solana",
+          "searchLabel": "Solana conversation",
+          "text": "One maze. Countless ways to get lost.\n\nEvery turn brings a choice. Every wrong path brings you closer to finding the right one.\n\nThe exit is waiting. Can you find your way?\n\nYour next adventure starts with ORIM.\n\nhttps://t.co/vJYq9F7gEv\n\n#ORIM #Solana #Web3Gaming #MazeGame $SOL",
+          "url": "https://x.com/orimgame/status/2129926189683016174",
+          "createdAt": "Mon Dec 07 13:09:10 +0000 2026",
+          "author": {
+            "username": "orimgame",
+            "name": "Orim",
+            "followers": 38,
+            "verified": false
+          },
+          "metrics": {
+            "likes": 1,
+            "reposts": 0,
+            "replies": 0,
+            "quotes": 0,
+            "views": 0
+          }
+        },
+        {
+          "id": "2129926188206268419",
+          "searchId": "solana",
+          "searchLabel": "Solana conversation",
+          "text": "@backpayfi @solana Be thereeeeee",
+          "url": "https://x.com/Utd_Licha/status/2129926188206268419",
+          "createdAt": "Mon Dec 07 13:09:10 +0000 2026",
+          "author": {
+            "username": "Utd_Licha",
+            "name": "LÏÇHÄ",
+            "followers": 515,
+            "verified": false
+          },
+          "metrics": {
+            "likes": 0,
+            "reposts": 0,
+            "replies": 0,
+            "quotes": 0,
+            "views": 0
+          }
+        },
+        {
+          "id": "2129926185140515250",
+          "searchId": "solana",
+          "searchLabel": "Solana conversation",
+          "text": "@backpayfi @solana cook well",
+          "url": "https://x.com/AyomiToluwalope/status/2129926185140515250",
+          "createdAt": "Mon Dec 07 13:09:09 +0000 2026",
+          "author": {
+            "username": "AyomiToluwalope",
+            "name": "AYOMITIDE🥰",
+            "followers": 109,
+            "verified": false
+          },
+          "metrics": {
+            "likes": 0,
+            "reposts": 0,
+            "replies": 0,
+            "quotes": 0,
+            "views": 0
+          }
+        },
+        {
+          "id": "2129926183340949882",
+          "searchId": "solana",
+          "searchLabel": "Solana conversation",
+          "text": "@backpayfi @solana Make e sha pay",
+          "url": "https://x.com/Smex204/status/2129926183340949882",
+          "createdAt": "Mon Dec 07 13:09:08 +0000 2026",
+          "author": {
+            "username": "Smex204",
+            "name": "Atom Smex",
+            "followers": 9,
+            "verified": false
+          },
+          "metrics": {
+            "likes": 0,
+            "reposts": 0,
+            "replies": 0,
+            "quotes": 0,
+            "views": 3
+          }
+        },
+        {
+          "id": "2129926181311201690",
+          "searchId": "solana",
+          "searchLabel": "Solana conversation",
+          "text": "Flagged $SCHROD 112K ⇒ 1.1M.\n\n10X. Like clockwork.\n\nthat was 12h 43m, start to now\n\nthe crew saw $SCHROD hours before this\n\n467MibxQuzAGcHPCyCrisDMkgq457Do2fR42E12qpump \n\n🟣 Chain: SOLANA https://t.co/LpQTUd2qli",
+          "url": "https://x.com/AdonyeGally/status/2129926181311201690",
+          "createdAt": "Mon Dec 07 13:09:08 +0000 2026",
+          "author": {
+            "username": "AdonyeGally",
+            "name": "Sniper Pips",
+            "followers": 279,
+            "verified": true
+          },
+          "metrics": {
+            "likes": 0,
+            "reposts": 0,
+            "replies": 0,
+            "quotes": 0,
+            "views": 5
+          }
+        },
+        {
+          "id": "2129926177439547836",
+          "searchId": "solana",
+          "searchLabel": "Solana conversation",
+          "text": "@durlxn @TonySolNfts @MagicEden We are still around, managed by the community. With a Podcast and a solana validator",
+          "url": "https://x.com/the_mindfolk/status/2129926177439547836",
+          "createdAt": "Mon Dec 07 13:09:07 +0000 2026",
+          "author": {
+            "username": "the_mindfolk",
+            "name": "MINDFOLK",
+            "followers": 784,
+            "verified": true
+          },
+          "metrics": {
+            "likes": 0,
+            "reposts": 0,
+            "replies": 0,
+            "quotes": 0,
+            "views": 1
+          }
+        },
+        {
+          "id": "2129926176508367119",
+          "searchId": "solana",
+          "searchLabel": "Solana conversation",
+          "text": "Gm CT ☀️🚀\nTesla &amp; SpaceX merger ended over valuation.\nOur community still grinding and locked in for the upcoming launch end of December on #solana #Memecoins \nWho else is ready? 👇",
+          "url": "https://x.com/memetrader1234/status/2129926176508367119",
+          "createdAt": "Mon Dec 07 13:09:07 +0000 2026",
+          "author": {
+            "username": "memetrader1234",
+            "name": "Rolling Profits Dev",
+            "followers": 253,
+            "verified": true
+          },
+          "metrics": {
+            "likes": 0,
+            "reposts": 0,
+            "replies": 0,
+            "quotes": 0,
+            "views": 0
+          }
+        },
+        {
+          "id": "2129926175111729610",
+          "searchId": "solana",
+          "searchLabel": "Solana conversation",
+          "text": "Blue coin went from a massive rally to a brutal collapse, reportedly dropping from a market cap of around $7 million to just $200K.\n\nBut DegenLotus isn’t wasting time looking back. He’s already floating his next idea: Red Coin, a token he jokingly describes as representing the 99% of traders.\n\nIt’s another interesting moment in the unpredictable world of meme coins, where trends can change overnight and communities quickly move from one narrative to another.\n\nOne token loses momentum, another idea emerges, and suddenly there’s a new identity for traders to rally behind.\n\nThe meme coin market never seems to run out of stories, but it always reminds us how quickly hype can turn into losses.\n\nFrom Blue to Red. The crypto rollercoaster continues. 🔵🔴📉\n\n#Crypto #Memecoins #Solana #DegenLotus #CryptoTrading",
+          "url": "https://x.com/jeremiahisonfir/status/2129926175111729610",
+          "createdAt": "Mon Dec 07 13:09:06 +0000 2026",
+          "author": {
+            "username": "jeremiahisonfir",
+            "name": "🅾️n god",
+            "followers": 1558,
+            "verified": true
+          },
+          "metrics": {
+            "likes": 0,
+            "reposts": 0,
+            "replies": 0,
+            "quotes": 0,
+            "views": 0
+          }
+        },
+        {
+          "id": "2129926170774798570",
+          "searchId": "solana",
+          "searchLabel": "Solana conversation",
+          "text": "Santa has checked his list, loaded the sleigh, and there's one special delivery this Christmas. 🎅🚀\n\nIt's not just gifts this time... THE ASTRO ARMY IS BRINGING $ASTRO TO SOLANA!\n\nFrom the North Pole to the Solana universe, we're spreading the Astro Buddy vibes. This Christmas, we're not just dreaming of the moon......we're aiming for it 🔥🔥\n\nLet's make some noise, Astro Army!\n\n@AstroBuddyCoin 🎄💜\n\n#AstroBuddy #Solana",
+          "url": "https://x.com/Astro1000x/status/2129926170774798570",
+          "createdAt": "Mon Dec 07 13:09:05 +0000 2026",
+          "author": {
+            "username": "Astro1000x",
+            "name": "Astro! 💚",
+            "followers": 2619,
+            "verified": true
+          },
+          "metrics": {
+            "likes": 0,
+            "reposts": 0,
+            "replies": 0,
+            "quotes": 0,
+            "views": 2
+          }
+        },
+        {
+          "id": "2129926170032357606",
+          "searchId": "solana",
+          "searchLabel": "Solana conversation",
+          "text": "@backpayfi @solana How do I copy the link",
+          "url": "https://x.com/HOLYFATHERFX/status/2129926170032357606",
+          "createdAt": "Mon Dec 07 13:09:05 +0000 2026",
+          "author": {
+            "username": "HOLYFATHERFX",
+            "name": "HOLYFATHER®",
+            "followers": 8,
+            "verified": false
+          },
+          "metrics": {
+            "likes": 1,
+            "reposts": 0,
+            "replies": 0,
+            "quotes": 0,
+            "views": 0
+          }
+        },
+        {
+          "id": "2129926164533645727",
+          "searchId": "solana",
+          "searchLabel": "Solana conversation",
+          "text": "This should ring with most solana:9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump holders and the ones wishing they got in super early back in june.",
+          "url": "https://x.com/nwo_v2/status/2129926164533645727",
+          "createdAt": "Mon Dec 07 13:09:04 +0000 2026",
+          "author": {
+            "username": "nwo_v2",
+            "name": "NWO v2 🐂🀄️",
+            "followers": 966,
+            "verified": true
+          },
+          "metrics": {
+            "likes": 0,
+            "reposts": 0,
+            "replies": 0,
+            "quotes": 0,
+            "views": 0
+          }
+        },
+        {
+          "id": "2129926164491751888",
+          "searchId": "solana",
+          "searchLabel": "Solana conversation",
+          "text": "@backpayfi @solana Let’s see",
+          "url": "https://x.com/OkegbemiOl85997/status/2129926164491751888",
+          "createdAt": "Mon Dec 07 13:09:04 +0000 2026",
+          "author": {
+            "username": "OkegbemiOl85997",
+            "name": "Okegbemi Oluwafemi",
+            "followers": 8,
+            "verified": false
+          },
+          "metrics": {
+            "likes": 0,
+            "reposts": 0,
+            "replies": 0,
+            "quotes": 0,
+            "views": 2
+          }
+        },
+        {
+          "id": "2129926157890171081",
+          "searchId": "solana",
+          "searchLabel": "Solana conversation",
+          "text": "@saylor buy the moment 🚀🚀🚀🚀🚀🚀🚀",
+          "url": "https://x.com/TF_Krayyyyy/status/2129926157890171081",
+          "createdAt": "Mon Dec 07 13:09:02 +0000 2026",
+          "author": {
+            "username": "TF_Krayyyyy",
+            "name": "SUI, SOLANA, ETH, BNB 🚀",
+            "followers": 70,
+            "verified": false
+          },
+          "metrics": {
+            "likes": 0,
+            "reposts": 0,
+            "replies": 0,
+            "quotes": 0,
+            "views": 1
+          }
+        }
+      ]
+    }
+  ],
+  "tweets": [
+    {
+      "id": "2129926216203288680",
+      "searchId": "solana",
+      "searchLabel": "Solana conversation",
+      "text": "$GYAT 37.45x+ 🚀🔥\n\n$9.4K → $352K MC 👀\n\n🔥 Join the VIP group for more early calls! 🔒🚀\n\nCa: 91Nq6nJzGHPBoTxP4XxwxXmo3z8WnUrkdjr8XXN3pump\n\n#PumpSwap #Solana #USA #memecoin #Donbelle \n\nTo Join dm 👉🏼https://t.co/GxlzsibmIq https://t.co/pgO8UMdCBs",
+      "url": "https://x.com/MarsSyndicxwb/status/2129926216203288680",
+      "createdAt": "Mon Dec 07 13:09:16 +0000 2026",
+      "author": {
+        "username": "MarsSyndicxwb",
+        "name": "Mars Syndicate",
+        "followers": 1223,
+        "verified": true
+      },
+      "metrics": {
+        "likes": 0,
+        "reposts": 0,
+        "replies": 0,
+        "quotes": 0,
+        "views": 0
+      }
+    },
+    {
+      "id": "2129926211811901585",
+      "searchId": "solana",
+      "searchLabel": "Solana conversation",
+      "text": "@backpayfi @solana Let’s get to the top of the chain",
+      "url": "https://x.com/MicahOlayode/status/2129926211811901585",
+      "createdAt": "Mon Dec 07 13:09:15 +0000 2026",
+      "author": {
+        "username": "MicahOlayode",
+        "name": "Bolugold_IQ",
+        "followers": 203,
+        "verified": false
+      },
+      "metrics": {
+        "likes": 0,
+        "reposts": 0,
+        "replies": 0,
+        "quotes": 0,
+        "views": 0
+      }
+    },
+    {
+      "id": "2129926206615429255",
+      "searchId": "solana",
+      "searchLabel": "Solana conversation",
+      "text": "@backpayfi @solana cool!",
+      "url": "https://x.com/harishmelwanii/status/2129926206615429255",
+      "createdAt": "Mon Dec 07 13:09:14 +0000 2026",
+      "author": {
+        "username": "harishmelwanii",
+        "name": "0xHarish ◈",
+        "followers": 765,
+        "verified": false
+      },
+      "metrics": {
+        "likes": 0,
+        "reposts": 0,
+        "replies": 0,
+        "quotes": 0,
+        "views": 0
+      }
+    },
+    {
+      "id": "2129926204790567020",
+      "searchId": "solana",
+      "searchLabel": "Solana conversation",
+      "text": "🚀 $SCHROD hit 10× since our Signyx call\n\n⛓ Solana\n📈 Market cap $103.5K → $1.04M\n⏱ 12h 39m after the call\n\nCA: 467MibxQuzAGcHPCyCrisDMkgq457Do2fR42E12qpump\n\nhttps://t.co/BAZxekCu2F\n\n#Solana #memecoin · NFA, DYOR",
+      "url": "https://x.com/futuredoghunter/status/2129926204790567020",
+      "createdAt": "Mon Dec 07 13:09:13 +0000 2026",
+      "author": {
+        "username": "futuredoghunter",
+        "name": "futuredogs",
+        "followers": 19,
+        "verified": false
+      },
+      "metrics": {
+        "likes": 0,
+        "reposts": 0,
+        "replies": 0,
+        "quotes": 0,
+        "views": 0
+      }
+    },
+    {
+      "id": "2129926202337227144",
+      "searchId": "solana",
+      "searchLabel": "Solana conversation",
+      "text": "CA: 9Mgo8Z75s7cAfDtbhJbr2V7ibr3ProxtHVyXjT4n7U3Q (Solana)\n\n#DuDu #Duck #meme #Solana https://t.co/X9pd4Y5REC",
+      "url": "https://x.com/letsdudu/status/2129926202337227144",
+      "createdAt": "Mon Dec 07 13:09:13 +0000 2026",
+      "author": {
+        "username": "letsdudu",
+        "name": "DuDu",
+        "followers": 1282,
+        "verified": true
+      },
+      "metrics": {
+        "likes": 0,
+        "reposts": 0,
+        "replies": 0,
+        "quotes": 0,
+        "views": 0
+      }
+    },
+    {
+      "id": "2129926200835592482",
+      "searchId": "solana",
+      "searchLabel": "Solana conversation",
+      "text": "@suansimte @solana noticed 🌽",
+      "url": "https://x.com/farmedink/status/2129926200835592482",
+      "createdAt": "Mon Dec 07 13:09:13 +0000 2026",
+      "author": {
+        "username": "farmedink",
+        "name": "FARM INK",
+        "followers": 2164,
+        "verified": true
+      },
+      "metrics": {
+        "likes": 0,
+        "reposts": 0,
+        "replies": 0,
+        "quotes": 0,
+        "views": 0
+      }
+    },
+    {
+      "id": "2129926190181834966",
+      "searchId": "solana",
+      "searchLabel": "Solana conversation",
+      "text": "@solana @superteam @paarugsethi @SuperteamIN Merry solana:4jfRNGVvZCCe98hWLPtizGxMAGrCDCVgLzdBHgM2pump",
+      "url": "https://x.com/BluntCap/status/2129926190181834966",
+      "createdAt": "Mon Dec 07 13:09:10 +0000 2026",
+      "author": {
+        "username": "BluntCap",
+        "name": "Blunt🎄🐕",
+        "followers": 33326,
+        "verified": true
+      },
+      "metrics": {
+        "likes": 0,
+        "reposts": 0,
+        "replies": 0,
+        "quotes": 0,
+        "views": 0
+      }
+    },
+    {
+      "id": "2129926189683016174",
+      "searchId": "solana",
+      "searchLabel": "Solana conversation",
+      "text": "One maze. Countless ways to get lost.\n\nEvery turn brings a choice. Every wrong path brings you closer to finding the right one.\n\nThe exit is waiting. Can you find your way?\n\nYour next adventure starts with ORIM.\n\nhttps://t.co/vJYq9F7gEv\n\n#ORIM #Solana #Web3Gaming #MazeGame $SOL",
+      "url": "https://x.com/orimgame/status/2129926189683016174",
+      "createdAt": "Mon Dec 07 13:09:10 +0000 2026",
+      "author": {
+        "username": "orimgame",
+        "name": "Orim",
+        "followers": 38,
+        "verified": false
+      },
+      "metrics": {
+        "likes": 1,
+        "reposts": 0,
+        "replies": 0,
+        "quotes": 0,
+        "views": 0
+      }
+    },
+    {
+      "id": "2129926188206268419",
+      "searchId": "solana",
+      "searchLabel": "Solana conversation",
+      "text": "@backpayfi @solana Be thereeeeee",
+      "url": "https://x.com/Utd_Licha/status/2129926188206268419",
+      "createdAt": "Mon Dec 07 13:09:10 +0000 2026",
+      "author": {
+        "username": "Utd_Licha",
+        "name": "LÏÇHÄ",
+        "followers": 515,
+        "verified": false
+      },
+      "metrics": {
+        "likes": 0,
+        "reposts": 0,
+        "replies": 0,
+        "quotes": 0,
+        "views": 0
+      }
+    },
+    {
+      "id": "2129926185140515250",
+      "searchId": "solana",
+      "searchLabel": "Solana conversation",
+      "text": "@backpayfi @solana cook well",
+      "url": "https://x.com/AyomiToluwalope/status/2129926185140515250",
+      "createdAt": "Mon Dec 07 13:09:09 +0000 2026",
+      "author": {
+        "username": "AyomiToluwalope",
+        "name": "AYOMITIDE🥰",
+        "followers": 109,
+        "verified": false
+      },
+      "metrics": {
+        "likes": 0,
+        "reposts": 0,
+        "replies": 0,
+        "quotes": 0,
+        "views": 0
+      }
+    },
+    {
+      "id": "2129926183340949882",
+      "searchId": "solana",
+      "searchLabel": "Solana conversation",
+      "text": "@backpayfi @solana Make e sha pay",
+      "url": "https://x.com/Smex204/status/2129926183340949882",
+      "createdAt": "Mon Dec 07 13:09:08 +0000 2026",
+      "author": {
+        "username": "Smex204",
+        "name": "Atom Smex",
+        "followers": 9,
+        "verified": false
+      },
+      "metrics": {
+        "likes": 0,
+        "reposts": 0,
+        "replies": 0,
+        "quotes": 0,
+        "views": 3
+      }
+    },
+    {
+      "id": "2129926181311201690",
+      "searchId": "solana",
+      "searchLabel": "Solana conversation",
+      "text": "Flagged $SCHROD 112K ⇒ 1.1M.\n\n10X. Like clockwork.\n\nthat was 12h 43m, start to now\n\nthe crew saw $SCHROD hours before this\n\n467MibxQuzAGcHPCyCrisDMkgq457Do2fR42E12qpump \n\n🟣 Chain: SOLANA https://t.co/LpQTUd2qli",
+      "url": "https://x.com/AdonyeGally/status/2129926181311201690",
+      "createdAt": "Mon Dec 07 13:09:08 +0000 2026",
+      "author": {
+        "username": "AdonyeGally",
+        "name": "Sniper Pips",
+        "followers": 279,
+        "verified": true
+      },
+      "metrics": {
+        "likes": 0,
+        "reposts": 0,
+        "replies": 0,
+        "quotes": 0,
+        "views": 5
+      }
+    },
+    {
+      "id": "2129926177439547836",
+      "searchId": "solana",
+      "searchLabel": "Solana conversation",
+      "text": "@durlxn @TonySolNfts @MagicEden We are still around, managed by the community. With a Podcast and a solana validator",
+      "url": "https://x.com/the_mindfolk/status/2129926177439547836",
+      "createdAt": "Mon Dec 07 13:09:07 +0000 2026",
+      "author": {
+        "username": "the_mindfolk",
+        "name": "MINDFOLK",
+        "followers": 784,
+        "verified": true
+      },
+      "metrics": {
+        "likes": 0,
+        "reposts": 0,
+        "replies": 0,
+        "quotes": 0,
+        "views": 1
+      }
+    },
+    {
+      "id": "2129926176508367119",
+      "searchId": "solana",
+      "searchLabel": "Solana conversation",
+      "text": "Gm CT ☀️🚀\nTesla &amp; SpaceX merger ended over valuation.\nOur community still grinding and locked in for the upcoming launch end of December on #solana #Memecoins \nWho else is ready? 👇",
+      "url": "https://x.com/memetrader1234/status/2129926176508367119",
+      "createdAt": "Mon Dec 07 13:09:07 +0000 2026",
+      "author": {
+        "username": "memetrader1234",
+        "name": "Rolling Profits Dev",
+        "followers": 253,
+        "verified": true
+      },
+      "metrics": {
+        "likes": 0,
+        "reposts": 0,
+        "replies": 0,
+        "quotes": 0,
+        "views": 0
+      }
+    },
+    {
+      "id": "2129926175111729610",
+      "searchId": "solana",
+      "searchLabel": "Solana conversation",
+      "text": "Blue coin went from a massive rally to a brutal collapse, reportedly dropping from a market cap of around $7 million to just $200K.\n\nBut DegenLotus isn’t wasting time looking back. He’s already floating his next idea: Red Coin, a token he jokingly describes as representing the 99% of traders.\n\nIt’s another interesting moment in the unpredictable world of meme coins, where trends can change overnight and communities quickly move from one narrative to another.\n\nOne token loses momentum, another idea emerges, and suddenly there’s a new identity for traders to rally behind.\n\nThe meme coin market never seems to run out of stories, but it always reminds us how quickly hype can turn into losses.\n\nFrom Blue to Red. The crypto rollercoaster continues. 🔵🔴📉\n\n#Crypto #Memecoins #Solana #DegenLotus #CryptoTrading",
+      "url": "https://x.com/jeremiahisonfir/status/2129926175111729610",
+      "createdAt": "Mon Dec 07 13:09:06 +0000 2026",
+      "author": {
+        "username": "jeremiahisonfir",
+        "name": "🅾️n god",
+        "followers": 1558,
+        "verified": true
+      },
+      "metrics": {
+        "likes": 0,
+        "reposts": 0,
+        "replies": 0,
+        "quotes": 0,
+        "views": 0
+      }
+    },
+    {
+      "id": "2129926170774798570",
+      "searchId": "solana",
+      "searchLabel": "Solana conversation",
+      "text": "Santa has checked his list, loaded the sleigh, and there's one special delivery this Christmas. 🎅🚀\n\nIt's not just gifts this time... THE ASTRO ARMY IS BRINGING $ASTRO TO SOLANA!\n\nFrom the North Pole to the Solana universe, we're spreading the Astro Buddy vibes. This Christmas, we're not just dreaming of the moon......we're aiming for it 🔥🔥\n\nLet's make some noise, Astro Army!\n\n@AstroBuddyCoin 🎄💜\n\n#AstroBuddy #Solana",
+      "url": "https://x.com/Astro1000x/status/2129926170774798570",
+      "createdAt": "Mon Dec 07 13:09:05 +0000 2026",
+      "author": {
+        "username": "Astro1000x",
+        "name": "Astro! 💚",
+        "followers": 2619,
+        "verified": true
+      },
+      "metrics": {
+        "likes": 0,
+        "reposts": 0,
+        "replies": 0,
+        "quotes": 0,
+        "views": 2
+      }
+    },
+    {
+      "id": "2129926170032357606",
+      "searchId": "solana",
+      "searchLabel": "Solana conversation",
+      "text": "@backpayfi @solana How do I copy the link",
+      "url": "https://x.com/HOLYFATHERFX/status/2129926170032357606",
+      "createdAt": "Mon Dec 07 13:09:05 +0000 2026",
+      "author": {
+        "username": "HOLYFATHERFX",
+        "name": "HOLYFATHER®",
+        "followers": 8,
+        "verified": false
+      },
+      "metrics": {
+        "likes": 1,
+        "reposts": 0,
+        "replies": 0,
+        "quotes": 0,
+        "views": 0
+      }
+    },
+    {
+      "id": "2129926164533645727",
+      "searchId": "solana",
+      "searchLabel": "Solana conversation",
+      "text": "This should ring with most solana:9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump holders and the ones wishing they got in super early back in june.",
+      "url": "https://x.com/nwo_v2/status/2129926164533645727",
+      "createdAt": "Mon Dec 07 13:09:04 +0000 2026",
+      "author": {
+        "username": "nwo_v2",
+        "name": "NWO v2 🐂🀄️",
+        "followers": 966,
+        "verified": true
+      },
+      "metrics": {
+        "likes": 0,
+        "reposts": 0,
+        "replies": 0,
+        "quotes": 0,
+        "views": 0
+      }
+    },
+    {
+      "id": "2129926164491751888",
+      "searchId": "solana",
+      "searchLabel": "Solana conversation",
+      "text": "@backpayfi @solana Let’s see",
+      "url": "https://x.com/OkegbemiOl85997/status/2129926164491751888",
+      "createdAt": "Mon Dec 07 13:09:04 +0000 2026",
+      "author": {
+        "username": "OkegbemiOl85997",
+        "name": "Okegbemi Oluwafemi",
+        "followers": 8,
+        "verified": false
+      },
+      "metrics": {
+        "likes": 0,
+        "reposts": 0,
+        "replies": 0,
+        "quotes": 0,
+        "views": 2
+      }
+    },
+    {
+      "id": "2129926157890171081",
+      "searchId": "solana",
+      "searchLabel": "Solana conversation",
+      "text": "@saylor buy the moment 🚀🚀🚀🚀🚀🚀🚀",
+      "url": "https://x.com/TF_Krayyyyy/status/2129926157890171081",
+      "createdAt": "Mon Dec 07 13:09:02 +0000 2026",
+      "author": {
+        "username": "TF_Krayyyyy",
+        "name": "SUI, SOLANA, ETH, BNB 🚀",
+        "followers": 70,
+        "verified": false
+      },
+      "metrics": {
+        "likes": 0,
+        "reposts": 0,
+        "replies": 0,
+        "quotes": 0,
+        "views": 1
+      }
+    }
+  ]
+}
