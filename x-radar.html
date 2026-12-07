@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>X Radar | Community Radar — From Pluto</title>
+<style>
+:root{color-scheme:dark;--bg:#080d14;--panel:#111a26;--line:#28394c;--muted:#91a4b9;--green:#9af0bf;--blue:#9acbff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 85% 0,#18374a,transparent 38%),var(--bg);color:#eef5ff;font:15px/1.5 system-ui,sans-serif}
+a{color:inherit}.wrap{max-width:1180px;margin:auto;padding:24px 18px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{display:flex;align-items:center;gap:12px}.logo{background:var(--green);color:#07140d;border-radius:13px;padding:8px 13px;font-weight:900;font-size:23px}.eyebrow{color:var(--green);font-size:10px;letter-spacing:2px}.brand h1{font-size:20px;margin:0}.signature{color:var(--green);font-size:9px;font-weight:850;letter-spacing:2.6px}.actions{display:flex;gap:8px;flex-wrap:wrap}button,.btn{background:#1b2b3b;color:#eef5ff;border:1px solid var(--line);border-radius:9px;padding:10px 14px;cursor:pointer;text-decoration:none;font:inherit}.primary{background:var(--green);color:#07140d;border:0;font-weight:800}.hero{margin:24px 0 15px;padding:27px;border:1px solid #294b56;border-radius:18px;background:linear-gradient(120deg,#153244,#111a26)}.hero h2{font-size:clamp(27px,4vw,40px);line-height:1.1;margin:0 0 10px}.hero p{color:#b5c4d4;max-width:720px;margin:0}.status{display:inline-flex;align-items:center;gap:7px;border:1px solid #735a32;color:#ffd58a;border-radius:30px;padding:6px 10px;font-size:11px}.dot{width:7px;height:7px;border-radius:50%;background:#e7b65e}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}.stat,.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px}.stat small,.muted{display:block;color:var(--muted);font-size:11px}.stat strong{font-size:23px}.section{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:19px 0 9px}.section h3{font-size:14px;margin:0}.searchbar{display:flex;gap:8px;flex-wrap:wrap}.searchbar input{flex:1;min-width:200px;background:#09111b;color:#eef5ff;border:1px solid var(--line);padding:13px;border-radius:9px;font:inherit}.chips{display:flex;gap:7px;flex-wrap:wrap;margin:11px 0}.chip{background:#0b1420;border:1px solid var(--line);color:#b9cce0;border-radius:30px;padding:7px 11px;font-size:12px;cursor:pointer}.chip.active{border-color:#4c9977;color:var(--green);background:#183529}.grid{display:grid;grid-template-columns:1.25fr .75fr;gap:12px}.list{display:grid;gap:8px}.query{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px;background:#09111b;border:1px solid #203044;border-radius:10px}.query b{font-size:13px}.query small{display:block;color:var(--muted);font-size:11px}.query a{color:var(--green);font-size:12px;text-decoration:none;white-space:nowrap}.empty{padding:24px;border:1px dashed var(--line);border-radius:12px;color:var(--muted);text-align:center}.note{font-size:12px;color:var(--muted);line-height:1.6}.notice{border:1px solid #735a32;background:#211c13;color:#e9d2a5;border-radius:12px;padding:13px;font-size:12px;margin-top:12px}.foot{text-align:center;color:#718096;font-size:11px;margin:28px 0}
+@media(max-width:760px){.wrap{padding:16px 12px}.top{align-items:flex-start;flex-direction:column}.top>div:last-child{width:100%}.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}.searchbar input{min-width:0;flex-basis:100%}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header class="top">
+ <div class="brand"><div class="logo">◎</div><div><div class="eyebrow">SOLANA SOCIAL INTELLIGENCE</div><h1>X Radar</h1><div class="signature">FROM PLUTO</div></div></div>
+ <div class="actions"><a class="btn" href="./index.html">← Community Radar</a><span class="status"><i class="dot"></i> Data connection pending</span></div>
+</header>
+<section class="hero">
+ <h2>Catch the conversation<br>before it catches fire.</h2>
+ <p>Explore X conversations around Solana tokens, projects, narratives and emerging topics. Search from Community Radar, then open the full conversation on X.</p>
+</section>
+<div class="stats">
+ <div class="stat"><small>Live posts collected</small><strong>—</strong></div>
+ <div class="stat"><small>Tracked conversations</small><strong id="tracked">0</strong></div>
+ <div class="stat"><small>Fast-rising topics</small><strong>—</strong></div>
+ <div class="stat"><small>Last data refresh</small><strong style="font-size:15px">Not connected</strong></div>
+</div>
+<div class="panel">
+ <div class="section"><h3>Search X from Community Radar</h3><span class="muted">Search opens on X</span></div>
+ <form class="searchbar" id="searchForm">
+  <input id="query" autocomplete="off" placeholder="Try $SOL, Pump.fun, a token name, #Solana or an X handle">
+  <button class="primary" type="submit">Search X ↗</button>
+ </form>
+ <div class="chips" id="presets">
+  <button class="chip" data-query="Solana">Solana</button><button class="chip" data-query="Solana meme coins">Solana meme coins</button><button class="chip" data-query="Pump.fun">Pump.fun</button><button class="chip" data-query="PumpSwap">PumpSwap</button><button class="chip" data-query="$SOL"> $SOL </button><button class="chip" data-query="Solana AI agents">Solana AI agents</button><button class="chip" data-query="Solana DePIN">Solana DePIN</button>
+ </div>
+ <p class="note">Your search is sent to X in a new tab. This first version does not yet fetch or store posts inside this dashboard.</p>
+</div>
+<div class="grid">
+ <section class="panel">
+  <div class="section"><h3>My tracked searches</h3><span class="muted">Saved in this browser</span></div>
+  <form class="searchbar" id="saveForm"><input id="saveQuery" placeholder="Add a keyword or phrase to track"><button type="submit">＋ Save</button></form>
+  <div class="list" id="savedList" style="margin-top:12px"><div class="empty">No saved searches yet. Add topics you want to monitor.</div></div>
+ </section>
+ <aside class="panel">
+  <div class="section"><h3>What is coming next</h3></div>
+  <div class="list">
+   <div class="query"><div><b>Conversation volume</b><small>Posts over time for each tracked topic</small></div><span class="muted">Planned</span></div>
+   <div class="query"><div><b>Velocity detection</b><small>Spot topics gaining attention unusually fast</small></div><span class="muted">Planned</span></div>
+   <div class="query"><div><b>Post feed</b><small>Read posts, authors and engagement inside Radar</small></div><span class="muted">Planned</span></div>
+   <div class="query"><div><b>Trending narratives</b><small>Discover emerging Solana conversations</small></div><span class="muted">Planned</span></div>
+  </div>
+  <div class="notice"><b>Live data is not connected yet.</b><br>We are keeping the X API key on the server side. The dashboard will not expose your secret or spend API credits from a browser request.</div>
+ </aside>
+</div>
+<footer class="foot">X Radar — FROM PLUTO · Original posts and conversations remain on X.</footer>
+</main>
+<script>
+const storageKey='pluto-x-radar-searches-v1';
+const $=id=>document.getElementById(id);
+function xSearch(q){const value=String(q||'').trim();if(!value)return;window.open('https://x.com/search?q='+encodeURIComponent(value)+'&src=typed_query&f=live','_blank','noopener');}
+function load(){try{const items=JSON.parse(localStorage.getItem(storageKey)||'[]');$('tracked').textContent=items.length;$('savedList').innerHTML=items.length?items.map((q,i)=>'<div class="query"><div><b>'+escapeHtml(q)+'</b><small>Saved search · '+(i+1)+'</small></div><span><a href="https://x.com/search?q='+encodeURIComponent(q)+'&src=typed_query&f=live" target="_blank" rel="noopener">Open X ↗</a> <button data-remove="'+i+'" aria-label="Remove saved search">×</button></span></div>').join(''):'<div class="empty">No saved searches yet. Add topics you want to monitor.</div>';}catch{}}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+$('searchForm').addEventListener('submit',e=>{e.preventDefault();xSearch($('query').value);});
+$('presets').addEventListener('click',e=>{const b=e.target.closest('[data-query]');if(!b)return;$('query').value=b.dataset.query;xSearch(b.dataset.query);});
+$('saveForm').addEventListener('submit',e=>{e.preventDefault();const q=$('saveQuery').value.trim();if(!q)return;let items=[];try{items=JSON.parse(localStorage.getItem(storageKey)||'[]')}catch{}if(!items.some(x=>x.toLowerCase()===q.toLowerCase()))items.unshift(q);localStorage.setItem(storageKey,JSON.stringify(items.slice(0,50)));$('saveQuery').value='';load();});
+$('savedList').addEventListener('click',e=>{const b=e.target.closest('[data-remove]');if(!b)return;let items=JSON.parse(localStorage.getItem(storageKey)||'[]');items.splice(Number(b.dataset.remove),1);localStorage.setItem(storageKey,JSON.stringify(items));load();});
+load();
+</script>
+</body>
+</html>
