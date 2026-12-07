@@ -40,10 +40,11 @@ async function checkProviderHealth() {
   if (!response.ok || !health || typeof health !== "object") {
     throw new Error("TwitterAPIs health check failed (HTTP " + response.status + "). No paid search was attempted.");
   }
-  if (String(health.reads || "").toLowerCase() === "degraded") {
-    throw new Error("TwitterAPIs reports degraded read capacity. No paid search was attempted; try again later.");
+  const reads = String(health.reads || "").toLowerCase();
+  if (reads !== "ok") {
+    throw new Error("TwitterAPIs read health is not confirmed as ok (reads: " + (reads || "unknown") + "). No paid search was attempted.");
   }
-  console.log("Provider health check passed" + (health.reads ? " (reads: " + health.reads + ")" : "") + ".");
+  console.log("Provider health check passed (reads: ok).");
 }
 
 function normaliseTweet(tweet) {
