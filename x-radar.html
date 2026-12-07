@@ -15,17 +15,17 @@ a{color:inherit}.wrap{max-width:1180px;margin:auto;padding:24px 18px}.top{displa
 <main class="wrap">
 <header class="top">
  <div class="brand"><div class="logo">◎</div><div><div class="eyebrow">SOLANA SOCIAL INTELLIGENCE</div><h1>X Radar</h1><div class="signature">FROM PLUTO</div></div></div>
- <div class="actions"><a class="btn" href="./index.html">← Community Radar</a><span class="status"><i class="dot"></i> Data connection pending</span></div>
+ <div class="actions"><a class="btn" href="./index.html">← Community Radar</a><span class="status" id="connection"><i class="dot"></i> Awaiting first test run</span></div>
 </header>
 <section class="hero">
  <h2>Catch the conversation<br>before it catches fire.</h2>
  <p>Explore X conversations around Solana tokens, projects, narratives and emerging topics. Search from Community Radar, then open the full conversation on X.</p>
 </section>
 <div class="stats">
- <div class="stat"><small>Live posts collected</small><strong>—</strong></div>
+ <div class="stat"><small>Posts collected</small><strong id="postCount">—</strong></div>
  <div class="stat"><small>Tracked conversations</small><strong id="tracked">0</strong></div>
- <div class="stat"><small>Fast-rising topics</small><strong>—</strong></div>
- <div class="stat"><small>Last data refresh</small><strong style="font-size:15px">Not connected</strong></div>
+ <div class="stat"><small>Search feeds</small><strong id="feedCount">3</strong></div>
+ <div class="stat"><small>Last data refresh</small><strong id="lastRefresh" style="font-size:15px">Not connected</strong></div>
 </div>
 <div class="panel">
  <div class="section"><h3>Search X from Community Radar</h3><span class="muted">Search opens on X</span></div>
@@ -36,9 +36,14 @@ a{color:inherit}.wrap{max-width:1180px;margin:auto;padding:24px 18px}.top{displa
  <div class="chips" id="presets">
   <button class="chip" data-query="Solana">Solana</button><button class="chip" data-query="Solana meme coins">Solana meme coins</button><button class="chip" data-query="Pump.fun">Pump.fun</button><button class="chip" data-query="PumpSwap">PumpSwap</button><button class="chip" data-query="$SOL"> $SOL </button><button class="chip" data-query="Solana AI agents">Solana AI agents</button><button class="chip" data-query="Solana DePIN">Solana DePIN</button>
  </div>
- <p class="note">Your search is sent to X in a new tab. This first version does not yet fetch or store posts inside this dashboard.</p>
+ <p class="note">Search opens the matching results on X. The curated feed below is collected by a capped server-side test; your API key never enters the browser.</p>
 </div>
-<div class="grid">
+
+<section class="panel" style="margin-top:12px">
+ <div class="section"><h3>Latest Solana conversations</h3><span class="muted" id="feedMeta">Waiting for first data collection</span></div>
+ <div class="chips" id="feedFilters"><button class="chip active" data-filter="all">All posts</button><button class="chip" data-filter="solana">Solana</button><button class="chip" data-filter="pump">Pump.fun ecosystem</button><button class="chip" data-filter="meme">Meme coins</button></div>
+ <div class="list" id="tweetFeed"><div class="empty">The post feed will appear here after the first capped test completes.</div></div>
+</section>\n<div class="grid">
  <section class="panel">
   <div class="section"><h3>My tracked searches</h3><span class="muted">Saved in this browser</span></div>
   <form class="searchbar" id="saveForm"><input id="saveQuery" placeholder="Add a keyword or phrase to track"><button type="submit">＋ Save</button></form>
@@ -52,7 +57,7 @@ a{color:inherit}.wrap{max-width:1180px;margin:auto;padding:24px 18px}.top{displa
    <div class="query"><div><b>Post feed</b><small>Read posts, authors and engagement inside Radar</small></div><span class="muted">Planned</span></div>
    <div class="query"><div><b>Trending narratives</b><small>Discover emerging Solana conversations</small></div><span class="muted">Planned</span></div>
   </div>
-  <div class="notice"><b>Live data is not connected yet.</b><br>We are keeping the X API key on the server side. The dashboard will not expose your secret or spend API credits from a browser request.</div>
+  <div class="notice"><b>Controlled data collection.</b><br>The first test makes exactly three search calls, one page per topic, and preserves at least $0.05 in API credits. No scheduled polling is enabled.</div>
  </aside>
 </div>
 <footer class="foot">X Radar — FROM PLUTO · Original posts and conversations remain on X.</footer>
@@ -60,14 +65,43 @@ a{color:inherit}.wrap{max-width:1180px;margin:auto;padding:24px 18px}.top{displa
 <script>
 const storageKey='pluto-x-radar-searches-v1';
 const $=id=>document.getElementById(id);
+let radarData=null,activeFilter='all';
 function xSearch(q){const value=String(q||'').trim();if(!value)return;window.open('https://x.com/search?q='+encodeURIComponent(value)+'&src=typed_query&f=live','_blank','noopener');}
 function load(){try{const items=JSON.parse(localStorage.getItem(storageKey)||'[]');$('tracked').textContent=items.length;$('savedList').innerHTML=items.length?items.map((q,i)=>'<div class="query"><div><b>'+escapeHtml(q)+'</b><small>Saved search · '+(i+1)+'</small></div><span><a href="https://x.com/search?q='+encodeURIComponent(q)+'&src=typed_query&f=live" target="_blank" rel="noopener">Open X ↗</a> <button data-remove="'+i+'" aria-label="Remove saved search">×</button></span></div>').join(''):'<div class="empty">No saved searches yet. Add topics you want to monitor.</div>';}catch{}}
-function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function formatDate(value){if(!value)return 'Time unavailable';const d=new Date(value);return Number.isNaN(d.getTime())?'Time unavailable':d.toLocaleString();}
+function renderFeed(){
+ const all=radarData?.tweets||[];
+ const rows=activeFilter==='all'?all:all.filter(t=>t.searchId===activeFilter);
+ $('tweetFeed').innerHTML=rows.length?rows.map(t=>{
+  const u=t.author?.username||'';
+  const author=u?'@'+u:(t.author?.name||'X user');
+  const metrics=t.metrics||{};
+  const postUrl=t.url|| (t.id&&u?'https://x.com/'+encodeURIComponent(u)+'/status/'+t.id:'https://x.com/search?q='+encodeURIComponent(t.searchLabel||'Solana'));
+  return '<article class="query" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>'+escapeHtml(t.author?.name||author)+' <span class="muted" style="display:inline">@'+escapeHtml(u)+'</span></b><small>'+escapeHtml(t.searchLabel||'Solana search')+'</small></div><p style="white-space:pre-wrap;margin:10px 0;color:#e4edf8">'+escapeHtml(t.text)+'</p><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center"><small>♥ '+(metrics.likes||0)+'　↻ '+(metrics.reposts||0)+'　▢ '+(metrics.replies||0)+'　·　'+escapeHtml(formatDate(t.createdAt))+'</small><a href="'+escapeHtml(postUrl)+'" target="_blank" rel="noopener">Open post on X ↗</a></div></article>';
+ }).join(''):'<div class="empty">No posts were returned for this filter in the latest snapshot.</div>';
+}
+async function loadRadarData(){
+ try{
+  const response=await fetch('./x-radar-data.json?v='+Date.now(),{cache:'no-store'});
+  if(!response.ok)throw new Error('No published X Radar snapshot yet');
+  radarData=await response.json();
+  $('postCount').textContent=radarData.totalUniqueTweets??(radarData.tweets||[]).length;
+  $('feedCount').textContent=(radarData.searches||[]).filter(s=>s.returned>=0).length;
+  $('lastRefresh').textContent=formatDate(radarData.updatedAt);
+  $('connection').innerHTML='<i class="dot" style="background:#9af0bf"></i> Snapshot loaded';
+  $('feedMeta').textContent=(radarData.callsMade||0)+' search calls · '+(radarData.totalUniqueTweets||0)+' unique posts';
+  renderFeed();
+ }catch(error){
+  $('tweetFeed').innerHTML='<div class="empty">No X Radar data has been published yet. Run the one-time test from GitHub Actions to populate this feed.</div>';
+ }
+}
 $('searchForm').addEventListener('submit',e=>{e.preventDefault();xSearch($('query').value);});
 $('presets').addEventListener('click',e=>{const b=e.target.closest('[data-query]');if(!b)return;$('query').value=b.dataset.query;xSearch(b.dataset.query);});
 $('saveForm').addEventListener('submit',e=>{e.preventDefault();const q=$('saveQuery').value.trim();if(!q)return;let items=[];try{items=JSON.parse(localStorage.getItem(storageKey)||'[]')}catch{}if(!items.some(x=>x.toLowerCase()===q.toLowerCase()))items.unshift(q);localStorage.setItem(storageKey,JSON.stringify(items.slice(0,50)));$('saveQuery').value='';load();});
 $('savedList').addEventListener('click',e=>{const b=e.target.closest('[data-remove]');if(!b)return;let items=JSON.parse(localStorage.getItem(storageKey)||'[]');items.splice(Number(b.dataset.remove),1);localStorage.setItem(storageKey,JSON.stringify(items));load();});
-load();
+$('feedFilters').addEventListener('click',e=>{const b=e.target.closest('[data-filter]');if(!b)return;activeFilter=b.dataset.filter;document.querySelectorAll('#feedFilters .chip').forEach(x=>x.classList.toggle('active',x===b));if(radarData)renderFeed();});
+load();loadRadarData();
 </script>
 </body>
 </html>
