@@ -72,7 +72,7 @@ function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;',
 function formatDate(value){if(!value)return 'Time unavailable';const d=new Date(value);return Number.isNaN(d.getTime())?'Time unavailable':d.toLocaleString();}
 function renderFeed(){
  const all=radarData?.tweets||[];
- const rows=activeFilter==='all'?all:all.filter(t=>{const hay=(String(t.searchLabel||'')+' '+String(t.text||'')).toLowerCase();if(activeFilter==='solana')return /solana|\\$sol|\\bsol\\b/.test(hay);if(activeFilter==='pump')return /pump\\.fun|pumpswap|pumpfun/.test(hay);if(activeFilter==='meme')return /meme|memecoin|\\$[a-z0-9]+/.test(hay);return t.searchId===activeFilter;});
+ const rows=activeFilter==='all'?all:all.filter(t=>{const hay=(String(t.searchLabel||'')+' '+String(t.text||'')).toLowerCase();if(activeFilter==='solana')return /solana|\$sol|\bsol\b/.test(hay);if(activeFilter==='pump')return /pump\.fun|pumpswap|pumpfun/.test(hay);if(activeFilter==='meme')return /meme|memecoin|\$[a-z0-9]+/.test(hay);return t.searchId===activeFilter;});
  $('tweetFeed').innerHTML=rows.length?rows.map(t=>{
   const u=t.author?.username||'';
   const author=u?'@'+u:(t.author?.name||'X user');
