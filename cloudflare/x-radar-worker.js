@@ -1,0 +1,168 @@
+/**
+ * Community Radar — FROM PLUTO
+ * Cloudflare Worker: live, user-triggered X search via TwitterAPI.io.
+ *
+ * Required Worker secret: TWITTERAPI_IO_KEY
+ * No cron trigger. Requests are made only when the frontend submits a search.
+ */
+const ALLOWED_ORIGIN = "https://babanla23.github.io";
+const API_URL = "https://api.twitterapi.io/twitter/tweet/advanced_search";
+const MAX_RESULTS = 100;
+const PAGE_SIZE = 20;
+const MAX_PAGES = 5;
+const REQUEST_TIMEOUT_MS = 25000;
+
+// Best-effort per-isolate throttle. Configure a Cloudflare rate-limiting rule
+// as an additional account-level safeguard before making the endpoint public.
+const recentRequests = new Map();
+const WINDOW_MS = 60_000;
+const MAX_REQUESTS_PER_WINDOW = 4;
+
+function corsHeaders(origin) {
+  return {
+    "Access-Control-Allow-Origin": origin || ALLOWED_ORIGIN,
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type",
+    "Access-Control-Max-Age": "86400",
+    "Vary": "Origin"
+  };
+}
+
+function json(data, status, origin) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      ...corsHeaders(origin),
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store"
+    }
+  });
+}
+
+function normalizeTweet(t) {
+  const author = t.author || {};
+  const id = String(t.id || t.tweetId || "");
+  const username = String(author.userName || author.username || t.username || "");
+  const metrics = {
+    likes: Number(t.likeCount ?? t.favorite_count ?? t.metrics?.likes ?? 0),
+    reposts: Number(t.retweetCount ?? t.repost_count ?? t.metrics?.reposts ?? 0),
+    replies: Number(t.replyCount ?? t.reply_count ?? t.metrics?.replies ?? 0),
+    quotes: Number(t.quoteCount ?? t.metrics?.quotes ?? 0),
+    views: Number(t.viewCount ?? t.views ?? t.metrics?.views ?? 0)
+  };
+  return {
+    id,
+    text: String(t.text || t.full_text || ""),
+    url: String(t.url || (username && id ? `https://x.com/${username}/status/${id}` : "")),
+    createdAt: String(t.createdAt || t.created_at || ""),
+    author: {
+      username,
+      name: String(author.name || author.displayName || username || "Unknown"),
+      followers: Number(author.followers ?? author.followersCount ?? 0),
+      verified: Boolean(author.isVerified || author.verified)
+    },
+    metrics
+  };
+}
+
+export default {
+  async fetch(request, env) {
+    const origin = request.headers.get("Origin") || "";
+    if (origin && origin !== ALLOWED_ORIGIN) {
+      return new Response("Origin not allowed", { status: 403 });
+    }
+
+    if (request.method === "OPTIONS") {
+      return new Response(null, { status: 204, headers: corsHeaders(origin) });
+    }
+    if (request.method !== "POST") {
+      return json({ error: "Use POST to submit an X search." }, 405, origin);
+    }
+    if (!env.TWITTERAPI_IO_KEY) {
+      return json({ error: "The TwitterAPI.io secret is not configured on this Worker." }, 503, origin);
+    }
+
+    const clientIp = request.headers.get("CF-Connecting-IP") || "unknown";
+    const now = Date.now();
+    const previous = (recentRequests.get(clientIp) || []).filter(ts => now - ts < WINDOW_MS);
+    if (previous.length >= MAX_REQUESTS_PER_WINDOW) {
+      return json({ error: "Search limit reached. Please wait a minute before searching again." }, 429, origin);
+    }
+    previous.push(now);
+    recentRequests.set(clientIp, previous);
+
+    let body;
+    try {
+      body = await request.json();
+    } catch {
+      return json({ error: "Invalid JSON request." }, 400, origin);
+    }
+
+    const query = typeof body.query === "string" ? body.query.trim() : "";
+    const requestedLimit = Number(body.limit || 100);
+    const limit = Math.min(MAX_RESULTS, Math.max(1, Number.isFinite(requestedLimit) ? Math.floor(requestedLimit) : 100));
+
+    if (!query || query.length > 400) {
+      return json({ error: "Enter a search query between 1 and 400 characters." }, 400, origin);
+    }
+
+    const tweets = [];
+    const seen = new Set();
+    let cursor = "";
+    let pagesFetched = 0;
+
+    try {
+      while (tweets.length < limit && pagesFetched < MAX_PAGES) {
+        const params = new URLSearchParams({ query, queryType: "Latest" });
+        if (cursor) params.set("cursor", cursor);
+
+        const upstream = await fetch(`${API_URL}?${params.toString()}`, {
+          method: "GET",
+          headers: { "X-API-Key": env.TWITTERAPI_IO_KEY, "Accept": "application/json" },
+          signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)
+        });
+
+        if (!upstream.ok) {
+          const detail = (await upstream.text()).slice(0, 500);
+          return json({
+            error: upstream.status === 429
+              ? "TwitterAPI.io rate limit reached. Please wait and try again."
+              : `X search provider returned an error (${upstream.status}).`,
+            providerStatus: upstream.status,
+            detail
+          }, upstream.status === 429 ? 429 : 502, origin);
+        }
+
+        const page = await upstream.json();
+        pagesFetched += 1;
+        const pageTweets = Array.isArray(page.tweets) ? page.tweets : [];
+        for (const raw of pageTweets) {
+          const tweet = normalizeTweet(raw);
+          if (tweet.id && !seen.has(tweet.id)) {
+            seen.add(tweet.id);
+            tweets.push(tweet);
+            if (tweets.length >= limit) break;
+          }
+        }
+
+        if (!page.has_next_page || !page.next_cursor || pageTweets.length === 0) break;
+        cursor = String(page.next_cursor);
+      }
+
+      return json({
+        query,
+        count: tweets.length,
+        limit,
+        pagesFetched,
+        hasMore: tweets.length >= limit,
+        provider: "TwitterAPI.io",
+        tweets
+      }, 200, origin);
+    } catch (error) {
+      const message = error?.name === "TimeoutError"
+        ? "The X search request timed out. Try again."
+        : "Unable to complete the X search. Please try again.";
+      return json({ error: message }, 502, origin);
+    }
+  }
+};
