@@ -1,0 +1,38 @@
+name: X Radar — collect one page (TwitterAPI.io)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: x-radar-twitterapiio
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out Community Radar
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run one-page capped X search
+        env:
+          TWITTERAPI_IO_KEY: ${{ secrets.TWITTERAPI_IO_KEY }}
+        run: node scripts/sync-x-radar-twitterapiio.mjs
+      - name: Publish X Radar results
+        run: |
+          if git diff --quiet -- x-radar-data.json; then
+            echo "No new X Radar data to publish."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add x-radar-data.json
+          git commit -m "Publish X Radar one-page snapshot"
+          git push
