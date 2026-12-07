@@ -26,6 +26,8 @@ jobs:
         run: |
           node --check scripts/sync-x-radar-twitterapiio.mjs
           node scripts/check-x-radar-html.mjs
+      - name: Validate Audience Finder JavaScript
+        run: node scripts/check-audience-finder.mjs
       - uses: actions/configure-pages@v5
         with:
           enablement: true
