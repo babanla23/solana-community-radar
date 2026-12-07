@@ -22,6 +22,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Validate X Radar JavaScript
+        run: |
+          node --check scripts/sync-x-radar-twitterapiio.mjs
+          node scripts/check-x-radar-html.mjs
       - uses: actions/configure-pages@v5
         with:
           enablement: true
