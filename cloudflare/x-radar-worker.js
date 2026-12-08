@@ -18,6 +18,63 @@ const recentRequests = new Map();
 const WINDOW_MS = 60_000;
 const MAX_REQUESTS_PER_WINDOW = 4;
 
+const recentVisitorAlerts = new Map();
+
+function cleanText(value, max = 100) {
+  return String(value || "").replace(/[\r\n\t]+/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
+}
+
+async function sendVisitorAlert(request, env, origin) {
+  if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) return json({ error: "Visitor alerts are not configured." }, 503, origin);
+  let body;
+  try { body = await request.json(); } catch { return json({ error: "Invalid visitor event." }, 400, origin); }
+  const type = body && body.type;
+  if (type !== "page_view" && type !== "click") return json({ error: "Unsupported visitor event." }, 400, origin);
+  const page = cleanText(body.page, 80);
+  const action = type === "click" ? cleanText(body.action, 80) : "";
+  if (!page || (type === "click" && !action)) return json({ error: "Missing event details." }, 400, origin);
+
+  const ip = request.headers.get("CF-Connecting-IP") || "Unavailable";
+  const now = Date.now();
+  const throttleKey = type + ":" + ip + ":" + page + (type === "click" ? ":" + action : "");
+  const cooldown = type === "page_view" ? 10 * 60_000 : 60_000;
+  if (now - (recentVisitorAlerts.get(throttleKey) || 0) < cooldown) return json({ ok: true, throttled: true }, 202, origin);
+  recentVisitorAlerts.set(throttleKey, now);
+
+  const geo = request.cf || {};
+  const location = [geo.city, geo.region, geo.country].filter(Boolean).join(", ") || "Unavailable";
+  const network = geo.asOrganization || (geo.asn ? "AS" + geo.asn : "Unavailable");
+  const userAgent = cleanText(request.headers.get("User-Agent"), 220) || "Unavailable";
+  let referrer = "Direct / unavailable";
+  try { const rawReferrer = request.headers.get("Referer"); if (rawReferrer) referrer = new URL(rawReferrer).hostname; } catch {}
+
+  const lines = [
+    "PLUTO · Community Radar visitor alert",
+    "Event: " + (type === "page_view" ? "Page visit" : "Button/link click"),
+    "Page: " + page,
+    ...(action ? ["Action: " + action] : []),
+    "IP: " + ip,
+    "Approx. location: " + location,
+    "Network: " + network,
+    "Referrer: " + referrer,
+    "Browser/device: " + userAgent,
+    "Time: " + new Date(now).toISOString()
+  ];
+  try {
+    const telegram = await fetch("https://api.telegram.org/bot" + env.TELEGRAM_BOT_TOKEN + "/sendMessage", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ chat_id: env.TELEGRAM_CHAT_ID, text: lines.join("\n"), disable_web_page_preview: true })
+    });
+    if (!telegram.ok) { recentVisitorAlerts.delete(throttleKey); return json({ error: "Telegram could not deliver the visitor alert." }, 502, origin); }
+    return json({ ok: true }, 200, origin);
+  } catch {
+    recentVisitorAlerts.delete(throttleKey);
+    return json({ error: "Visitor alert delivery failed." }, 502, origin);
+  }
+}
+
+
 function corsHeaders(origin) {
   return {
     "Access-Control-Allow-Origin": origin || ALLOWED_ORIGIN,
@@ -79,8 +136,12 @@ export default {
       return json({ error: "Use POST to submit an X search." }, 405, origin);
     }
 
-    // Owner-only collection trigger. The browser never receives the GitHub token.
     const requestUrl = new URL(request.url);
+    if (requestUrl.pathname.endsWith("/visit")) {
+      return sendVisitorAlert(request, env, origin);
+    }
+
+    // Owner-only collection trigger. The browser never receives the GitHub token.
     if (requestUrl.pathname.endsWith("/collect")) {
       const supplied = request.headers.get("Authorization") || "";
       if (!env.RADAR_ADMIN_TOKEN || supplied !== "Bearer " + env.RADAR_ADMIN_TOKEN) {
