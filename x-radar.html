@@ -77,7 +77,7 @@ a{color:inherit}.wrap{max-width:1180px;margin:auto;padding:24px 18px}.top{displa
  </aside>
 </div>
 <footer class="foot">X Radar — FROM PLUTO · Original posts and conversations remain on X.</footer>
-</main>
+<p class="privacy-note" style="max-width:1180px;margin:10px auto 18px;padding:0 18px;color:#91a4b9;font:11px/1.5 system-ui,sans-serif;text-align:center">Basic site analytics and security monitoring use your IP address and approximate location. Visitor alerts are sent privately to the site owner.</p>\n</main>
 <script>
 const storageKey='pluto-x-radar-searches-v1';
 const WORKER_URL='https://radar-search.babanlaakorede23.workers.dev/';
@@ -189,5 +189,37 @@ $('feedFilters').addEventListener('click',e=>{const b=e.target.closest('[data-fi
 load();loadRadarData();
 </script>
 
-</body>
+
+<script>
+(function () {
+  'use strict';
+  var endpoint = 'https://radar-search.babanlaakorede23.workers.dev/visit';
+  var page = location.pathname.replace(/\\/+$/, '') || '/';
+  function send(type, action) {
+    var payload = { type: type, page: page };
+    if (action) payload.action = String(action).replace(/\\s+/g, ' ').trim().slice(0, 80);
+    try {
+      fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+        keepalive: true,
+        mode: 'cors'
+      }).catch(function () {});
+    } catch (_) {}
+  }
+  send('page_view');
+  document.addEventListener('click', function (event) {
+    var target = event.target && event.target.closest
+      ? event.target.closest('button, a, [role="button"]')
+      : null;
+    if (!target || target.disabled || target.getAttribute('aria-disabled') === 'true') return;
+    var label = target.getAttribute('aria-label') || target.getAttribute('title') || target.textContent || '';
+    label = label.replace(/\\s+/g, ' ').trim();
+    if (!label) return;
+    send('click', label.slice(0, 80));
+  }, true);
+})();
+</script>
+\n</body>
 </html>
