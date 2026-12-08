@@ -216,35 +216,28 @@ restoreCache();draw();loadCommunityData();scan();setInterval(scan,300000);
 </script>
 
 
+
+
 <script>
 (function () {
   'use strict';
   var endpoint = 'https://radar-search.babanlaakorede23.workers.dev/visit';
-  var page = location.pathname.replace(/\\/+$/, '') || '/';
+  var page = location.pathname || '/';
   function send(type, action) {
     var payload = { type: type, page: page };
-    if (action) payload.action = String(action).replace(/\\s+/g, ' ').trim().slice(0, 80);
+    if (action) payload.action = String(action).trim().slice(0, 80);
     try {
-      fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-        keepalive: true,
-        mode: 'cors'
-      }).catch(function () {});
+      fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), keepalive: true, mode: 'cors' }).catch(function () {});
     } catch (_) {}
   }
   send('page_view');
   document.addEventListener('click', function (event) {
-    var target = event.target && event.target.closest
-      ? event.target.closest('button, a, [role="button"]')
-      : null;
+    var target = event.target && event.target.closest ? event.target.closest('button, a, [role="button"]') : null;
     if (!target || target.disabled || target.getAttribute('aria-disabled') === 'true') return;
     var label = target.getAttribute('aria-label') || target.getAttribute('title') || target.textContent || '';
-    label = label.replace(/\\s+/g, ' ').trim();
-    if (!label) return;
-    send('click', label.slice(0, 80));
+    label = String(label).trim().slice(0, 80);
+    if (label) send('click', label);
   }, true);
 })();
 </script>
-\n</body></html>
+</body></html>
