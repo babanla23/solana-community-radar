@@ -25,9 +25,10 @@ Monid remains a candidate provider for a second adapter. Its published Free Soci
 - Searches are user-triggered. There is no background polling.
 - The Worker has a basic per-IP request throttle. Add a Cloudflare rate-limiting rule before promoting the endpoint widely; HasData's free monthly quota is finite.
 - General and Crypto Radar use keyword video search.
+- Trending & Hashtags uses HasData's separate TikTok Discover endpoint and sorts the returned topic sample by plays. This is not a complete platform-wide trending ranking.
 - Creator Finder uses HasData keyword search with `type=user`.
 - Mention Finder searches the supplied term and checks returned caption text plus the structured `mentions` array. It cannot guarantee discovery of every post where a person is tagged; the API returns a sample of public search results.
-- Trending & Hashtags currently uses keyword search; it is not a platform-wide TikTok trending feed.
+- Trending & Hashtags uses a Discover topic feed; it is not a platform-wide TikTok trending ranking.
 - Date and sort controls are intentionally not exposed until the selected provider endpoint supports those parameters in this adapter.
 - TikTok's official Research API is restricted to approved, eligible non-commercial research projects, so it is not the foundation for this commercial/social-discovery tool.
 
