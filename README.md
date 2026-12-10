@@ -21,6 +21,14 @@ Free browser dashboard for Solana token discovery.
 - Optional deep X Community lookups use a manually triggered GitHub Actions workflow and your TwitterAPIs key stored as a repository secret.
 - DexScreener feeds are discovery sources, not a complete list of all Solana tokens.
 
+## TikTok Radar by PLUTO
+
+A separate page at [TikTok Radar](https://babanla23.github.io/solana-community-radar/tiktok-radar.html) adds General Radar, Crypto Radar, Mention Finder, Creator Finder, and Trending & Hashtags modes. It uses a server-side Cloudflare Worker so provider credentials never appear in browser code.
+
+The first adapter uses HasData keyword video/user search. Its published free tier currently includes 1,000 credits per month (100 successful TikTok scrapes). Mention Finder checks caption text and structured @mentions returned in search results; it cannot guarantee every tagged post. Trending & Hashtags is currently keyword discovery, not a complete platform-wide trend feed.
+
+To connect live search, follow [the Cloudflare Worker setup guide](cloudflare/TIKTOK-RADAR-SETUP.md) and configure the `HASDATA_API_KEY` secret. The page and Worker source are committed, but live search remains inactive until that secret is configured and the Worker is deployed.
+
 ## Publish for free with GitHub Pages
 1. Open repository Settings, then Pages.
 2. Under Build and deployment, select Deploy from a branch.
