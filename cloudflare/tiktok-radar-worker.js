@@ -38,8 +38,9 @@ export default {async fetch(request,env){
   const raw=await upstream.json().catch(()=>({}));
   if(!upstream.ok)return json({error:raw.message||raw.error||"TikTok provider request failed.",status:upstream.status},upstream.status===429?429:502,origin);
   const payload=raw.data&&typeof raw.data==="object"?raw.data:raw;
-  const videos=Array.isArray(payload.videos)?payload.videos:(Array.isArray(payload)?payload:[]);
-  const users=Array.isArray(payload.users)?payload.users:[];
+  const records=Array.isArray(payload)?payload:[];
+  const videos=mode==="creators"?[]:(Array.isArray(payload.videos)?payload.videos:records);
+  const users=mode==="creators"?(Array.isArray(payload.users)?payload.users:records):(Array.isArray(payload.users)?payload.users:[]);
   const pagination=payload.pagination||{hasMore:!!payload.hasMore,nextPageToken:payload.nextPageToken||null};
   const warning=mode==="trending"?"HasData Discover returns a topic-page sample, not a complete platform-wide trending ranking.":"HasData keyword search returns a sample of public results; results are not exhaustive.";
   return json({ok:true,provider:"HasData",mode,videos,users,pagination,count:videos.length||users.length,warning},200,origin);
