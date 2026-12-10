@@ -28,17 +28,20 @@ export default {async fetch(request,env){
  params.set("keyword",query);
  if(body.nextPageToken)params.set("nextPageToken",clean(body.nextPageToken,500));
  if(mode==="creators")params.set("type","user");
- else params.set("type","video");
+ else if(mode!=="trending")params.set("type","video");
  // HasData's keyword search does not document a date filter or sorting parameter;
  // those controls are applied only where the endpoint supports them.
- const url=BASE+"/search?"+params.toString();
+ const endpoint=mode==="trending"?"/discover":"/search";
+ const url=BASE+endpoint+"?"+params.toString();
  try{
   const upstream=await fetch(url,{headers:{"x-api-key":env.HASDATA_API_KEY,"Content-Type":"application/json","Accept":"application/json"},signal:AbortSignal.timeout(25000)});
   const raw=await upstream.json().catch(()=>({}));
   if(!upstream.ok)return json({error:raw.message||raw.error||"TikTok provider request failed.",status:upstream.status},upstream.status===429?429:502,origin);
   const payload=raw.data&&typeof raw.data==="object"?raw.data:raw;
-  const videos=Array.isArray(payload.videos)?payload.videos:[];
+  const videos=Array.isArray(payload.videos)?payload.videos:(Array.isArray(payload)?payload:[]);
   const users=Array.isArray(payload.users)?payload.users:[];
-  return json({ok:true,provider:"HasData",mode,videos,users,pagination:payload.pagination||{},count:videos.length||users.length,warning:"HasData keyword search returns a sample of public results. Date/sort controls are not yet applied server-side."},200,origin);
+  const pagination=payload.pagination||{hasMore:!!payload.hasMore,nextPageToken:payload.nextPageToken||null};
+  const warning=mode==="trending"?"HasData Discover returns a topic-page sample, not a complete platform-wide trending ranking.":"HasData keyword search returns a sample of public results; results are not exhaustive.";
+  return json({ok:true,provider:"HasData",mode,videos,users,pagination,count:videos.length||users.length,warning},200,origin);
  }catch(err){return json({error:err.name==="TimeoutError"?"TikTok provider timed out. Please retry.":"Could not contact TikTok provider."},502,origin);}
 }};
