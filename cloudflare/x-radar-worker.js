@@ -100,7 +100,7 @@ function json(data, status, origin) {
 function normalizeTweet(t) {
   const author = t.author || {};
   const id = String(t.id || t.tweetId || "");
-  const username = String(author.userName || author.username || t.username || "");
+  const username = String(author.userName || author.username || author.screen_name || t.username || "");
   const metrics = {
     likes: Number(t.likeCount ?? t.favorite_count ?? t.metrics?.likes ?? 0),
     reposts: Number(t.retweetCount ?? t.repost_count ?? t.metrics?.reposts ?? 0),
@@ -114,7 +114,8 @@ function normalizeTweet(t) {
     url: String(t.url || (username && id ? `https://x.com/${username}/status/${id}` : "")),
     createdAt: String(t.createdAt || t.created_at || ""),
     author: {
-      userId: String(author.id || author.userId || t.authorId || ""),
+      userId: String(author.id || author.userId || author.id_str || author.rest_id || author.user_id || t.authorId || t.author_id || ""),
+      canDm: typeof author.canDm === "boolean" ? author.canDm : (typeof author.can_dm === "boolean" ? author.can_dm : null),
       username,
       name: String(author.name || author.displayName || username || "Unknown"),
       followers: Number(author.followers ?? author.followersCount ?? 0),
@@ -269,6 +270,11 @@ export default {
       const profilesById = new Map();
       let profileCheckComplete = true;
       let profileWarning = "";
+      let profileLookupMessage = "";
+      if (authorIds.length === 0) {
+        profileCheckComplete = false;
+        profileWarning = "The search returned posts but no usable author IDs, so DM eligibility could not be checked.";
+      }
 
       for (let start = 0; start < authorIds.length; start += PROFILE_BATCH_SIZE) {
         if (start > 0) await new Promise(resolve => setTimeout(resolve, 1200));
@@ -287,23 +293,27 @@ export default {
             break;
           }
           const profileBody = await profileResponse.json();
-          if (profileBody.status !== "success" || !Array.isArray(profileBody.users)) {
+          const profileRows = Array.isArray(profileBody.users)
+            ? profileBody.users
+            : (Array.isArray(profileBody.data?.users) ? profileBody.data.users : []);
+          if ((profileBody.status && profileBody.status !== "success") || !profileRows.length) {
             profileCheckComplete = false;
-            profileWarning = "The provider did not return complete profile checks. Only profiles with confirmed DM eligibility are shown.";
+            profileLookupMessage = cleanText(profileBody.msg || profileBody.message || "", 180);
+            profileWarning = "The profile lookup returned no usable profiles for " + authorIds.length + " post authors. " + (profileLookupMessage || "DM eligibility could not be checked.");
             break;
           }
-          for (const user of profileBody.users) {
-            const id = String(user.id || "");
+          for (const user of profileRows) {
+            const id = String(user.id || user.userId || user.rest_id || "");
             if (!id) continue;
             profilesById.set(id, {
               userId: id,
-              username: String(user.userName || user.username || ""),
-              name: String(user.name || user.userName || "Unknown"),
+              username: String(user.userName || user.username || user.screen_name || ""),
+              name: String(user.name || user.userName || user.username || "Unknown"),
               followers: Number(user.followers || 0),
               following: Number(user.following || 0),
               statusesCount: Number(user.statusesCount || 0),
               accountCreatedAt: String(user.createdAt || ""),
-              canDm: typeof user.canDm === "boolean" ? user.canDm : null,
+              canDm: typeof user.canDm === "boolean" ? user.canDm : (typeof user.can_dm === "boolean" ? user.can_dm : null),
               isAutomated: typeof user.isAutomated === "boolean" ? user.isAutomated : null,
               unavailable: Boolean(user.unavailable),
               protected: Boolean(user.protected),
@@ -317,6 +327,35 @@ export default {
         }
       }
 
+      // If profile rows are absent but the search author's embedded profile explicitly
+      // carries canDm, retain that positive signal. Never infer DM eligibility from null.
+      for (const tweet of tweets) {
+        const author = tweet.author || {};
+        if (!author.userId || profilesById.has(author.userId) || author.canDm !== true) continue;
+        profilesById.set(author.userId, {
+          userId: author.userId,
+          username: author.username,
+          name: author.name,
+          followers: Number(author.followers || 0),
+          following: 0,
+          statusesCount: 0,
+          accountCreatedAt: "",
+          canDm: true,
+          isAutomated: null,
+          unavailable: false,
+          protected: false,
+          verified: Boolean(author.verified)
+        });
+      }
+      const profileList = Array.from(profilesById.values());
+      const profileCanDmTrue = profileList.filter(profile => profile.canDm === true).length;
+      const profileCanDmFalse = profileList.filter(profile => profile.canDm === false).length;
+      const profileCanDmUnknown = profileList.filter(profile => profile.canDm === null).length;
+      if (authorIds.length > 0 && profileList.length === 0 && !profileWarning) {
+        profileCheckComplete = false;
+        profileWarning = "No profiles could be matched to the search authors. The provider's ID fields may have changed.";
+      }
+
       return json({
         query,
         count: tweets.length,
@@ -325,7 +364,12 @@ export default {
         warning: providerWarning,
         profileCheckComplete,
         profileWarning,
-        profiles: Array.from(profilesById.values()),
+        authorIdsFound: authorIds.length,
+        profilesReturned: profileList.length,
+        profileCanDmTrue,
+        profileCanDmFalse,
+        profileCanDmUnknown,
+        profiles: profileList,
         hasMore: tweets.length >= limit,
         provider: "TwitterAPI.io",
         tweets
