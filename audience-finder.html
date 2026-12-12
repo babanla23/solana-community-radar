@@ -182,7 +182,9 @@ $('results').addEventListener('click',function(e){
   const p=prospects.find(function(x){return x.username.toLowerCase()===draft.dataset.draft.toLowerCase();});
   if(!p)return;
   const topic=$('searchInput').value.trim()||'the project';
-  const message='Hey, I came across your post about '+topic+'. The developer is hosting a discussion on Pump.fun, and I thought you might be interested. Would you like me to share the link?';
+  const context=String(p.posts[0]&&p.posts[0].text||'').replace(/\s+/g,' ').trim().slice(0,90);
+  const reference=context?' I noticed this in your post: "'+context+'".':'';
+  const message='Hey, I saw your post about '+topic+'.'+reference+' The developer is hosting a discussion on Pump.fun. Would you like me to share the link?';
   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(message).then(function(){draft.textContent='Opener copied ✓';}).catch(function(){draft.textContent='Copy failed';});}else{draft.textContent=message;}
   return;
  }
