@@ -168,10 +168,24 @@ $('searchForm').addEventListener('submit',async function(e){
   prospects=aggregate(tweets,profiles,exclude);
   $('postCount').textContent=String(tweets.length);$('accountCount').textContent=String(prospects.length);
   $('resultsTitle').textContent='Qualified prospects: '+$('searchInput').value.trim();
-  $('resultsMeta').textContent=prospects.length+' qualified accounts · '+tweets.length+' posts · '+profiles.length+' profiles checked'+(data.pagesFetched?' · '+data.pagesFetched+' pages':'');
+  const dmOpen=Number(data.profileCanDmTrue||0);
+  const authorIds=Number(data.authorIdsFound||0);
+  $('resultsMeta').textContent=prospects.length+' qualified · '+tweets.length+' posts · '+profiles.length+' profiles checked · '+dmOpen+' DM-open signals'+(data.pagesFetched?' · '+data.pagesFetched+' pages':'');
   $('searchState').textContent='Search complete · active accounts with a positive DM signal';
   if(data.warning||data.profileWarning)$('searchState').textContent+=' · '+(data.profileWarning||data.warning);
   renderProspects();
+  if(!prospects.length){
+   const reason=data.profileWarning
+    ? data.profileWarning
+    : (authorIds===0
+      ? 'The posts were found, but the provider did not supply usable author IDs for profile checks.'
+      : profiles.length===0
+        ? 'No account profiles were matched to the posts.'
+        : dmOpen===0
+          ? 'Profiles were found, but none returned a positive DM-open signal. The provider says this flag is imperfect, so this may be a false negative.'
+          : 'Profiles were checked, but they did not meet the activity and follower filters.');
+   $('results').innerHTML='<div class="empty"><b>No accounts passed every filter.</b><br>'+esc(reason)+'<br><br><span class="tiny">Diagnostics: '+tweets.length+' posts · '+authorIds+' author IDs · '+profiles.length+' profiles · '+dmOpen+' DM-open signals · '+Number(data.profileCanDmFalse||0)+' closed · '+Number(data.profileCanDmUnknown||0)+' unknown.</span></div>';
+  }
  }catch(err){
   $('searchState').textContent='Search could not be completed';
   $('resultsTitle').textContent='Search error';
