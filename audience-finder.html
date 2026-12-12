@@ -159,8 +159,8 @@ $('searchForm').addEventListener('submit',async function(e){
   const response=await fetch(WORKER_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:query,limit:200})});
   const data=await response.json().catch(function(){return {};});
   if(!response.ok)throw new Error(data.error||'Search failed ('+response.status+').');
-  if(!Array.isArray(data.profiles)||typeof data.profileCheckComplete!=='boolean'){
-   throw new Error('The matching Cloudflare Worker update is not deployed yet. Publish cloudflare/x-radar-worker.js, then run this search again.');
+  if(!Array.isArray(data.profiles)||typeof data.profileCheckComplete!=='boolean'||typeof data.authorIdsFound!=='number'||typeof data.profileCanDmTrue!=='number'){
+   throw new Error('The latest profile-diagnostics Worker update is not deployed yet. Publish the current cloudflare/x-radar-worker.js, then run this search again.');
   }
   const tweets=Array.isArray(data.tweets)?data.tweets:[];
   const profiles=Array.isArray(data.profiles)?data.profiles:[];
