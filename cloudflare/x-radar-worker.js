@@ -7,9 +7,10 @@
  */
 const ALLOWED_ORIGIN = "https://babanla23.github.io";
 const API_URL = "https://api.twitterapi.io/twitter/tweet/advanced_search";
-const MAX_RESULTS = 100;
+const MAX_RESULTS = 200;
 const PAGE_SIZE = 20;
-const MAX_PAGES = 5;
+const MAX_PAGES = 10;
+const PROFILE_BATCH_SIZE = 100;
 const REQUEST_TIMEOUT_MS = 25000;
 
 // Best-effort per-isolate throttle. Configure a Cloudflare rate-limiting rule
@@ -113,10 +114,11 @@ function normalizeTweet(t) {
     url: String(t.url || (username && id ? `https://x.com/${username}/status/${id}` : "")),
     createdAt: String(t.createdAt || t.created_at || ""),
     author: {
+      userId: String(author.id || author.userId || t.authorId || ""),
       username,
       name: String(author.name || author.displayName || username || "Unknown"),
       followers: Number(author.followers ?? author.followersCount ?? 0),
-      verified: Boolean(author.isVerified || author.verified)
+      verified: Boolean(author.isBlueVerified || author.isVerified || author.verified)
     },
     metrics
   };
@@ -200,7 +202,7 @@ export default {
     }
 
     const query = typeof body.query === "string" ? body.query.trim() : "";
-    const requestedLimit = Number(body.limit || 100);
+    const requestedLimit = Number(body.limit || MAX_RESULTS);
     const limit = Math.min(MAX_RESULTS, Math.max(1, Number.isFinite(requestedLimit) ? Math.floor(requestedLimit) : 100));
 
     if (!query || query.length > 400) {
@@ -259,12 +261,71 @@ export default {
         cursor = String(page.next_cursor);
       }
 
+      // Enrich author IDs in batches so the UI can filter for active profiles
+      // and the provider's canDm signal without one request per person.
+      const authorIds = Array.from(new Set(
+        tweets.map(tweet => tweet.author?.userId).filter(Boolean)
+      )).slice(0, MAX_RESULTS);
+      const profilesById = new Map();
+      let profileCheckComplete = true;
+      let profileWarning = "";
+
+      for (let start = 0; start < authorIds.length; start += PROFILE_BATCH_SIZE) {
+        if (start > 0) await new Promise(resolve => setTimeout(resolve, 1200));
+        const batchIds = authorIds.slice(start, start + PROFILE_BATCH_SIZE);
+        const profileUrl = new URL("https://api.twitterapi.io/twitter/user/batch_info_by_ids");
+        profileUrl.searchParams.set("userIds", batchIds.join(","));
+        try {
+          const profileResponse = await fetch(profileUrl.toString(), {
+            method: "GET",
+            headers: { "X-API-Key": env.TWITTERAPI_IO_KEY, "Accept": "application/json" },
+            signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)
+          });
+          if (!profileResponse.ok) {
+            profileCheckComplete = false;
+            profileWarning = "Some profile checks could not be completed (" + profileResponse.status + "). Only profiles with confirmed DM eligibility are shown.";
+            break;
+          }
+          const profileBody = await profileResponse.json();
+          if (profileBody.status !== "success" || !Array.isArray(profileBody.users)) {
+            profileCheckComplete = false;
+            profileWarning = "The provider did not return complete profile checks. Only profiles with confirmed DM eligibility are shown.";
+            break;
+          }
+          for (const user of profileBody.users) {
+            const id = String(user.id || "");
+            if (!id) continue;
+            profilesById.set(id, {
+              userId: id,
+              username: String(user.userName || user.username || ""),
+              name: String(user.name || user.userName || "Unknown"),
+              followers: Number(user.followers || 0),
+              following: Number(user.following || 0),
+              statusesCount: Number(user.statusesCount || 0),
+              accountCreatedAt: String(user.createdAt || ""),
+              canDm: typeof user.canDm === "boolean" ? user.canDm : null,
+              isAutomated: typeof user.isAutomated === "boolean" ? user.isAutomated : null,
+              unavailable: Boolean(user.unavailable),
+              protected: Boolean(user.protected),
+              verified: Boolean(user.isBlueVerified || user.isVerified)
+            });
+          }
+        } catch {
+          profileCheckComplete = false;
+          profileWarning = "Profile eligibility could not be checked. Only profiles with confirmed DM eligibility are shown.";
+          break;
+        }
+      }
+
       return json({
         query,
         count: tweets.length,
         limit,
         pagesFetched,
         warning: providerWarning,
+        profileCheckComplete,
+        profileWarning,
+        profiles: Array.from(profilesById.values()),
         hasMore: tweets.length >= limit,
         provider: "TwitterAPI.io",
         tweets
