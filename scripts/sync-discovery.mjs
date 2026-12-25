@@ -1,6 +1,7 @@
 import fs from "node:fs/promises";
 
 const DEX = "https://api.dexscreener.com";
+const GECKO = "https://api.geckoterminal.com/api/v2";
 const OUTPUT = "discovery-data.json";
 const REQUEST_TIMEOUT_MS = 15000;
 const SEARCH_CONCURRENCY = 6;
@@ -24,11 +25,11 @@ const feeds = [
   { key: "communityTakeovers", label: "Community takeovers", path: "/community-takeovers/latest/v1" }
 ];
 
-async function getJson(path) {
+async function getJson(path, base = DEX) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
   try {
-    const response = await fetch(DEX + path, {
+    const response = await fetch(base + path, {
       headers: { accept: "application/json" },
       signal: controller.signal
     });
@@ -163,6 +164,49 @@ function addPair(map, pair, source) {
   map.set(address, current);
 }
 
+
+function addGeckoPool(map, pool, included = []) {
+  if (pool?.type !== "pool") return;
+  const attrs = pool.attributes || {};
+  const baseId = pool.relationships?.base_token?.data?.id || "";
+  const tokenMeta = included.find(item => item?.type === "token" && item.id === baseId)?.attributes || {};
+  const address = tokenMeta.address || baseId.replace(/^solana_/, "");
+  if (!address) return;
+
+  const current = map.get(address) || {
+    address, name: "", symbol: "", description: "", icon: "", links: [], url: "",
+    sources: [], volume: 0, liquidity: 0, marketCap: 0, pairCreatedAt: 0,
+    volumeM5: 0, volumeH1: 0, volumeH6: 0,
+    txnsM5: 0, txnsH1: 0, txnsH6: 0,
+    priceChangeM5: 0, priceChangeH1: 0, priceChangeH6: 0, boostsActive: 0
+  };
+
+  const liquidity = Number(attrs.reserve_in_usd || 0);
+  const createdAt = Date.parse(attrs.pool_created_at || "") || 0;
+  current.sources = [...new Set([...(current.sources || []), "GeckoTerminal: New Solana pools"])];
+  if (liquidity >= Number(current.liquidity || 0) || !current.pairCreatedAt) {
+    current.name = tokenMeta.name || current.name || String(attrs.name || "").split("/")[0].trim();
+    current.symbol = tokenMeta.symbol || current.symbol || "";
+    current.icon = tokenMeta.image_url || current.icon || "";
+    current.liquidity = liquidity || Number(current.liquidity || 0);
+    current.volume = Number(attrs.volume_usd?.h24 || current.volume || 0);
+    current.marketCap = Number(attrs.market_cap_usd || attrs.fdv_usd || current.marketCap || 0);
+    current.fdv = Number(attrs.fdv_usd || current.fdv || 0);
+    current.priceUsd = Number(attrs.base_token_price_usd || current.priceUsd || 0);
+    current.pairCreatedAt = createdAt || current.pairCreatedAt || 0;
+    current.volumeM5 = Number(attrs.volume_usd?.m5 || current.volumeM5 || 0);
+    current.volumeH1 = Number(attrs.volume_usd?.h1 || current.volumeH1 || 0);
+    current.volumeH6 = Number(attrs.volume_usd?.h6 || current.volumeH6 || 0);
+    current.txnsM5 = Number(attrs.transactions?.m5?.buys || 0) + Number(attrs.transactions?.m5?.sells || 0);
+    current.txnsH1 = Number(attrs.transactions?.h1?.buys || 0) + Number(attrs.transactions?.h1?.sells || 0);
+    current.txnsH6 = Number(attrs.transactions?.h6?.buys || 0) + Number(attrs.transactions?.h6?.sells || 0);
+    current.priceChangeM5 = Number(attrs.price_change_percentage?.m5 || 0);
+    current.priceChangeH1 = Number(attrs.price_change_percentage?.h1 || 0);
+    current.priceChangeH6 = Number(attrs.price_change_percentage?.h6 || 0);
+  }
+  map.set(address, current);
+}
+
 function percentileMap(tokens, field) {
   const positive = tokens
     .filter(token => Number(token[field] || 0) > 0)
@@ -292,6 +336,18 @@ async function main() {
     }
   }));
 
+
+  let geckoPools = [];
+  let geckoIncluded = [];
+  try {
+    const result = await getJson("/networks/solana/new_pools?include=base_token", GECKO);
+    geckoPools = Array.isArray(result?.data) ? result.data : [];
+    geckoIncluded = Array.isArray(result?.included) ? result.included : [];
+    console.log("GeckoTerminal latest Solana pools: " + geckoPools.length + " entries.");
+  } catch (error) {
+    console.warn("GeckoTerminal new-pools feed failed: " + error.message);
+  }
+
   let completedSearches = 0;
   const searchResults = await mapLimit(queries, SEARCH_CONCURRENCY, async query => {
     try {
@@ -317,6 +373,9 @@ async function main() {
   for (const { feed, items } of feedResults) {
     for (const item of items) addProfile(tokens, item, feed.label);
   }
+  for (const pool of geckoPools) addGeckoPool(tokens, pool, geckoIncluded);
+  // Attach included base-token metadata to the latest-pool records.
+  // (The feed is fetched separately below with its included token resources.)
   for (const { query, pairs } of searchResults) {
     for (const pair of pairs) addPair(tokens, pair, "Search: " + query);
   }
@@ -360,6 +419,7 @@ async function main() {
     updatedAt: previous.updatedAt || new Date().toISOString(),
     lastRun: {
       profileFeedEntries: feedResults.reduce((sum, item) => sum + item.items.length, 0),
+      geckoTerminalNewPools: geckoPools.length,
       successfulFeeds,
       successfulSearches,
       totalSearches: queries.length,
