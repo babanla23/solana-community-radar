@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-03T13:19:47.169Z",
+  "updatedAt": "2027-01-01T23:56:59.080Z",
   "accounts": {
     "abhinavxj": {
       "handle": "AbhinavXJ",
@@ -1126,7 +1126,7 @@
           "symbol": "DRIFT"
         }
       ],
-      "checkedAt": "2026-12-03T13:19:40.029Z",
+      "checkedAt": "2027-01-01T23:56:32.794Z",
       "status": "lookup_error",
       "communities": [],
       "error": "The requested resource was not found."
@@ -1161,10 +1161,10 @@
           "symbol": "Fartcoin "
         }
       ],
-      "checkedAt": "2026-12-03T13:19:44.866Z",
+      "checkedAt": "2027-01-01T23:56:34.698Z",
       "status": "lookup_error",
       "communities": [],
-      "error": "X returned a response for this community that this API does not recognise. This is a parser gap on our side, not a problem with the id you supplied, and it has been logged. Retrying will not help."
+      "error": "This endpoint is retired: X no longer shows which communities another account belongs to. Nothing was looked up and you have not been billed. Retrying will not help. /twitter/community/info, /twitter/community/members and /twitter/community/search still work."
     },
     "fartcointrees": {
       "handle": "FARTCOINtrees",
@@ -1209,15 +1209,888 @@
           "createdAt": 1748722885442
         }
       ]
+    },
+    "0xzerebro": {
+      "handle": "0xzerebro",
+      "projects": [
+        {
+          "address": "8x5VqbHA8D7NkD52uNuS5nnt3PwA8pLD34ymskeSo2Wn",
+          "name": "zerebro",
+          "symbol": "ZEREBRO"
+        }
+      ],
+      "checkedAt": "2027-01-01T23:56:16.974Z",
+      "status": "lookup_error",
+      "communities": [],
+      "error": "This endpoint is retired: X no longer shows which communities another account belongs to. Nothing was looked up and you have not been billed. Retrying will not help. /twitter/community/info, /twitter/community/members and /twitter/community/search still work."
+    },
+    "1coinonsolana": {
+      "handle": "1coinonsolana",
+      "projects": [
+        {
+          "address": "GMvCfcZg8YvkkQmwDaAzCtHDrrEtgE74nQpQ7xNabonk",
+          "name": "1 coin can change your life",
+          "symbol": "1"
+        }
+      ],
+      "checkedAt": "2027-01-01T23:56:17.609Z",
+      "status": "lookup_error",
+      "communities": [],
+      "error": "This endpoint is retired: X no longer shows which communities another account belongs to. Nothing was looked up and you have not been billed. Retrying will not help. /twitter/community/info, /twitter/community/members and /twitter/community/search still work."
+    },
+    "1dollarsol": {
+      "handle": "1DollarSol",
+      "projects": [
+        {
+          "address": "GHichsGq8aPnqJyz6Jp1ASTK4PNLpB5KrD6XrfDjpump",
+          "name": "just buy $1 worth of this coin",
+          "symbol": "$1"
+        }
+      ],
+      "checkedAt": "2027-01-01T23:56:18.261Z",
+      "status": "lookup_error",
+      "communities": [],
+      "error": "This endpoint is retired: X no longer shows which communities another account belongs to. Nothing was looked up and you have not been billed. Retrying will not help. /twitter/community/info, /twitter/community/members and /twitter/community/search still work."
+    },
+    "360noscope": {
+      "handle": "360NoScope",
+      "projects": [
+        {
+          "address": "7XJiwLDrjzxDYdZipnJXzpr1iDTmK55XixSFAa7JgNEL",
+          "name": "360noscope420blazeit",
+          "symbol": "MLG"
+        }
+      ],
+      "checkedAt": "2027-01-01T23:56:18.903Z",
+      "status": "lookup_error",
+      "communities": [],
+      "error": "This endpoint is retired: X no longer shows which communities another account belongs to. Nothing was looked up and you have not been billed. Retrying will not help. /twitter/community/info, /twitter/community/members and /twitter/community/search still work."
+    },
+    "5chanapp": {
+      "handle": "5chanapp",
+      "projects": [
+        {
+          "address": "CExYSP82e9D4NnogT15BK4HTUDi6Ut7ArZYAT7Jipump",
+          "name": "",
+          "symbol": ""
+        }
+      ],
+      "checkedAt": "2027-01-01T23:56:19.532Z",
+      "status": "lookup_error",
+      "communities": [],
+      "error": "This endpoint is retired: X no longer shows which communities another account belongs to. Nothing was looked up and you have not been billed. Retrying will not help. /twitter/community/info, /twitter/community/members and /twitter/community/search still work."
+    },
+    "adaptadpt": {
+      "handle": "AdaptADPT",
+      "projects": [
+        {
+          "address": "9PYSXuv2ovZLRA3KWxBtHGNCThsBEYgkiEbVJXpApump",
+          "name": "ADAPT is a meme for the agentic era. Adapt Protocol learns, morphs and adapts where AI and blockchain collide. Our vision is to turn raw blockchain data into intelligence, and intelligence into tools that people and AI agents can actually use.\n\nADPT launched on Solana on December 28, 2026. Today, 34 metrics sourced from a dedicated Bitcoin node are live. We are actively developing AI-powered predictive smart charts, timestamped market calls that creators can verify and tokenize as NFTs, an NFT marketplace with on-chain attribution and royalty-enforcement goals, paid meme and GIF creation, gamification and a ZK-compressed airdrop.\n\nWe build in public. Every verified milestone, tested feature and development goal is documented on our live roadmap.\n\nADPT is a volatile digital collectible, not equity. It pays no yield and can fall to zero. Project holdings are concentrated; the creator account held 78.66% of current supply at the December 28, 23:34 UTC snapshot. Initial PumpSwap LP receipts were burned; team vesting is not yet verified.\n\nThe meme is the expression. The infrastructure is the experiment. Watch what ships.",
+          "symbol": ""
+        }
+      ],
+      "checkedAt": "2027-01-01T23:56:20.135Z",
+      "status": "lookup_error",
+      "communities": [],
+      "error": "This endpoint is retired: X no longer shows which communities another account belongs to. Nothing was looked up and you have not been billed. Retrying will not help. /twitter/community/info, /twitter/community/members and /twitter/community/search still work."
+    },
+    "addhoneypool": {
+      "handle": "addHoneyPool",
+      "projects": [
+        {
+          "address": "gn9nXKecAi5BAVXiJEB9NRMhL3RcdXS1Jh5S2rHonEy",
+          "name": "Honey",
+          "symbol": "Honey"
+        }
+      ],
+      "checkedAt": "2027-01-01T23:56:21.075Z",
+      "status": "lookup_error",
+      "communities": [],
+      "error": "The requested resource was not found."
+    },
+    "afterglowmarket": {
+      "handle": "AfterglowMarket",
+      "projects": [
+        {
+          "address": "Bx1FN98Fw574pvCcgtcFio2i7wY6xpYVXhnswcTcpump",
+          "name": "",
+          "symbol": ""
+        }
+      ],
+      "checkedAt": "2027-01-01T23:56:21.734Z",
+      "status": "lookup_error",
+      "communities": [],
+      "error": "This endpoint is retired: X no longer shows which communities another account belongs to. Nothing was looked up and you have not been billed. Retrying will not help. /twitter/community/info, /twitter/community/members and /twitter/community/search still work."
+    },
+    "algatoken": {
+      "handle": "ALGAtoken",
+      "projects": [
+        {
+          "address": "AdYBMHvESWWma5ELra9St5YjQo9iWzuS56m7Pswapump",
+          "name": "$ALGA is a community token on Solana, built around microalgae and showing your work.\n\nLaunched on Pump Fun on 14 December 2026. Fixed supply of 1,000,000,000 ALGA, mint and freeze authority renounced. Around 200M team tokens are locked via Jupiter Lock until 14 December 2027 and then released in 12 steps.\n\n$ALGA carries no rights to profits, products or discounts and no promise of value. High risk, total loss possible. Not investment advice.",
+          "symbol": ""
+        }
+      ],
+      "checkedAt": "2027-01-01T23:56:22.383Z",
+      "status": "lookup_error",
+      "communities": [],
+      "error": "This endpoint is retired: X no longer shows which communities another account belongs to. Nothing was looked up and you have not been billed. Retrying will not help. /twitter/community/info, /twitter/community/members and /twitter/community/search still work."
+    },
+    "alshka2978131": {
+      "handle": "Alshka2978131",
+      "projects": [
+        {
+          "address": "9RwRiEAo3aLAC8hyV44gu9RhM2FEQFmyrpKbxbfwpump",
+          "name": "Tiny AgenC paired with AgenC. To bring volume and eyes to the \"parent\" token.\n1-1-2027 New X and TG open.",
+          "symbol": ""
+        }
+      ],
+      "checkedAt": "2027-01-01T23:56:23.006Z",
+      "status": "lookup_error",
+      "communities": [],
+      "error": "This endpoint is retired: X no longer shows which communities another account belongs to. Nothing was looked up and you have not been billed. Retrying will not help. /twitter/community/info, /twitter/community/members and /twitter/community/search still work."
+    },
+    "auracoinsolana": {
+      "handle": "auracoinsolana",
+      "projects": [
+        {
+          "address": "DtR4D9FtVoTX2569gaL837ZgrB6wNjj6tkmnX9Rdk9B2",
+          "name": "aura",
+          "symbol": "aura"
+        }
+      ],
+      "checkedAt": "2027-01-01T23:56:23.616Z",
+      "status": "lookup_error",
+      "communities": [],
+      "error": "This endpoint is retired: X no longer shows which communities another account belongs to. Nothing was looked up and you have not been billed. Retrying will not help. /twitter/community/info, /twitter/community/members and /twitter/community/search still work."
+    },
+    "bidwallmm": {
+      "handle": "bidwallmm",
+      "projects": [
+        {
+          "address": "EMcyXmcmSSgp1W5dCtSQbHxRinA6Sr4govbmKWYFpump",
+          "name": "",
+          "symbol": ""
+        }
+      ],
+      "checkedAt": "2027-01-01T23:56:24.290Z",
+      "status": "lookup_error",
+      "communities": [],
+      "error": "This endpoint is retired: X no longer shows which communities another account belongs to. Nothing was looked up and you have not been billed. Retrying will not help. /twitter/community/info, /twitter/community/members and /twitter/community/search still work."
+    },
+    "blacksnapememes": {
+      "handle": "blacksnapememes",
+      "projects": [
+        {
+          "address": "4xiJeoxuZxuHURTLWfWtvbNdbhz1kEAPjPh7s7Zcpump",
+          "name": "black snape memes are going mega viral on X\n\nwelcome to hoodwarts where black wizards spawn uzi's",
+          "symbol": ""
+        }
+      ],
+      "checkedAt": "2027-01-01T23:56:24.886Z",
+      "status": "lookup_error",
+      "communities": [],
+      "error": "This endpoint is retired: X no longer shows which communities another account belongs to. Nothing was looked up and you have not been billed. Retrying will not help. /twitter/community/info, /twitter/community/members and /twitter/community/search still work."
+    },
+    "blastaronx": {
+      "handle": "BlastarOnX",
+      "projects": [
+        {
+          "address": "DTZJdzvBkmfVXv1JhL6wUC68k2ktnCXHYG6dz4ACS984",
+          "name": "Elons first game he made living on X",
+          "symbol": ""
+        }
+      ],
+      "checkedAt": "2027-01-01T23:56:25.535Z",
+      "status": "lookup_error",
+      "communities": [],
+      "error": "This endpoint is retired: X no longer shows which communities another account belongs to. Nothing was looked up and you have not been billed. Retrying will not help. /twitter/community/info, /twitter/community/members and /twitter/community/search still work."
+    },
+    "boglinsonsol": {
+      "handle": "boglinsonSol",
+      "projects": [
+        {
+          "address": "6g8Qo7TBjxCyy4tzpPkdMuKo6NbdQWHQ5uwqMqNipump",
+          "name": "BOGLINS is a Solana memecoin built around four mischievous cave dwellers with a taste for pranks. The community brings their antics to life through retro monster art, memes and comics.",
+          "symbol": ""
+        }
+      ],
+      "checkedAt": "2027-01-01T23:56:26.107Z",
+      "status": "lookup_error",
+      "communities": [],
+      "error": "This endpoint is retired: X no longer shows which communities another account belongs to. Nothing was looked up and you have not been billed. Retrying will not help. /twitter/community/info, /twitter/community/members and /twitter/community/search still work."
+    },
+    "briann1312": {
+      "handle": "briann1312",
+      "projects": [
+        {
+          "address": "8LfGm2V7n27JRxdNuJsWoWJxHCwtDGZUxU3SU1wpump",
+          "name": "A coin building the biggest community on pumpfun, all the way to 2027, building on xspaces and pumpfun live.",
+          "symbol": ""
+        }
+      ],
+      "checkedAt": "2027-01-01T23:56:26.693Z",
+      "status": "lookup_error",
+      "communities": [],
+      "error": "This endpoint is retired: X no longer shows which communities another account belongs to. Nothing was looked up and you have not been billed. Retrying will not help. /twitter/community/info, /twitter/community/members and /twitter/community/search still work."
+    },
+    "burgerhood4ever": {
+      "handle": "burgerhood4ever",
+      "projects": [
+        {
+          "address": "Ebh8CqQyzB4ngZDhmHDySD4ViJJpdCLd1keuodBtpump",
+          "name": "Burger flipping trenchers trying to make it out the 9 to 5 with pure organic conviction!",
+          "symbol": ""
+        }
+      ],
+      "checkedAt": "2027-01-01T23:56:27.307Z",
+      "status": "lookup_error",
+      "communities": [],
+      "error": "This endpoint is retired: X no longer shows which communities another account belongs to. Nothing was looked up and you have not been billed. Retrying will not help. /twitter/community/info, /twitter/community/members and /twitter/community/search still work."
+    },
+    "bustertwd": {
+      "handle": "BusterTWD",
+      "projects": [
+        {
+          "address": "BKFMsP97T1BtUAHHW6VRtHdzNiDW6jPUhg67ebLbETCH",
+          "name": "Buster ($BSTR) is a Solana community token honouring the puppy avatar John K. used on Bitcointalk in 2011 — the first crypto watchdog. Built not to rug: creator fees go to holders, and 96,810,379 BSTR have been burned on-chain, taking supply from 1,000,000,000 to 903,189,621. Buster runs the Buster Board, a screened listing board for Solana tokens: every token gets the sniff test — no pass, no listing, no trade.",
+          "symbol": ""
+        }
+      ],
+      "checkedAt": "2027-01-01T23:56:28.004Z",
+      "status": "lookup_error",
+      "communities": [],
+      "error": "This endpoint is retired: X no longer shows which communities another account belongs to. Nothing was looked up and you have not been billed. Retrying will not help. /twitter/community/info, /twitter/community/members and /twitter/community/search still work."
+    },
+    "catoshirushcto": {
+      "handle": "catoshirushCTO",
+      "projects": [
+        {
+          "address": "HrZh7koZFedTSHng4bVmhULwejpmVdSKUYxaf2N5im1b",
+          "name": "Catoshi Rush",
+          "symbol": "CATOSHI"
+        }
+      ],
+      "checkedAt": "2027-01-01T23:56:28.584Z",
+      "status": "lookup_error",
+      "communities": [],
+      "error": "This endpoint is retired: X no longer shows which communities another account belongs to. Nothing was looked up and you have not been billed. Retrying will not help. /twitter/community/info, /twitter/community/members and /twitter/community/search still work."
+    },
+    "claudeterm_xyz": {
+      "handle": "claudeterm_xyz",
+      "projects": [
+        {
+          "address": "2a3h56nrvmazsszXV94mooazRw8kkcDpAuxwMFzSpump",
+          "name": "The AI trading terminal for Solana. Type a sentence, see the order, sign it. Swaps, bots, perps, bridges and buybacks from one text box. Independent, not made by Anthropic.",
+          "symbol": ""
+        }
+      ],
+      "checkedAt": "2027-01-01T23:56:29.231Z",
+      "status": "lookup_error",
+      "communities": [],
+      "error": "This endpoint is retired: X no longer shows which communities another account belongs to. Nothing was looked up and you have not been billed. Retrying will not help. /twitter/community/info, /twitter/community/members and /twitter/community/search still work."
+    },
+    "crime_onchain": {
+      "handle": "crime_onchain",
+      "projects": [
+        {
+          "address": "7M3gDRgozcumFsiTeXwjB8cYxpg7Q9R7rH7rkw2Fpump",
+          "name": "Crime onchain",
+          "symbol": "CRIME"
+        }
+      ],
+      "checkedAt": "2027-01-01T23:56:29.835Z",
+      "status": "lookup_error",
+      "communities": [],
+      "error": "This endpoint is retired: X no longer shows which communities another account belongs to. Nothing was looked up and you have not been billed. Retrying will not help. /twitter/community/info, /twitter/community/members and /twitter/community/search still work."
+    },
+    "dawaeuk": {
+      "handle": "DawaeUK",
+      "projects": [
+        {
+          "address": "AWJ7H37KQFwjnyPTNLjZDyz9XwT6F2vBMAr7dEvhfiNS",
+          "name": "do u kno dawae",
+          "symbol": ""
+        }
+      ],
+      "checkedAt": "2027-01-01T23:56:30.411Z",
+      "status": "lookup_error",
+      "communities": [],
+      "error": "This endpoint is retired: X no longer shows which communities another account belongs to. Nothing was looked up and you have not been billed. Retrying will not help. /twitter/community/info, /twitter/community/members and /twitter/community/search still work."
+    },
+    "dinu_rex": {
+      "handle": "dINU_REX",
+      "projects": [
+        {
+          "address": "45A4VfYciT3wzobLBGfLNGcPyxD6T72kJFqZiXXZpump",
+          "name": "Too decentralized to go extinct.",
+          "symbol": ""
+        }
+      ],
+      "checkedAt": "2027-01-01T23:56:31.063Z",
+      "status": "lookup_error",
+      "communities": [],
+      "error": "This endpoint is retired: X no longer shows which communities another account belongs to. Nothing was looked up and you have not been billed. Retrying will not help. /twitter/community/info, /twitter/community/members and /twitter/community/search still work."
+    },
+    "doublezero": {
+      "handle": "doublezero",
+      "projects": [
+        {
+          "address": "J6pQQ3FAcJQeWPPGppWRb4nM8jU3wLyYbRrLh7feMfvd",
+          "name": "DoubleZero",
+          "symbol": "2Z"
+        }
+      ],
+      "checkedAt": "2027-01-01T23:56:31.672Z",
+      "status": "lookup_error",
+      "communities": [],
+      "error": "This endpoint is retired: X no longer shows which communities another account belongs to. Nothing was looked up and you have not been billed. Retrying will not help. /twitter/community/info, /twitter/community/members and /twitter/community/search still work."
+    },
+    "fanlaurasats": {
+      "handle": "FanLauraSats",
+      "projects": [
+        {
+          "address": "CEiGQGYpAtgP6X6RSusNg17UBEAYgWBnzsNegLyTETCH",
+          "name": "Laura is a viral AI character created by user @AlexesNakamoto. \n\nAll fees generated by $LAURA are directed to the creator Alex, who has given her a soul and made her a popular face among the Bitcoin community:\n\nMichael Saylor - “it’s going up forever Laura”.",
+          "symbol": ""
+        }
+      ],
+      "checkedAt": "2027-01-01T23:56:33.441Z",
+      "status": "lookup_error",
+      "communities": [],
+      "error": "This endpoint is retired: X no longer shows which communities another account belongs to. Nothing was looked up and you have not been billed. Retrying will not help. /twitter/community/info, /twitter/community/members and /twitter/community/search still work."
+    },
+    "fart0nyou": {
+      "handle": "Fart0nyou",
+      "projects": [
+        {
+          "address": "EHUK2zbKeDSX3L5nJdHrRUx6Lm6Ruf2kH2mmd1azCMQe",
+          "name": "One fart. Infinite victims\n\nWe’re farting all over the trenches, airdropping supply into thousands of wallets per hour. Every fart multiplies, spreading the stink one wallet at a time.\n\nOur mission? To achieve the highest holder count and set a new 2027 record for the most wallets ever farted on.\n\nNobody is safe. The fart is self-replicating, and the trenches are about to stink",
+          "symbol": ""
+        }
+      ],
+      "checkedAt": "2027-01-01T23:56:34.059Z",
+      "status": "lookup_error",
+      "communities": [],
+      "error": "This endpoint is retired: X no longer shows which communities another account belongs to. Nothing was looked up and you have not been billed. Retrying will not help. /twitter/community/info, /twitter/community/members and /twitter/community/search still work."
+    },
+    "for_ewex": {
+      "handle": "for_ewex",
+      "projects": [
+        {
+          "address": "EXA7w6WrNXXmWKy7k1MSSL1GvhkMyDUfue6P2zKhpump",
+          "name": "🐑 Happy Ewe Year! The meme coin celebrating the 2027 Year of the Fire Sheep. 🔥🧧 Good fortune for the whole flock. $EWE",
+          "symbol": ""
+        }
+      ],
+      "checkedAt": "2027-01-01T23:56:35.336Z",
+      "status": "lookup_error",
+      "communities": [],
+      "error": "This endpoint is retired: X no longer shows which communities another account belongs to. Nothing was looked up and you have not been billed. Retrying will not help. /twitter/community/info, /twitter/community/members and /twitter/community/search still work."
+    },
+    "fphxgallery": {
+      "handle": "fPHXGallery",
+      "projects": [
+        {
+          "address": "6gx6Ph2ek73kF6EWDrG4GQ54pcLJB6CYpATuRyxKXumo",
+          "name": "FillmorePHX",
+          "symbol": "fPHX"
+        }
+      ],
+      "checkedAt": "2027-01-01T23:56:35.931Z",
+      "status": "lookup_error",
+      "communities": [],
+      "error": "This endpoint is retired: X no longer shows which communities another account belongs to. Nothing was looked up and you have not been billed. Retrying will not help. /twitter/community/info, /twitter/community/members and /twitter/community/search still work."
+    },
+    "froqsolana": {
+      "handle": "froqsolana",
+      "projects": [
+        {
+          "address": "86W7KXoUNhnwDi9S2u3AKbF6cS57Eh9Z8UdCEQ5fpump",
+          "name": "",
+          "symbol": ""
+        }
+      ],
+      "checkedAt": "2027-01-01T23:56:36.586Z",
+      "status": "lookup_error",
+      "communities": [],
+      "error": "This endpoint is retired: X no longer shows which communities another account belongs to. Nothing was looked up and you have not been billed. Retrying will not help. /twitter/community/info, /twitter/community/members and /twitter/community/search still work."
+    },
+    "genesysgo": {
+      "handle": "genesysgo",
+      "projects": [
+        {
+          "address": "SHDWyBxihqiCj6YekG2GUr7wqKLeLAMK1gHZck9pL6y",
+          "name": "Shadow Token",
+          "symbol": "SHDW"
+        }
+      ],
+      "checkedAt": "2027-01-01T23:56:37.197Z",
+      "status": "lookup_error",
+      "communities": [],
+      "error": "This endpoint is retired: X no longer shows which communities another account belongs to. Nothing was looked up and you have not been billed. Retrying will not help. /twitter/community/info, /twitter/community/members and /twitter/community/search still work."
+    },
+    "getgrass_io": {
+      "handle": "getgrass_io",
+      "projects": [
+        {
+          "address": "Grass7B4RdKfBCjTKgSqnXkqjwiGvQyFbuSCUJr3XXjs",
+          "name": "Grass",
+          "symbol": "GRASS"
+        }
+      ],
+      "checkedAt": "2027-01-01T23:56:38.594Z",
+      "status": "lookup_error",
+      "communities": [],
+      "error": "This endpoint is retired: X no longer shows which communities another account belongs to. Nothing was looked up and you have not been billed. Retrying will not help. /twitter/community/info, /twitter/community/members and /twitter/community/search still work."
+    },
+    "gettrumpmemes": {
+      "handle": "GetTrumpMemes",
+      "projects": [
+        {
+          "address": "6p6xgHyF7AeE6TZkSmFsko444wqoP15icUSqi2jfGiPN",
+          "name": "OFFICIAL TRUMP",
+          "symbol": "TRUMP"
+        }
+      ],
+      "checkedAt": "2027-01-01T23:56:39.180Z",
+      "status": "lookup_error",
+      "communities": [],
+      "error": "This endpoint is retired: X no longer shows which communities another account belongs to. Nothing was looked up and you have not been billed. Retrying will not help. /twitter/community/info, /twitter/community/members and /twitter/community/search still work."
+    },
+    "gigachad": {
+      "handle": "gigachad",
+      "projects": [
+        {
+          "address": "63LfDmNb3MQ8mw9MtZ2To9bEA2M71kZUUGq5tiJxcqj9",
+          "name": "GIGACHAD",
+          "symbol": "GIGA"
+        }
+      ],
+      "checkedAt": "2027-01-01T23:56:39.796Z",
+      "status": "lookup_error",
+      "communities": [],
+      "error": "This endpoint is retired: X no longer shows which communities another account belongs to. Nothing was looked up and you have not been billed. Retrying will not help. /twitter/community/info, /twitter/community/members and /twitter/community/search still work."
+    },
+    "gikosir": {
+      "handle": "gikoSIR",
+      "projects": [
+        {
+          "address": "gikoxRzHvtRa7eYjWCqpDFuV163He9e12JD4rBqhu9x",
+          "name": "",
+          "symbol": ""
+        }
+      ],
+      "checkedAt": "2027-01-01T23:56:40.847Z",
+      "status": "lookup_error",
+      "communities": [],
+      "error": "The requested resource was not found."
+    },
+    "grok_collective": {
+      "handle": "grok_collective",
+      "projects": [
+        {
+          "address": "FTFWC83Z8sQjnC7UrXUtfgDXSgRRHxh4ymPhAs2vpump",
+          "name": "a collective live experiment running 24/7 where Grok 5 builds an entire game, one prompt at a time, in public.",
+          "symbol": ""
+        }
+      ],
+      "checkedAt": "2027-01-01T23:56:41.437Z",
+      "status": "lookup_error",
+      "communities": [],
+      "error": "This endpoint is retired: X no longer shows which communities another account belongs to. Nothing was looked up and you have not been billed. Retrying will not help. /twitter/community/info, /twitter/community/members and /twitter/community/search still work."
+    },
+    "guac_gg": {
+      "handle": "guac_gg",
+      "projects": [
+        {
+          "address": "AZsHEMXd36Bj1EMNXhowJajpUXzrKcK57wW4ZGXVa7yR",
+          "name": "Guacamole",
+          "symbol": "GUAC"
+        }
+      ],
+      "checkedAt": "2027-01-01T23:56:42.086Z",
+      "status": "lookup_error",
+      "communities": [],
+      "error": "This endpoint is retired: X no longer shows which communities another account belongs to. Nothing was looked up and you have not been billed. Retrying will not help. /twitter/community/info, /twitter/community/members and /twitter/community/search still work."
+    },
+    "havhavcs": {
+      "handle": "havhavcs",
+      "projects": [
+        {
+          "address": "FDt7nM44JiLvx54GRMASxETTaNw4rGjRtnP6s6mTpump",
+          "name": "They bark. We make noise. �",
+          "symbol": ""
+        }
+      ],
+      "checkedAt": "2027-01-01T23:56:42.688Z",
+      "status": "lookup_error",
+      "communities": [],
+      "error": "This endpoint is retired: X no longer shows which communities another account belongs to. Nothing was looked up and you have not been billed. Retrying will not help. /twitter/community/info, /twitter/community/members and /twitter/community/search still work."
+    },
+    "hypurrsf_": {
+      "handle": "HypurrSF_",
+      "projects": [
+        {
+          "address": "8RNUw4N655VSrZKuhGdywhbSMDTrheguFPfxbpE2NZHQ",
+          "name": "Hypurr",
+          "symbol": "PURR"
+        }
+      ],
+      "checkedAt": "2027-01-01T23:56:43.330Z",
+      "status": "lookup_error",
+      "communities": [],
+      "error": "This endpoint is retired: X no longer shows which communities another account belongs to. Nothing was looked up and you have not been billed. Retrying will not help. /twitter/community/info, /twitter/community/members and /twitter/community/search still work."
+    },
+    "investwithmeh": {
+      "handle": "InvestwithMEH",
+      "projects": [
+        {
+          "address": "96GQHCU6vBhgqzpv3ceYH1rdGMQFmJg6KwdSBimKgTWb",
+          "name": "SHARP is a Solana coin with its own NFT: the SHARP Vault Card.\n\nTHE VAULT CARD (NFT)\nPay in SOL with one signature and the card is made for you. 80% goes into five stock tokens in equal parts (SPCX, HOOD, ANT, RKLB, PLTR) and 20% goes into SHARP. Each card holds only what its own SOL bought, and its picture shows what is inside. Add more or take it out at any time. Cards run on their own public, verified program. Status: working on Solana mainnet in final testing, not open to the public yet.\n\nSUPPLY\n100,000,000 SHARP made at launch. Mint authority: none, so no more can ever be made. Freeze authority: none. Every burn lowers the supply for good. Pool liquidity is permanently locked.\n\nWHERE THE FEES GO\nThe pool charges 1% in SOL. Most of it goes to an on-chain vault program nobody can change, which splits it in thirds: one part buys SHARP and burns it, one part is added to the pool and locked, and one part buys the five stock tokens for the vault. Any holder can burn SHARP to take their share of the vault's stock tokens, less a 1.5% fee that stays in the vault.\n\nThe code is public and verified. SHARP is not a share of any company and is not issued or backed by the stock token issuers.",
+          "symbol": ""
+        }
+      ],
+      "checkedAt": "2027-01-01T23:56:43.951Z",
+      "status": "lookup_error",
+      "communities": [],
+      "error": "This endpoint is retired: X no longer shows which communities another account belongs to. Nothing was looked up and you have not been billed. Retrying will not help. /twitter/community/info, /twitter/community/members and /twitter/community/search still work."
+    },
+    "itsafwog": {
+      "handle": "itsafwog",
+      "projects": [
+        {
+          "address": "A8C3xuqscfmyLrte3VmTqrAq8kgMASius9AFNANwpump",
+          "name": "FWOG",
+          "symbol": "FWOG"
+        }
+      ],
+      "checkedAt": "2027-01-01T23:56:44.541Z",
+      "status": "lookup_error",
+      "communities": [],
+      "error": "This endpoint is retired: X no longer shows which communities another account belongs to. Nothing was looked up and you have not been billed. Retrying will not help. /twitter/community/info, /twitter/community/members and /twitter/community/search still work."
+    },
+    "jupiterexchange": {
+      "handle": "JupiterExchange",
+      "projects": [
+        {
+          "address": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+          "name": "Jupiter",
+          "symbol": "JUP"
+        },
+        {
+          "address": "jupSoLaHXQiZZTSfEWMTRRgpnyFm8f6sZdosWBjx93v",
+          "name": "Jupiter Staked SOL",
+          "symbol": "JupSOL"
+        }
+      ],
+      "checkedAt": "2027-01-01T23:56:45.136Z",
+      "status": "lookup_error",
+      "communities": [],
+      "error": "This endpoint is retired: X no longer shows which communities another account belongs to. Nothing was looked up and you have not been billed. Retrying will not help. /twitter/community/info, /twitter/community/members and /twitter/community/search still work."
+    },
+    "justentropylol": {
+      "handle": "justentropylol",
+      "projects": [
+        {
+          "address": "ENTxR2RP8NtvhXzMNFCxE1HazzdV9x7SuZqGyAb4jdED",
+          "name": "ENTROPY",
+          "symbol": "ENT"
+        }
+      ],
+      "checkedAt": "2027-01-01T23:56:45.791Z",
+      "status": "lookup_error",
+      "communities": [],
+      "error": "This endpoint is retired: X no longer shows which communities another account belongs to. Nothing was looked up and you have not been billed. Retrying will not help. /twitter/community/info, /twitter/community/members and /twitter/community/search still work."
+    },
+    "kaminofinance": {
+      "handle": "KaminoFinance",
+      "projects": [
+        {
+          "address": "KMNo3nJsBXfcpJTVhZcXLW7RmTwTt4GVFE7suUBo9sS",
+          "name": "Kamino",
+          "symbol": "KMNO"
+        }
+      ],
+      "checkedAt": "2027-01-01T23:56:46.392Z",
+      "status": "lookup_error",
+      "communities": [],
+      "error": "This endpoint is retired: X no longer shows which communities another account belongs to. Nothing was looked up and you have not been billed. Retrying will not help. /twitter/community/info, /twitter/community/members and /twitter/community/search still work."
+    },
+    "kdot_cto": {
+      "handle": "kdot_cto",
+      "projects": [
+        {
+          "address": "83ae7U3dF7FFAszTE6QKszWfjKffB7rUni5W1iWgZ476",
+          "name": "Kendrick Lamar's Dog",
+          "symbol": "KDOT"
+        }
+      ],
+      "checkedAt": "2027-01-01T23:56:47.156Z",
+      "status": "lookup_error",
+      "communities": [],
+      "error": "This endpoint is retired: X no longer shows which communities another account belongs to. Nothing was looked up and you have not been billed. Retrying will not help. /twitter/community/info, /twitter/community/members and /twitter/community/search still work."
+    },
+    "ketardiostonk": {
+      "handle": "KETARDIOSTONK",
+      "projects": [
+        {
+          "address": "GkhUjqLhcbrtTnsDk1aVEymaZ92nSq3myREmrJeUZ9fV",
+          "name": "KETARDIO now paired with FRONTIER",
+          "symbol": ""
+        }
+      ],
+      "checkedAt": "2027-01-01T23:56:48.309Z",
+      "status": "lookup_error",
+      "communities": [],
+      "error": "The requested resource was not found."
+    },
+    "lamportrobotics": {
+      "handle": "LamportRobotics",
+      "projects": [
+        {
+          "address": "D4CzGsZgusVj2K8R1its5H8WWdo9mazbDwBc6qvsmfun",
+          "name": "Lamport Robotics",
+          "symbol": "LAMPORT"
+        }
+      ],
+      "checkedAt": "2027-01-01T23:56:48.984Z",
+      "status": "lookup_error",
+      "communities": [],
+      "error": "This endpoint is retired: X no longer shows which communities another account belongs to. Nothing was looked up and you have not been billed. Retrying will not help. /twitter/community/info, /twitter/community/members and /twitter/community/search still work."
+    },
+    "landversefun": {
+      "handle": "landversefun",
+      "projects": [
+        {
+          "address": "29T8YceV4TNDPA92UjSULafzohdXmTCaQ6vW5hpvpump",
+          "name": "Play. Mine. Earn.",
+          "symbol": ""
+        }
+      ],
+      "checkedAt": "2027-01-01T23:56:49.578Z",
+      "status": "lookup_error",
+      "communities": [],
+      "error": "This endpoint is retired: X no longer shows which communities another account belongs to. Nothing was looked up and you have not been billed. Retrying will not help. /twitter/community/info, /twitter/community/members and /twitter/community/search still work."
+    },
+    "largepepe": {
+      "handle": "largepepe",
+      "projects": [
+        {
+          "address": "BifQAmaWqigJEXmrGdz43a59QXZNVCvXsmPQxJiXpump",
+          "name": "Large Pepe ($LP) is too big for the room, too heavy for gravity, and too comfortable to move. Solana's biggest frog has arrived.",
+          "symbol": ""
+        }
+      ],
+      "checkedAt": "2027-01-01T23:56:50.252Z",
+      "status": "lookup_error",
+      "communities": [],
+      "error": "This endpoint is retired: X no longer shows which communities another account belongs to. Nothing was looked up and you have not been billed. Retrying will not help. /twitter/community/info, /twitter/community/members and /twitter/community/search still work."
+    },
+    "launchonsf": {
+      "handle": "LaunchOnSF",
+      "projects": [
+        {
+          "address": "6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx",
+          "name": "STONK",
+          "symbol": "STONK"
+        }
+      ],
+      "checkedAt": "2027-01-01T23:56:50.843Z",
+      "status": "lookup_error",
+      "communities": [],
+      "error": "This endpoint is retired: X no longer shows which communities another account belongs to. Nothing was looked up and you have not been billed. Retrying will not help. /twitter/community/info, /twitter/community/members and /twitter/community/search still work."
+    },
+    "letssnowball": {
+      "handle": "LetsSnowball",
+      "projects": [
+        {
+          "address": "Gbu7JAKhTVtGyRryg8cYPiKNhonXpUqbrZuCDjfUpump",
+          "name": "snowball",
+          "symbol": "snowball"
+        }
+      ],
+      "checkedAt": "2027-01-01T23:56:51.473Z",
+      "status": "lookup_error",
+      "communities": [],
+      "error": "This endpoint is retired: X no longer shows which communities another account belongs to. Nothing was looked up and you have not been billed. Retrying will not help. /twitter/community/info, /twitter/community/members and /twitter/community/search still work."
+    },
+    "lm_s1r": {
+      "handle": "LM_S1R",
+      "projects": [
+        {
+          "address": "H85jjTT6ixYy6vNB4N53Zz4tgdhvqgNLqoMk7zeMpump",
+          "name": "AI has Large Models. SIR has Large Memes. $LM is a self-replicating meme built on SIR, designed to spread across Solana. The more it replicates, the larger it becomes. Think large, sir.",
+          "symbol": ""
+        }
+      ],
+      "checkedAt": "2027-01-01T23:56:52.099Z",
+      "status": "lookup_error",
+      "communities": [],
+      "error": "This endpoint is retired: X no longer shows which communities another account belongs to. Nothing was looked up and you have not been billed. Retrying will not help. /twitter/community/info, /twitter/community/members and /twitter/community/search still work."
+    },
+    "locked_in_coin": {
+      "handle": "LOCKED_IN_COIN",
+      "projects": [
+        {
+          "address": "EG7yxtayxVs4U93Cg2FNV51b3nUAj11rQz6wGeq8pump",
+          "name": "Everybody's chasing. We're locked in. \n$LOCKEDIN is for the ones who stopped talking and started moving. No noise, no excuses, no looking back. \n\nLock in, or watch from the outside.",
+          "symbol": ""
+        }
+      ],
+      "checkedAt": "2027-01-01T23:56:52.680Z",
+      "status": "lookup_error",
+      "communities": [],
+      "error": "This endpoint is retired: X no longer shows which communities another account belongs to. Nothing was looked up and you have not been billed. Retrying will not help. /twitter/community/info, /twitter/community/members and /twitter/community/search still work."
+    },
+    "loobyonsol": {
+      "handle": "loobyonsol",
+      "projects": [
+        {
+          "address": "E2HPtLCsgb5fK3fxWBAJ4djqAejepWK6ZTqFazf5kgR6",
+          "name": "Looby by WANTED Stephen Bliss",
+          "symbol": "Looby"
+        }
+      ],
+      "checkedAt": "2027-01-01T23:56:53.324Z",
+      "status": "lookup_error",
+      "communities": [],
+      "error": "This endpoint is retired: X no longer shows which communities another account belongs to. Nothing was looked up and you have not been billed. Retrying will not help. /twitter/community/info, /twitter/community/members and /twitter/community/search still work."
+    },
+    "maam_adaptive": {
+      "handle": "maam_adaptive",
+      "projects": [
+        {
+          "address": "2qjki9hTxXosynpcK1PFqWuvThx2Jvtww7pcd5khpump",
+          "name": "",
+          "symbol": ""
+        }
+      ],
+      "checkedAt": "2027-01-01T23:56:53.960Z",
+      "status": "lookup_error",
+      "communities": [],
+      "error": "This endpoint is retired: X no longer shows which communities another account belongs to. Nothing was looked up and you have not been billed. Retrying will not help. /twitter/community/info, /twitter/community/members and /twitter/community/search still work."
+    },
+    "marinadefinance": {
+      "handle": "MarinadeFinance",
+      "projects": [
+        {
+          "address": "MNDEFzGvMt87ueuHvVU9VcTqsAP5b3fTGPsHuuPA5ey",
+          "name": "Marinade",
+          "symbol": "MNDE"
+        }
+      ],
+      "checkedAt": "2027-01-01T23:56:54.612Z",
+      "status": "lookup_error",
+      "communities": [],
+      "error": "This endpoint is retired: X no longer shows which communities another account belongs to. Nothing was looked up and you have not been billed. Retrying will not help. /twitter/community/info, /twitter/community/members and /twitter/community/search still work."
+    },
+    "market__tycoon": {
+      "handle": "Market__tycoon",
+      "projects": [
+        {
+          "address": "4ytizhz37BwwzSDgvRLrwaEUPbpA1Vmv1eAsFR3WCray",
+          "name": "Tytron",
+          "symbol": "TYTR"
+        }
+      ],
+      "checkedAt": "2027-01-01T23:56:55.208Z",
+      "status": "lookup_error",
+      "communities": [],
+      "error": "This endpoint is retired: X no longer shows which communities another account belongs to. Nothing was looked up and you have not been billed. Retrying will not help. /twitter/community/info, /twitter/community/members and /twitter/community/search still work."
+    },
+    "maskofzx": {
+      "handle": "maskofzx",
+      "projects": [
+        {
+          "address": "5cR3u3ax99cVMWmkRBGHByueAhPaLohU2La6qzuBpump",
+          "name": "🎭 The Mask of Z | $ZMASK\nIdentity hidden. Rewards revealed. Hold $ZMASK, earn $ZEC. Privacy is power. �",
+          "symbol": ""
+        }
+      ],
+      "checkedAt": "2027-01-01T23:56:55.835Z",
+      "status": "lookup_error",
+      "communities": [],
+      "error": "This endpoint is retired: X no longer shows which communities another account belongs to. Nothing was looked up and you have not been billed. Retrying will not help. /twitter/community/info, /twitter/community/members and /twitter/community/search still work."
+    },
+    "mewpumpx": {
+      "handle": "MewPumpx",
+      "projects": [
+        {
+          "address": "EfTC9DKzzRPbx3xjzzdTugB6zPJfSJKACL7cJsG5pump",
+          "name": "mew",
+          "symbol": "mew"
+        }
+      ],
+      "checkedAt": "2027-01-01T23:56:56.555Z",
+      "status": "lookup_error",
+      "communities": [],
+      "error": "This endpoint is retired: X no longer shows which communities another account belongs to. Nothing was looked up and you have not been billed. Retrying will not help. /twitter/community/info, /twitter/community/members and /twitter/community/search still work."
+    },
+    "mewsworld": {
+      "handle": "MewsWorld",
+      "projects": [
+        {
+          "address": "MEW1gQWJ3nEXg2qgERiKu7FAFj79PHvQVREQUzScPP5",
+          "name": "cat in a dogs world",
+          "symbol": "MEW"
+        }
+      ],
+      "checkedAt": "2027-01-01T23:56:57.217Z",
+      "status": "lookup_error",
+      "communities": [],
+      "error": "This endpoint is retired: X no longer shows which communities another account belongs to. Nothing was looked up and you have not been billed. Retrying will not help. /twitter/community/info, /twitter/community/members and /twitter/community/search still work."
+    },
+    "monad": {
+      "handle": "monad",
+      "projects": [
+        {
+          "address": "CrAr4RRJMBVwRsZtT62pEhfA9H5utymC2mVx8e7FreP2",
+          "name": "Monad",
+          "symbol": "MON"
+        }
+      ],
+      "checkedAt": "2027-01-01T23:56:57.828Z",
+      "status": "lookup_error",
+      "communities": [],
+      "error": "This endpoint is retired: X no longer shows which communities another account belongs to. Nothing was looked up and you have not been billed. Retrying will not help. /twitter/community/info, /twitter/community/members and /twitter/community/search still work."
+    },
+    "moodengsol": {
+      "handle": "MooDengSOL",
+      "projects": [
+        {
+          "address": "ED5nyyWEzpPPiWimP8vYm7sD7TD3LAt3Q3gRTWHzPJBY",
+          "name": "Moo Deng",
+          "symbol": "MOODENG"
+        }
+      ],
+      "checkedAt": "2027-01-01T23:56:58.458Z",
+      "status": "lookup_error",
+      "communities": [],
+      "error": "This endpoint is retired: X no longer shows which communities another account belongs to. Nothing was looked up and you have not been billed. Retrying will not help. /twitter/community/info, /twitter/community/members and /twitter/community/search still work."
+    },
+    "moonbirds": {
+      "handle": "moonbirds",
+      "projects": [
+        {
+          "address": "G7vQWurMkMMm2dU3iZpXYFTHT9Biio4F4gZCrwFpKNwG",
+          "name": "Moonbirds",
+          "symbol": "BIRB"
+        }
+      ],
+      "checkedAt": "2027-01-01T23:56:59.080Z",
+      "status": "lookup_error",
+      "communities": [],
+      "error": "This endpoint is retired: X no longer shows which communities another account belongs to. Nothing was looked up and you have not been billed. Retrying will not help. /twitter/community/info, /twitter/community/members and /twitter/community/search still work."
     }
   },
   "lastRun": {
-    "discoveredProfiles": 108,
-    "newlyCheckedProfiles": 20,
-    "cachedProfilesSkipped": 0,
-    "failedProfiles": 5,
-    "attemptedApiCalls": 47,
-    "startingCredits": 0.5164,
-    "spendCeiling": 0.04
+    "discoveredProfiles": 139,
+    "newlyCheckedProfiles": 0,
+    "cachedProfilesSkipped": 7,
+    "failedProfiles": 64,
+    "attemptedApiCalls": 124,
+    "startingCredits": 0.4804,
+    "spendCeiling": 0.1
   }
 }
