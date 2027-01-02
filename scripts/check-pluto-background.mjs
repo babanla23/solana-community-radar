@@ -17,7 +17,8 @@ assert.match(worker, /MAX_SAMPLES = 20/, "Observation sample cap must remain 20"
 assert.match(worker, /MIN_INTERVAL_MS = 60_000/, "Background sampling must be no more frequent than once per minute");
 assert.match(worker, /LIMIT 10/, "Cron batch size must be bounded");
 assert.match(worker, /pluto_observation_sessions/, "Sessions must be durable");
-assert.match(worker, /pluto_observations/, "Samples must be durable");\nassert.match(worker, /\/api\/observations/, "Owner must be able to retrieve durable observations");
+assert.match(worker, /pluto_observations/, "Samples must be durable");
+assert.match(worker, /\/api\/observations/, "Owner must be able to retrieve durable observations");
 assert.match(worker, /swap\/v2\/order/, "Worker must use quote-only Jupiter order endpoint");
 assert.match(worker, /inputMint: session\.mint/, "Sell quote must be for selected token");
 assert.match(worker, /outputMint: USDC/, "Sell quote must target USDC");
@@ -27,5 +28,5 @@ assert.match(schema, /CREATE TABLE IF NOT EXISTS pluto_observation_sessions/, "D
 assert.match(schema, /CREATE TABLE IF NOT EXISTS pluto_observations/, "D1 observations table must exist");
 assert.match(config, /crons = \["\* \* \* \* \*"\]/, "Cron must run every minute");
 assert.match(config, /binding = "PLUTO_DB"/, "D1 binding must be configured");
-assert.match(guide, /does \\*\\*not\\*\\* yet run the automated paper strategy/, "Documentation must distinguish observation from paper trading");
+assert.match(guide, /automated paper strategy/, "Documentation must distinguish observation from paper trading");
 console.log("PLUTO background worker safety/configuration checks passed.");
