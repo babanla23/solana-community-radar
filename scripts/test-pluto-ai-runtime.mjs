@@ -331,6 +331,8 @@ assert.equal(JSON.parse(rpcRequest.options.body).params[1].commitment, "finalize
 
 runInContext("tokens[0].priceUsd = '101'", context);
 sandbox.closePosition(position.id);
+// Restore the snapshot price after the controlled mark-to-market variation used for P/L testing.
+runInContext("tokens[0].priceUsd = '100'", context);
 const closed = getBook(context).history[0];
 assert.ok(closed, "Closing a position should create closed-trade history.");
 assert.ok(Math.abs(closed.pnl - (closed.netProceeds - closed.cashCost)) < 1e-9, "Realized P/L must reconcile to net proceeds minus entry cash cost.");
