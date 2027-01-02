@@ -29,6 +29,10 @@ const geckoPoolPayload = {
       address: "PoolMock123",
       name: "SOL / USDC",
       reserve_in_usd: "50000",
+      base_token_balance: "3000000",
+      base_token_liquidity_usd: "25000",
+      quote_token_balance: "25000",
+      quote_token_liquidity_usd: "25000",
       volume_usd: { h1: "1200", h24: "20000" },
       price_change_percentage: { h1: "2.5", h24: "8.5" },
       transactions: {
@@ -364,7 +368,10 @@ await wait(30);
 assert.ok(geckoPoolRequests.length === 1, "Pool verification should make one independent GeckoTerminal request.");
 assert.ok(element("nx-liquidity-result").innerHTML.includes("$50,000.00"), "Pool verification should render the independent reserve snapshot.");
 assert.ok(element("nx-liquidity-result").innerHTML.includes("$1,200.00"), "Pool verification should render one-hour pool volume.");
+assert.ok(element("nx-liquidity-result").innerHTML.includes("3,000,000"), "Pool verification should render the selected mint's side balance when composition is available.");
+assert.ok(element("nx-liquidity-result").innerHTML.includes("$25,000.00"), "Pool verification should render the selected mint's reserve value when composition is available.");
 assert.equal(new URL(geckoPoolRequests[0].url).searchParams.get("include"), "base_token,quote_token,dex", "Pool request should include base/quote and DEX relationships.");
+assert.equal(new URL(geckoPoolRequests[0].url).searchParams.get("include_composition"), "true", "Pool request should request base/quote reserve composition.");
 runInContext("Date.now = () => " + (now + 20000), context);
 runInContext("tokens.filter((t) => t.address === mint).forEach((t) => { t.pairAddress = 'PoolMockWrong'; })", context);
 mockedPoolAddress = "DifferentPool";
