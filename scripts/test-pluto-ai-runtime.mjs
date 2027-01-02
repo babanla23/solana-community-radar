@@ -96,6 +96,7 @@ const rugReport = {
 
 let confirmResult = false;
 let failSnapshotFetch = false;
+let geckoHttpStatus = 200;
 const confirmMessages = [];
 const alertMessages = [];
 const requestLog = [];
@@ -219,7 +220,7 @@ const fetchMock = async (url, options = {}) => {
   }
   if (address.includes("api.geckoterminal.com")) {
     geckoRequests.push({ url: address, options });
-    return { ok: true, status: 200, async json() { return geckoPayload; } };
+    return { ok: geckoHttpStatus === 200, status: geckoHttpStatus, async json() { return geckoPayload; } };
   }
   if (address.includes("api.dexscreener.com")) {
     return {
@@ -419,8 +420,24 @@ runInContext("Date.now = () => " + (now + 10000), context);
 element("bt-run").handlers.click();
 await wait(35);
 assert.ok(element("bt-status").textContent.includes("not the base or quote token"), "Backtest must reject a pool that does not contain the selected mint.");
+assert.equal(element("bt-result").hidden, true, "Failed replay must hide results from an earlier successful run.");
+assert.equal(runInContext("window.plutoBacktestLastRun === null", context), true, "Failed replay must clear the prior result inspection object.");
 geckoPayload.meta.base.address = priorMint;
 runInContext("Date.now = () => " + (now + 11000), context);
+element("bt-pool-address").value = "PoolMockThrottle";
+const beforeThrottledRequest = geckoRequests.length;
+element("bt-run").handlers.click();
+await wait(10);
+assert.equal(geckoRequests.length, beforeThrottledRequest, "Client-side cooldown must prevent too-frequent uncached provider calls.");
+assert.ok(element("bt-status").textContent.includes("10 calls per minute"), "Cooldown status should explain the public API request limit.");
+runInContext("Date.now = () => " + (now + 20000), context);
+element("bt-pool-address").value = "PoolMock429";
+geckoHttpStatus = 429;
+element("bt-run").handlers.click();
+await wait(20);
+assert.ok(element("bt-status").textContent.includes("rate limit reached"), "HTTP 429 should produce a clear provider rate-limit message.");
+geckoHttpStatus = 200;
+runInContext("Date.now = () => " + (now + 22000), context);
 
 runInContext("lastUpdated = new Date(Date.now() - 60 * 60 * 1000).toISOString()", context);
 const beforeStaleEntry = vmBookLength(context);
