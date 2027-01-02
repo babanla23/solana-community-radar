@@ -382,7 +382,7 @@ function reportText(r){
  function shortKey(v){var s=String(v||'');return s.length>15?s.slice(0,7)+'…'+s.slice(-5):s||'Not reported'}
  var normOk=hasNumber(r&&r.score_normalised),rawOk=hasNumber(r&&r.score),norm=normOk?Number(r.score_normalised):null,raw=rawOk?Number(r.score):null;
  var scoreLabel=normOk?norm+'/100':rawOk?raw.toLocaleString()+' raw points':'Not reported';
- var topTen=holders.slice(0,10),knownPct=topTen.filter(function(h){return hasNumber(h.pct)&&Number(h.pct)>=0&&Number(h.pct)<=100}),topShare=knownPct.reduce(function(sum,h){return sum+Number(h.pct)},0);
+ var topTen=[],uniqueHolderAddresses=Object.create(null);holders.forEach(function(h){if(topTen.length>=10)return;var address=String(h&&h.address||'').trim();if(address&&uniqueHolderAddresses[address])return;if(address)uniqueHolderAddresses[address]=true;topTen.push(h)});var knownPct=topTen.filter(function(h){return hasNumber(h.pct)&&Number(h.pct)>=0&&Number(h.pct)<=100}),topShare=knownPct.reduce(function(sum,h){return sum+Number(h.pct)},0);
  var holderShare=knownPct.length?topShare.toFixed(2)+'% across '+knownPct.length+'/'+topTen.length+' returned holder records':'Not reported';
  var ownerGroups=Object.create(null),missingOwnerRecords=0,seenHolderAccounts=Object.create(null);
  topTen.forEach(function(h){var account=String(h.address||'').trim(),owner=String(h.owner||'').trim(),pct=hasNumber(h.pct)&&Number(h.pct)>=0&&Number(h.pct)<=100?Number(h.pct):null;if(account&&seenHolderAccounts[account])return;if(account)seenHolderAccounts[account]=true;if(!owner){missingOwnerRecords++;return}if(!ownerGroups[owner])ownerGroups[owner]={owner:owner,pct:0,records:0,knownPctRecords:0};ownerGroups[owner].records++;if(pct!==null){ownerGroups[owner].pct+=pct;ownerGroups[owner].knownPctRecords++}});
@@ -412,9 +412,15 @@ function poolLiquidityHtml(poolData,mint,poolAddress){
  function fmt(v){return v===null?'Not reported':money(v)}
  var volume=attrs.volume_usd||{},tx=attrs.transactions||{},h1=tx.h1||{},h24=tx.h24||{},change=attrs.price_change_percentage||{};
  var reserve=n(attrs.reserve_in_usd),v1=n(volume.h1),v24=n(volume.h24),buyers=n(h1.buyers),sellers=n(h1.sellers),unique=n(h1.unique_traders);
+ var selectedSide=containsMint(base)?'base':'quote',selectedBalance=n(attrs[selectedSide+'_token_balance']),selectedSideUsd=n(attrs[selectedSide+'_token_liquidity_usd']),otherSide=selectedSide==='base'?'quote':'base',otherBalance=n(attrs[otherSide+'_token_balance']),otherSideUsd=n(attrs[otherSide+'_token_liquidity_usd']);
+ function amount(v){return v===null?'Not reported':v.toLocaleString(undefined,{maximumFractionDigits:8})}
  var rows=[
   ['Pool',attrs.name||'Not reported'],
   ['Current pool reserve · USD',fmt(reserve)],
+  ['Selected mint pool balance',amount(selectedBalance)],
+  ['Selected mint reserve value · USD',fmt(selectedSideUsd)],
+  ['Other-side pool balance',amount(otherBalance)],
+  ['Other-side reserve value · USD',fmt(otherSideUsd)],
   ['1H trading volume · USD',fmt(v1)],
   ['24H trading volume · USD',fmt(v24)],
   ['1H price change',n(change.h1)===null?'Not reported':n(change.h1).toFixed(2)+'%'],
@@ -425,7 +431,7 @@ function poolLiquidityHtml(poolData,mint,poolAddress){
   ['Pool first-trade date',attrs.pool_created_at||'Not reported'],
   ['DEX',rels.dex&&rels.dex.data&&rels.dex.data.id||'Not reported']
  ];
- return '<div class="nx-report-section"><h4>Live pool snapshot · GeckoTerminal Public API</h4>'+rows.map(function(row){return '<div class="nx-report-row"><span>'+escNx(row[0])+'</span><b>'+escNx(String(row[1]))+'</b></div>'}).join('')+'<p class="nx-report-foot">Pool-level reserve and activity figures are provider-reported snapshots, refreshed separately from the Community Radar feed. Reserve value is not the same as guaranteed executable sell liquidity; token price impact and pool composition still matter. Retrieved '+escNx(new Date().toLocaleString())+'.</p></div>';
+ return '<div class="nx-report-section"><h4>Live pool snapshot · GeckoTerminal Public API</h4>'+rows.map(function(row){return '<div class="nx-report-row"><span>'+escNx(row[0])+'</span><b>'+escNx(String(row[1]))+'</b></div>'}).join('')+'<p class="nx-report-foot">Pool reserve and composition figures are provider-reported snapshots, refreshed separately from the Community Radar feed. Pool balances and reserve values are not a guaranteed executable sell quote; concentrated-liquidity ranges, routing, fees and price impact still matter. Retrieved '+escNx(new Date().toLocaleString())+'.</p></div>';
 }
 async function verifyPoolLiquidity(){
  var address=activeRiskAddress,status=el('nx-liquidity-status'),result=el('nx-liquidity-result'),button=el('nx-liquidity-check');
@@ -439,7 +445,7 @@ async function verifyPoolLiquidity(){
  button.disabled=true;status.textContent='Refreshing the pool snapshot from GeckoTerminal…';result.innerHTML='';
  try{
   lastGeckoPoolRequestAt=Date.now();window.__plutoGeckoLastRequestAt=lastGeckoPoolRequestAt;
-  var url='https://api.geckoterminal.com/api/v2/networks/solana/pools/'+encodeURIComponent(poolAddress)+'?include=base_token,quote_token,dex';
+  var url='https://api.geckoterminal.com/api/v2/networks/solana/pools/'+encodeURIComponent(poolAddress)+'?include=base_token,quote_token,dex&include_composition=true';
   var controller=typeof AbortController!=='undefined'?new AbortController():null,timeout=controller?setTimeout(function(){controller.abort()},15000):null,response;
   try{response=await fetch(url,{headers:{accept:'application/json;version=20230203'},signal:controller?controller.signal:undefined,cache:'no-store'})}finally{if(timeout!==null)clearTimeout(timeout)}
   if(!response.ok){if(response.status===429)throw new Error('GeckoTerminal rate limit reached. Wait about one minute before retrying.');throw new Error('GeckoTerminal returned HTTP '+response.status+'.')}
