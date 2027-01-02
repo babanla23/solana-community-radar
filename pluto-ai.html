@@ -174,6 +174,7 @@ $('search').oninput=renderFeed;$('sort').onchange=renderFeed;$('refresh').onclic
 
 
 
+
 (function(){
 'use strict';
 var liveCache=[],liveOriginals={},communityByAddress={},communityRosterUpdatedAt=null,communityRosterLoadedAt=0;
@@ -223,7 +224,7 @@ function latestStatus(){
  if(mins>10)return {label:'Delayed · '+Math.floor(mins)+'m',tone:'warn',age:mins,stale:false};
  return {label:'Fresh · '+Math.max(0,Math.floor(mins))+'m',tone:'good',age:mins,stale:false};
 }
-function snapshotRows(){return (Array.isArray(tokens)?tokens:[]).filter(function(t){return t&&!t._nexusOnly})}
+function snapshotRows(){return (Array.isArray(tokens)?tokens:[]).filter(function(t){return t&&!t._nexusOnly}).map(function(t){return liveOriginals[t.address]||t})}
 function renderQuality(){
  var rows=snapshotRows(),seen={},dup=0,missPrice=0,missLiq=0,missVol=0,bad=0;
  rows.forEach(function(t){var a=String(t.address||'');if(a){if(seen[a])dup++;else seen[a]=1}
@@ -279,9 +280,9 @@ async function loadXCommunityRoster(){
 function renderResearch(){
  var box=el('nx-signal-list');if(!box)return;
  var all=Array.isArray(tokens)?tokens.slice():[],q=(el('nx-filter')&&el('nx-filter').value||'').toLowerCase(),strategy=el('nx-strategy')?el('nx-strategy').value:'all',sort=el('nx-sort')?el('nx-sort').value:'score';
- var unique={},rows=[];
- all.forEach(function(t){if(!t||!t.address)return;var k=String(t.address);if(!unique[k]){unique[k]=t;rows.push(t)}else if(n(t.liquidity)>n(unique[k].liquidity))unique[k]=t});
- rows=rows.map(function(t){return {t:t,score:researchScore(t),tags:tags(t),flags:tokenFlags(t)}}).filter(function(x){return (!q||[x.t.name,x.t.symbol,x.t.address].some(function(v){return String(v||'').toLowerCase().indexOf(q)>=0}))&&(strategy==='all'||x.tags.indexOf(strategy)>=0)});
+ var unique=Object.create(null);
+ all.forEach(function(t){if(!t||!t.address)return;var k=String(t.address);if(!unique[k]||n(t.liquidity)>n(unique[k].liquidity))unique[k]=t});
+ var rows=Object.keys(unique).map(function(k){return unique[k]}).map(function(t){return {t:t,score:researchScore(t),tags:tags(t),flags:tokenFlags(t)}}).filter(function(x){return (!q||[x.t.name,x.t.symbol,x.t.address].some(function(v){return String(v||'').toLowerCase().indexOf(q)>=0}))&&(strategy==='all'||x.tags.indexOf(strategy)>=0)});
  rows.sort(function(a,b){if(sort==='priority')return n(b.t.priorityScore)-n(a.t.priorityScore);if(sort==='liquidity')return n(b.t.liquidity)-n(a.t.liquidity);if(sort==='volume')return n(b.t.volumeH1)-n(a.t.volumeH1);return b.score-a.score});
  var scored=rows.filter(function(x){return x.score>=60}).length,flagged=rows.filter(function(x){return x.flags.length>0}).length;
  var metrics=el('nx-metrics');if(metrics)metrics.innerHTML=[
@@ -483,6 +484,7 @@ var updateCount=0;
 var timer=setInterval(function(){if(document.hidden)return;renderAll();updateCount++;if(lastUpdated&&String(lastUpdated)!==lastSnapshotLogged){lastSnapshotLogged=String(lastUpdated);record('Community Radar snapshot loaded','DATA')}if(updateCount>1000)clearInterval(timer)},3000);
 renderAll();
 })();
+
 
 
 
