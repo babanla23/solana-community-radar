@@ -73,6 +73,8 @@ The official GMGN documentation describes agent query access that can expose tok
 
 - Add browser-runtime CI tests for the above behaviors, including risk-prompt cancellation, finalized RPC authority comparison, paper buy/close reconciliation, network costs and live quote expiry.
 
+- Use one shared throttle timestamp for user-triggered DexScreener searches so the search guard cannot run with an undeclared state variable.
+
 ## Next stages
 
 1. **Independent liquidity and holder research:** select an RPC/data provider that supports top-account and token distribution queries, then clearly distinguish token accounts, beneficial owners and pool addresses. Add sellability/exit-liquidity research and transaction-level evidence.
