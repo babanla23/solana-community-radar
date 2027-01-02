@@ -419,7 +419,7 @@ async function main() {
 
   const successfulFeeds = feedResults.filter(item => item.success).length;
   const successfulSearches = searchResults.filter(item => item.success).length;
-  if (successfulFeeds === 0 && successfulSearches < 10) {
+  if (successfulFeeds === 0 && successfulSearches < 10 && geckoPools.length === 0 && dexPaprikaPools.length === 0) {
     throw new Error("Too few DexScreener sources responded. Existing discovery data was preserved.");
   }
 
