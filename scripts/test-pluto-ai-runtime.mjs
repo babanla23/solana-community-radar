@@ -455,6 +455,16 @@ await wait(2250);
 assert.equal(new URL(jupiterRequests[3].url).searchParams.get("amount"), "500000000", "A larger exit size must produce a proportionally larger raw sell amount.");
 assert.equal(new URL(jupiterRequests[3].url).searchParams.has("taker"), false, "Larger quote must remain quote-only without a wallet.");
 
+runInContext("Date.now = () => " + (now + 120000), context);
+element("nx-exit-size").value = "25";
+element("nx-exit-observe-start").handlers.click();
+await wait(2250);
+assert.equal(runInContext("window.plutoExitObservationState().active", context), true, "Opt-in quote observation should remain active after its first successful sample.");
+assert.equal(runInContext("window.plutoExitObservationState().attempts", context), 1, "Quote observation should count its first sample.");
+assert.ok(element("nx-exit-observe-status").textContent.includes("next sample in 60 seconds"), "Quote observation should schedule the next sample at the conservative interval.");
+element("nx-exit-observe-stop").handlers.click();
+assert.equal(runInContext("window.plutoExitObservationState().active", context), false, "Stop control must immediately stop quote observation.");
+
 runInContext("Date.now = () => " + (now + 30000), context);
 
 confirmResult = false;
