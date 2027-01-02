@@ -53,6 +53,15 @@ The NEXUS repository's market search, token-profile/boost discovery, Solana filt
 
 The official GMGN documentation describes agent query access that can expose token, market, holder, portfolio and wallet activity information, but it requires GMGN-issued credentials. Trading additionally requires private-key configuration. GMGN's published documentation also states that its data API is not generally open to the public. PLUTO therefore does not embed GMGN credentials, private keys, trading skills or unofficial scraping. A future read-only adapter can be added only after a documented data-access route and credentials are available.
 
+
+## Stage 4 — Community Radar social evidence bridge
+
+- Load the existing published `community-data.json` roster as a supplemental public data source. Refresh it no more often than every five minutes while the PLUTO AI page is visible.
+- Match X accounts to token candidates using the account-to-project token addresses already published by Community Radar.
+- Show project-listed direct X Community links separately from Communities found on a linked X account. Ordinary X profiles and tweet URLs are not converted into Community links.
+- Display the roster update date and avoid claiming that account membership proves official token-team ownership, endorsement or control of a Community.
+- Keep the social roster read-only; no X credentials, automated joins, posts, or DMs are added.
+
 ## Next stages
 
 1. **Independent liquidity and holder research:** select an RPC/data provider that supports top-account and token distribution queries, then clearly distinguish token accounts, beneficial owners and pool addresses. Add sellability/exit-liquidity research and transaction-level evidence.
