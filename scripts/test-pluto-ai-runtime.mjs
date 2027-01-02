@@ -85,7 +85,7 @@ let confirmResult = false;
 const confirmMessages = [];
 const alertMessages = [];
 const requestLog = [];
-const storage = new Map();
+const storage = new Map([['pluto-ai-execution-assumptions-v1', JSON.stringify({ feePct: 0.30, slippagePct: 0.50, networkCostUsd: 0.02 })]]);
 const elements = new Map();
 const riskButtons = [];
 
