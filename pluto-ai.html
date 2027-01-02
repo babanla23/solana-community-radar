@@ -247,6 +247,7 @@ if(el('nx-max-open'))el('nx-max-open').value=settings.maxOpenPositions;
 ['nx-strategy','nx-sort','nx-filter'].forEach(function(id){if(el(id))el(id).addEventListener(id==='nx-filter'?'input':'change',renderResearch)});
 if(el('nx-live-search'))el('nx-live-search').addEventListener('click',searchLive);
 if(el('nx-live-query'))el('nx-live-query').addEventListener('keydown',function(e){if(e.key==='Enter')searchLive()});
+var autoRefreshTimer=setInterval(function(){if(!document.hidden&&typeof window.refresh==='function')window.refresh()},60000);
 var originalRefresh=window.refresh;
 if(typeof originalRefresh==='function'){
  window.refresh=async function(){await originalRefresh();keepLiveTokens();renderAll();var current=String(lastUpdated||'');if(current&&current!==lastSnapshotLogged){lastSnapshotLogged=current;record('Community Radar snapshot refreshed','DATA')}};
