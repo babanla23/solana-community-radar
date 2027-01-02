@@ -363,6 +363,10 @@ runInContext(scripts[1], context, { filename: "pluto-ai-nexus.js" });
 runInContext(scripts[2], context, { filename: "pluto-ai-backtest.js" });
 
 assert.ok(html.includes('id="nx-exit-drift-result"'), "Exit quote panel should expose the quote-drift monitor.");
+assert.ok(html.includes('id="nx-exit-observe-start"') && html.includes('id="nx-exit-observe-stop"'), "Quote observation must have explicit start and stop controls.");
+assert.ok(html.includes("setTimeout(runExitObservation,60000)"), "Automated quote observations must be spaced at least 60 seconds apart.");
+assert.ok(html.includes("exitObservation.attempts>=20") && html.includes("20*60*1000"), "Quote observation must stop after 20 samples or 20 minutes.");
+assert.equal(runInContext("window.plutoExitObservationState().active", context), false, "Quote observation must be off by default.");
 const driftSummary = runInContext("window.plutoQuoteDriftSummary([{at:1000,outUsd:24.8,impact:1.2},{at:11000,outUsd:24.55,impact:1.7}])", context);
 assert.equal(driftSummary.samples, 2, "Quote drift summary should count comparable observations.");
 assert.ok(Math.abs(driftSummary.outputChangeUsd - (-0.25)) < 1e-9, "Quote drift should calculate the change in estimated output.");
