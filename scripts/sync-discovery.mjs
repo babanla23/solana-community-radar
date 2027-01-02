@@ -210,7 +210,7 @@ function addGeckoPool(map, pool, included = []) {
 }
 
 function addDexPaprikaPool(map, pool) {
-  if (!pool || String(pool.chain || "").toLowerCase() !== "solana") return;
+  if (!pool) return; // The request is already scoped to /networks/solana.
   const poolTokens = Array.isArray(pool.tokens) ? pool.tokens : [];
   if (!poolTokens.length) return;
 
@@ -218,11 +218,11 @@ function addDexPaprikaPool(map, pool) {
   // volume, and age cutoffs so small and newly discovered projects stay visible.
   const quoteSymbols = new Set(["SOL", "WSOL", "USDC", "USDT", "USDH", "UXD"]);
   const candidates = poolTokens.filter(token =>
-    token?.address && !quoteSymbols.has(String(token.symbol || "").toUpperCase())
+    (token?.address || token?.id) && !quoteSymbols.has(String(token.symbol || "").toUpperCase())
   );
-  const selected = candidates.length ? candidates : poolTokens.filter(token => token?.address);
+  const selected = candidates.length ? candidates : poolTokens.filter(token => token?.address || token?.id);
   for (const token of selected) {
-    const address = token.address;
+    const address = token.address || token.id;
     const current = map.get(address) || {
       address, name: "", symbol: "", description: "", icon: "", links: [], url: "",
       sources: [], volume: 0, liquidity: 0, marketCap: 0, pairCreatedAt: 0,
