@@ -362,6 +362,14 @@ runInContext(scripts[0], context, { filename: "pluto-ai-main.js" });
 runInContext(scripts[1], context, { filename: "pluto-ai-nexus.js" });
 runInContext(scripts[2], context, { filename: "pluto-ai-backtest.js" });
 
+assert.ok(html.includes('id="nx-exit-drift-result"'), "Exit quote panel should expose the quote-drift monitor.");
+const driftSummary = runInContext("window.plutoQuoteDriftSummary([{at:1000,outUsd:24.8,impact:1.2},{at:11000,outUsd:24.55,impact:1.7}])", context);
+assert.equal(driftSummary.samples, 2, "Quote drift summary should count comparable observations.");
+assert.ok(Math.abs(driftSummary.outputChangeUsd - (-0.25)) < 1e-9, "Quote drift should calculate the change in estimated output.");
+assert.ok(Math.abs(driftSummary.outputChangePct - ((24.55 / 24.8 - 1) * 100)) < 1e-9, "Quote drift should calculate percentage change against the first quote.");
+assert.ok(Math.abs(driftSummary.impactChangePp - 0.5) < 1e-9, "Quote drift should report price-impact movement in percentage points.");
+assert.equal(runInContext("window.plutoQuoteDriftSummary([{at:1000,outUsd:24.8,impact:1.2}])", context), null, "A single quote must not be presented as measured drift.");
+
 const wait = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
 await wait(25);
 
