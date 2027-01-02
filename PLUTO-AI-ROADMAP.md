@@ -63,6 +63,16 @@ The official GMGN documentation describes agent query access that can expose tok
 - Display the roster update date and avoid claiming that account membership proves official token-team ownership, endorsement or control of a Community.
 - Keep the social roster read-only; no X credentials, automated joins, posts, or DMs are added.
 
+- Add an editable USD network/priority-cost estimate per side to paper fills; snapshot the assumptions per position and include both sides in the closed-trade ledger and CSV.
+
+- Ensure research, paper buys and mark-to-market use the same canonical token record: newest validated live quote first, otherwise the highest-liquidity pair for a mint. Quality checks continue to read the original published snapshot rather than temporarily overlaid live quote values.
+
+- Preserve multiple linked X accounts per mint and de-duplicate their Community URLs; account membership is labelled as an association, not proof of token-team ownership.
+
+- Expand RugCheck rendering to show provider-returned holder-account and owner fields separately, holder percentage/amount and insider flags, insider-network details, and an explicit explanation of the normalized score direction.
+
+- Add browser-runtime CI tests for the above behaviors, including risk-prompt cancellation, finalized RPC authority comparison, paper buy/close reconciliation, network costs and live quote expiry.
+
 ## Next stages
 
 1. **Independent liquidity and holder research:** select an RPC/data provider that supports top-account and token distribution queries, then clearly distinguish token accounts, beneficial owners and pool addresses. Add sellability/exit-liquidity research and transaction-level evidence.
