@@ -569,6 +569,7 @@ async function verifyAuthorities(){
  }finally{button.disabled=false}
 }
 if(el('nx-risk-close'))el('nx-risk-close').addEventListener('click',function(){stopExitObservation('Observation stopped because the research panel was closed.');el('nx-risk-dialog').close()});
+el('nx-risk-dialog').addEventListener('close',function(){if(exitObservation.active)stopExitObservation('Observation stopped because the research panel was closed.');});
 if(el('nx-authority-check'))el('nx-authority-check').addEventListener('click',verifyAuthorities);
 el('nx-liquidity-check').addEventListener('click',verifyPoolLiquidity);
 el('nx-exit-quote').addEventListener('click',estimateExitImpact);
