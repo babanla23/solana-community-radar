@@ -82,6 +82,7 @@ const rugReport = {
 };
 
 let confirmResult = false;
+let failSnapshotFetch = false;
 const confirmMessages = [];
 const alertMessages = [];
 const requestLog = [];
@@ -161,7 +162,8 @@ const fetchMock = async (url, options = {}) => {
   const address = String(url);
   requestLog.push({ url: address, options });
   if (address.includes("discovery-data.json")) {
-    return { ok: true, status: 200, async json() { return snapshot; } };
+    if (failSnapshotFetch) return { ok: false, status: 503, async json() { return {}; } };
+    return { ok: true, status: 200, async json() { return JSON.parse(JSON.stringify(snapshot)); } };
   }
   if (address.includes("community-data.json")) {
     return { ok: true, status: 200, async json() { return communityRoster; } };
@@ -343,19 +345,35 @@ assert.ok(exportedCsv.includes("\"'=HYPERLINK("), "CSV export must neutralize sp
 assert.ok(exportedCsv.includes("networkFeeTotal"), "CSV export must include network cost accounting.");
 assert.equal(element("perf-win-rate").textContent, "0.0%", "Performance widget should calculate the losing trade win rate.");
 
+runInContext("lastUpdated = new Date(Date.now() - 60 * 60 * 1000).toISOString()", context);
+const beforeStaleEntry = vmBookLength(context);
+sandbox.openPosition(mint);
+assert.equal(vmBookLength(context), beforeStaleEntry, "A stale Community Radar snapshot must block normal paper entries.");
+assert.ok(alertMessages.some((message) => message.includes("snapshot is stale")), "Stale-snapshot warning should explain why the entry was blocked.");
+
 const liveSearch = element("nx-live-search");
 assert.ok(liveSearch.handlers.click, "DexScreener search button should be wired.");
 liveSearch.handlers.click();
 await wait(25);
 assert.ok(runInContext("tokens.some((t) => t.address === liveMint)", context, { filename: "live-token-check.js" }), "Live search token should be added to the lab.");
 assert.equal(Number(runInContext("tokens.find((t) => t.address === mint).priceUsd", context, { filename: "live-overlay-check.js" })), 120, "Live result should temporarily overlay the snapshot price.");
+sandbox.openPosition(liveMint);
+const livePosition = getBook(context).positions.find((p) => p.address === liveMint);
+assert.ok(livePosition, "A recent NEXUS live quote should permit a paper-only test despite a stale discovery snapshot.");
+sandbox.closePosition(livePosition.id);
+
 runInContext("Date.now = () => " + (now + 31 * 60 * 1000), context);
+failSnapshotFetch = true;
 await sandbox.refresh();
 await wait(25);
-assert.equal(Number(runInContext("tokens.find((t) => t.address === mint).priceUsd", context)), 100, "Expired live quote must restore the published snapshot value.");
-assert.equal(runInContext("tokens.some((t) => t.address === liveMint)", context), false, "Expired live-only tokens must be removed from the lab.");
+assert.equal(Number(runInContext("tokens.find((t) => t.address === mint).priceUsd", context)), 100, "Expired live quote must restore the backed-up snapshot even when refresh fails.");
+assert.equal(runInContext("tokens.some((t) => t.address === liveMint)", context), false, "Expired live-only tokens must be removed after a failed refresh.");
+failSnapshotFetch = false;
+await sandbox.refresh();
+await wait(25);
+assert.equal(Number(runInContext("tokens.find((t) => t.address === mint).priceUsd", context)), 100, "A successful refresh must continue using isolated snapshot data.");
 
 function getBook(ctx) { return JSON.parse(runInContext("JSON.stringify(book)", ctx)); }
 function vmBookLength(ctx) { return runInContext("book.positions.length", ctx); }
 
-console.log("PLUTO AI runtime validation passed: Community multi-account join, RugCheck report, risk prompt, finalized RPC, fee/slippage/network-cost ledger, safe CSV export, realized P/L and live-quote expiry.");
+console.log("PLUTO AI runtime validation passed: Community multi-account join, RugCheck report, risk prompt, finalized RPC, fee/slippage/network-cost ledger, safe CSV export, realized P/L, stale-feed entry guards and live-quote restoration after failed refresh.");
