@@ -247,7 +247,7 @@ function renderResearch(){
  box.querySelectorAll('[data-nx-risk]').forEach(function(b){b.onclick=function(){runRiskReport(b.getAttribute('data-nx-risk'))}});
 }
 
-var riskCache={},activeRiskAddress='',activeRiskReport=null;
+var riskCache={},activeRiskAddress='',activeRiskReport=null,riskPending={},lastRiskRequestAt=0;
 function validMintAddress(s){return /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(String(s||''))}
 function authorityValue(obj,key){if(!obj||!Object.prototype.hasOwnProperty.call(obj,key))return {known:false,value:null};return {known:true,value:obj[key]}}
 function showAuthority(value){if(!value.known)return '<span class="nx-authority-warn">Not returned</span>';if(value.value===null)return '<span class="nx-authority-ok">None / revoked</span>';return '<span class="nx-authority-danger">Active: '+escNx(String(value.value).slice(0,12))+'…</span>'}
@@ -255,7 +255,7 @@ function reportText(r){
  var token=r&&r.token||{},risks=Array.isArray(r&&r.risks)?r.risks:[],holders=Array.isArray(r&&r.topHolders)?r.topHolders:[],markets=Array.isArray(r&&r.markets)?r.markets:[],ext=token.token_extensions||r.token_extensions||{},extensionNames=Object.keys(ext).filter(function(k){return ext[k]!==false&&ext[k]!==null});
  var raw=Number(r&&r.score),norm=Number(r&&r.score_normalised),scoreLabel=Number.isFinite(norm)?norm+'/100':Number.isFinite(raw)?raw.toLocaleString()+' raw points':'Not provided',band=Number.isFinite(norm)?(norm>40?'Higher reported risk':norm>=21?'Elevated reported risk':'Lower reported risk indication'):'Risk score unavailable';
  var topShare=holders.slice(0,10).reduce(function(sum,h){return sum+(Number(h&&h.pct)||0)},0),holderShare=holders.some(function(h){return Number.isFinite(Number(h&&h.pct))})?topShare.toFixed(2)+'% of supply listed in top 10':'Not available';
- var lp=markets.slice(0,5).map(function(m){var v=m&&m.lp&&m.lp.lpLockedPct;return '<div class="nx-report-row"><span>'+escNx(m.marketType||'Market')+'</span><b>'+(Number.isFinite(Number(v))?Number(v).toFixed(2)+'%':'Not reported')+'</b></div>'}).join('')||'<p class="nx-note">No market-level LP lock percentages were supplied in this report.</p>';
+ var lp=markets.slice(0,5).map(function(m){var v=m&&m.lp&&m.lp.lpLockedPct;return '<div class="nx-report-row"><span>'+escNx(m.marketType||'Market')+'</span><b>'+(v!==null&&v!==undefined&&v!==''&&Number.isFinite(Number(v))?Number(v).toFixed(2)+'%':'Not reported')+'</b></div>'}).join('')||'<p class="nx-note">No market-level LP lock percentages were supplied in this report.</p>';
  var riskHtml=risks.length?risks.slice(0,20).map(function(x){return '<div class="nx-risk-item '+(String(x.level||'').toLowerCase()==='danger'?'danger':'')+'"><b>'+escNx(x.name||'Detected risk')+' · '+escNx(x.level||'Unclassified')+'</b><p>'+escNx(x.description||'No description returned.')+(x.value?' Value: '+escNx(x.value):'')+'</p></div>'}).join(''):'<p class="nx-note">No named risks were returned by RugCheck in this report. This is not proof that the token is safe.</p>';
  var mint=authorityValue(token,'mintAuthority'),freeze=authorityValue(token,'freezeAuthority');
  var retrieved=new Date().toLocaleString();
@@ -270,9 +270,10 @@ function reportText(r){
 async function runRiskReport(address){
  var dlg=el('nx-risk-dialog'),status=el('nx-risk-status'),result=el('nx-risk-result'),addr=String(address||'').trim();
  if(!validMintAddress(addr)){status.textContent='The selected string does not look like a valid Solana mint address.';return}
+ if(riskPending[addr])return;
  activeRiskAddress=addr;activeRiskReport=null;
  el('nx-risk-address').textContent=addr;
- el('authority-check').disabled=false;
+ el('nx-authority-check').disabled=false;
  el('nx-authority-status').textContent='';
  el('nx-authority-result').innerHTML='';
  status.textContent='Requesting a token report from RugCheck…';
@@ -282,6 +283,8 @@ async function runRiskReport(address){
   var cached=riskCache[addr],report;
   if(cached&&Date.now()-cached.at<9*60*1000){report=cached.data;status.textContent='Showing this browser’s cached report. Retrieved '+new Date(cached.at).toLocaleTimeString()+'.'}
   else{
+   if(Date.now()-lastRiskRequestAt<3000)throw new Error('Please wait a few seconds before requesting another report.');
+   lastRiskRequestAt=Date.now();riskPending[addr]=true;
    var controller=new AbortController(),timeout=setTimeout(function(){controller.abort()},18000),response;
    try{response=await fetch('https://api.rugcheck.xyz/v1/tokens/'+encodeURIComponent(addr)+'/report',{headers:{accept:'application/json'},signal:controller.signal})}finally{clearTimeout(timeout)}
    if(!response.ok)throw new Error('RugCheck returned HTTP '+response.status);
@@ -296,7 +299,7 @@ async function runRiskReport(address){
   status.textContent=(error.name==='AbortError'?'RugCheck request timed out. ':'RugCheck report unavailable: ')+error.message+'. No risk score has been assumed.';
   result.innerHTML='<div class="empty">No verified RugCheck report is available for this mint right now. Check the token on the provider website or retry later.</div>';
   record('RugCheck report unavailable: '+addr.slice(0,8),'WARN');
- }
+ }finally{riskPending[addr]=false}
 }
 async function verifyAuthorities(){
  var addr=activeRiskAddress,status=el('nx-authority-status'),result=el('nx-authority-result'),button=el('nx-authority-check');
