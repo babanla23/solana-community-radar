@@ -8,6 +8,7 @@ on:
       - "index.html"
       - "PLUTO-AI-ROADMAP.md"
       - "scripts/check-pluto-ai.mjs"
+      - "scripts/test-pluto-ai-runtime.mjs"
       - ".github/workflows/pluto-ai-checks.yml"
   workflow_dispatch:
 
@@ -27,3 +28,5 @@ jobs:
           node-version: "20"
       - name: Run static and safety checks
         run: node scripts/check-pluto-ai.mjs
+      - name: Run browser-runtime behaviour tests
+        run: node scripts/test-pluto-ai-runtime.mjs
