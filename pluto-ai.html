@@ -620,7 +620,7 @@ function simulate(candles,assumptions,size){
   if(!position)return;
   var exitFill=atPrice*(1-assumptions.slippageRate),gross=position.quantity*exitFill,sellFee=gross*assumptions.feeRate,net=gross-sellFee-assumptions.networkCostUsd;
   cash+=net;var pnl=net-position.cashCost;
-  trades.push({entryTime:position.entryTime,exitTime:candles[index].time,entryPrice:position.entryPrice,exitPrice:exitFill,notional:position.notional,cashCost:position.cashCost,buyFee:position.buyFee,sellFee:sellFee,networkFee:position.buyNetworkFee+assumptions.networkCostUsd,totalCosts:position.buyFee+sellFee+position.buyNetworkFee+assumptions.networkCostUsd,pnl:pnl,returnPct:position.cashCost?pnl/position.cashCost*100:0,entryIndex:position.entryIndex,signalIndex:position.signalIndex,exitIndex:index,exitReason:reason});
+  trades.push({entryTime:position.entryTime,exitTime:candles[index].time,entryPrice:position.entryPrice,exitPrice:exitFill,quantity:position.quantity,notional:position.notional,cashCost:position.cashCost,buyFee:position.buyFee,sellFee:sellFee,networkFee:position.buyNetworkFee+assumptions.networkCostUsd,totalCosts:position.buyFee+sellFee+position.buyNetworkFee+assumptions.networkCostUsd,grossExitProceeds:gross,netExitProceeds:net,pnl:pnl,returnPct:position.cashCost?pnl/position.cashCost*100:0,entryIndex:position.entryIndex,signalIndex:position.signalIndex,exitIndex:index,exitReason:reason});
   totalFees+=position.buyFee+sellFee;totalNetwork+=position.buyNetworkFee+assumptions.networkCostUsd;position=null;
  }
  for(var j=0;j<candles.length;j++){
@@ -692,9 +692,9 @@ async function runBacktest(){
 }
 function exportBacktestTrades(){
  if(!lastResult||!lastResult.result.trades.length){setStatus('There are no completed backtest trades to export yet.','warn');return}
- var columns=['mint_address','pool_address','timeframe','entry_time_utc','exit_time_utc','entry_price_usd','exit_price_usd','notional_usd','entry_cash_cost_usd','buy_fee_usd','sell_fee_usd','network_cost_total_usd','total_costs_usd','net_pnl_usd','return_pct','signal_candle_index','entry_candle_index','exit_candle_index','exit_reason'];
+ var columns=['mint_address','pool_address','timeframe','entry_time_utc','exit_time_utc','entry_price_usd','exit_price_usd','token_quantity','notional_usd','entry_cash_cost_usd','buy_fee_usd','sell_fee_usd','network_cost_total_usd','total_costs_usd','gross_exit_proceeds_usd','net_exit_proceeds_usd','net_pnl_usd','return_pct','signal_candle_index','entry_candle_index','exit_candle_index','exit_reason'];
  function cell(value){var text=String(value==null?'':value);if(['=','+','-','@','\t','\r'].indexOf(text.charAt(0))>=0)text="'"+text;return '"'+text.replace(/"/g,'""')+'"'}
- var rows=lastResult.result.trades.map(function(t){return [lastResult.mint,lastResult.pool,lastResult.timeLabel,new Date(t.entryTime*1000).toISOString(),new Date(t.exitTime*1000).toISOString(),t.entryPrice,t.exitPrice,t.notional,t.cashCost,t.buyFee,t.sellFee,t.networkFee,t.totalCosts,t.pnl,t.returnPct,t.signalIndex,t.entryIndex,t.exitIndex,t.exitReason].map(cell).join(',')});
+ var rows=lastResult.result.trades.map(function(t){return [lastResult.mint,lastResult.pool,lastResult.timeLabel,new Date(t.entryTime*1000).toISOString(),new Date(t.exitTime*1000).toISOString(),t.entryPrice,t.exitPrice,t.quantity,t.notional,t.cashCost,t.buyFee,t.sellFee,t.networkFee,t.totalCosts,t.grossExitProceeds,t.netExitProceeds,t.pnl,t.returnPct,t.signalIndex,t.entryIndex,t.exitIndex,t.exitReason].map(cell).join(',')});
  var csv=[columns.join(',')].concat(rows).join(String.fromCharCode(10)),blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),anchor=document.createElement('a');
  anchor.href=url;anchor.download='pluto-ai-backtest-trades.csv';document.body.appendChild(anchor);anchor.click();anchor.remove();setTimeout(function(){URL.revokeObjectURL(url)},1000);
 }
