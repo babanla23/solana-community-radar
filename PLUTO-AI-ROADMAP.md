@@ -120,6 +120,15 @@ The official GMGN documentation describes agent query access that can expose tok
 - Reject missing/non-numeric quote fields from drift calculations and never show a drift figure from a single sample. Explain that quote-to-quote drift is not actual execution slippage or fill quality.
 - Add runtime tests for output delta, percentage delta, impact movement and the single-sample case. No order is created, no taker wallet is supplied, and automated execution remains disabled.
 
+## Stage 9 — Bounded opt-in quote observation
+
+- Add explicit Start/Stop controls. Observation is disabled by default and requires the user to choose a token and exit size.
+- Collect an initial exact-size Jupiter quote immediately, then request at most one comparable quote per minute while the browser tab is visible.
+- Stop automatically after 20 samples or 20 minutes, whichever comes first. Pause while the tab is hidden and resume only when it becomes visible again.
+- Stop the observation if the selected mint or USD exit size changes. Keep no more than 20 samples in memory; do not persist or upload the observations.
+- Count failed requests as attempts, retain the last valid quote/drift display only with explicit timestamps, and keep errors visible. Observation never creates a swap order with a taker, transaction, wallet or signature.
+- Add automated checks for opt-in default-off state, explicit controls, 60-second spacing, duration/sample caps and the existing quote-drift arithmetic.
+
 ## Next stages
 
 1. **Quote reliability study:** collect repeated same-size quotes over different market conditions and compare the quote estimate against a separately observed, timestamped market reference. Do not claim execution slippage until actual, authorized paper/live fill telemetry exists; quotes alone cannot prove fills.
