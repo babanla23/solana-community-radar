@@ -1,6 +1,13 @@
 name: PLUTO AI validation
 
 on:
+  push:
+    branches: [feature/pluto-ai-paper-trading]
+    paths:
+      - "pluto-ai.html"
+      - "cloudflare/**"
+      - "scripts/check-pluto-background.mjs"
+      - ".github/workflows/pluto-ai-checks.yml"
   pull_request:
     branches: [main]
     paths:
