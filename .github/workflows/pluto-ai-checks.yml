@@ -8,7 +8,7 @@ on:
       - "index.html"
       - "PLUTO-AI-ROADMAP.md"
       - "scripts/check-pluto-ai.mjs"
-      - "scripts/test-pluto-ai-runtime.mjs"
+      - "scripts/test-pluto-ai-runtime.mjs"\n      - "cloudflare/pluto-ai-worker.js"\n      - "cloudflare/pluto-ai-schema.sql"\n      - "cloudflare/wrangler-pluto-ai.toml"\n      - "cloudflare/PLUTO-AI-BACKGROUND-SETUP.md"\n      - "scripts/check-pluto-background.mjs"
       - ".github/workflows/pluto-ai-checks.yml"
   workflow_dispatch:
 
