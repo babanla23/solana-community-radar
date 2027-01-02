@@ -20,7 +20,7 @@ Free browser dashboard for Solana token discovery.
 - A free GitHub Actions runner refreshes the discovery snapshot approximately every five minutes. The phone downloads a single static JSON file rather than sending dozens of market-data requests itself.
 - DexScreener's public API documents pair market data, but not the proprietary ranking used on its homepage. The Radar therefore calculates and labels its own Top 300 score from available activity, liquidity and age metrics; the exact DexScreener board remains available through the link on the dashboard.
 - Watchlist and manually added Community URLs are saved in the current browser only, not synced to a cloud database.
-- Optional deep X Community lookups use a manually triggered GitHub Actions workflow and your TwitterAPIs key stored as a repository secret.
+- X Community discovery uses a budget-capped GitHub Actions workflow and your TwitterAPIs key stored as a repository secret. It searches token-specific Community names from the full discovery snapshot in rotating batches, then checks public member rosters for linked project accounts.
 - DexScreener feeds are discovery sources, not a complete list of all Solana tokens.
 
 ## TikTok Radar by PLUTO
@@ -46,20 +46,20 @@ This is a transparent independent estimate, not a copy of DexScreener's propriet
 
 ## Deep X Community lookup (optional free-credit test)
 
-The optional GitHub Actions workflow checks X accounts linked from DexScreener and retrieves the public Communities associated with each account through TwitterAPIs. It labels accounts as **Creator**, **Admin**, or **Joined · role not confirmed** by comparing the returned creator/admin IDs with the X account ID. A public lookup cannot independently confirm a moderator role.
+The GitHub Actions workflow searches public X Communities using Solana ecosystem terms and rotating batches of names/tickers from the full discovery snapshot (currently hundreds of tokens, including tokens found outside DexScreener). It then matches known Solana-linked X handles against public Community member rosters. It can therefore discover Communities not listed on DexScreener and associate them with project accounts when a public roster match exists. A missing match does not prove that an account has no Community.
 
 ### One-time secure setup
 1. In the repository, open **Settings → Secrets and variables → Actions → New repository secret**.
 2. Name the secret exactly `TWITTERAPIS_KEY` and paste the API key there. Do not put the key in `index.html`, `community-data.json`, or a chat message.
-3. Open **Actions → Discover X profile communities → Run workflow**.
-4. Keep the default first-run limits: maximum 20 new profiles and maximum $0.04 in API reads, so we can validate the results before a larger batch. Once the lookup is confirmed, you can raise the inputs to at most 250 profiles and $0.40 per run. The script checks the provider balance first and preserves at least $0.05. The workflow is manual only; it does not run repeatedly in the background.
-5. When it finishes, the generated public data file `community-data.json` is committed to the repository. GitHub Pages redeploys the site, and Community memberships appear under the matching project cards.
+3. The workflow runs when the enrichment script or discovery snapshot changes; you can also start it from **Actions → Discover X profile communities → Run workflow**.
+4. The default run budget is capped at $0.15 and preserves at least $0.02 of provider credits. The script checks the provider balance before making paid reads. Each run searches broad Solana terms plus up to 40 rotating token-specific queries, so subsequent runs cover more of the full token list instead of repeating the same first batch. The target set can include up to 1,000 Solana-linked X accounts.
+5. When it finishes, the generated public data file `community-data.json` is committed to the repository. GitHub Pages redeploys the site, and confirmed roster matches appear under the matching project cards.
 
 ### API usage and privacy
 - The provider's balance-check endpoint is free. Each X profile lookup and each Community-membership page is currently listed at $0.0008 per request.
 - A 20-profile test normally uses about $0.032 if each profile needs one user lookup and one membership page. A 250-profile batch normally uses about $0.40. Profiles with more than 100 Communities may need additional pages, still subject to the hard run budget.
 - Results are public X profile and Community metadata. The API key stays in GitHub Actions Secrets and is not published to the website.
-- Completed profiles are cached for 30 days. Failed and partial lookups are eligible for retry. Run the workflow manually again to process more profiles or new profiles.
-- The discovery input comes from DexScreener's current token-profile, boost and community-takeover feeds plus a curated set of Solana token searches. It is not a complete index of every Solana X account.
+- Community rosters are cached for 30 days to avoid repeatedly paying to scan the same lists. New token-specific search batches rotate across the full discovery snapshot; unmatched profiles are not labelled as having zero memberships.
+- The discovery input includes DexScreener, GeckoTerminal and DexPaprika feeds plus pair enrichment and keyword searches. It is broader than DexScreener alone, but it is still not a complete index of every Solana token or X account.
 
-Latest X Community lookup data is published in `community-data.json`; the Community Discovery workflow is manual-only and has a capped first test.
+Latest X Community lookup data is published in `community-data.json`. The workflow runs on relevant discovery/enrichment updates and can also be started manually; every run remains subject to the configured spend cap.
