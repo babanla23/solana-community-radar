@@ -206,7 +206,7 @@ function renderResearch(){
  box.innerHTML=rows.slice(0,50).map(function(x){
   var t=x.t,tagHtml=x.tags.length?x.tags.map(function(a){return '<span class="nx-tag">'+escNx(a)+'</span>'}).join(''):'<span class="nx-tag">General research</span>';
   var flagHtml=x.flags.length?x.flags.map(function(a){return '<span class="nx-tag warn">'+escNx(a)+'</span>'}).join(''):'<span class="nx-tag">No basic flags</span>';
-  return '<article class="nx-signal"><div class="nx-signal-main"><b>'+escNx(t.name||'Unknown token')+' ('+escNx(t.symbol||'—')+')</b><small>'+escNx(String(t.address).slice(0,7)+'…'+String(t.address).slice(-5))+' · +escNx(t.priceUsd||'—')+'</small></div><div class="nx-score">'+x.score+'</div><div class="nx-signal-meta">'+tagHtml+'<br>'+flagHtml+'<br>Liq '+escNx(short(t.liquidity))+' · 1H vol '+escNx(short(t.volumeH1))+'</div><button type="button" data-nx-add="'+escNx(t.address)+'">Paper test</button></article>';
+  return '<article class="nx-signal"><div class="nx-signal-main"><b>'+escNx(t.name||'Unknown token')+' ('+escNx(t.symbol||'—')+')</b><small>'+escNx(String(t.address).slice(0,7)+'…'+String(t.address).slice(-5))+' · '+escNx(t.priceUsd||'—')+'</small></div><div class="nx-score">'+x.score+'</div><div class="nx-signal-meta">'+tagHtml+'<br>'+flagHtml+'<br>Liq '+escNx(short(t.liquidity))+' · 1H vol '+escNx(short(t.volumeH1))+'</div><button type="button" data-nx-add="'+escNx(t.address)+'">Paper test</button></article>';
  }).join('')||'<div class="empty">No matching candidates in the current feed. Run a Community Radar refresh or use NEXUS live lookup above.</div>';
  box.querySelectorAll('[data-nx-add]').forEach(function(b){b.onclick=function(){window.openPosition(b.getAttribute('data-nx-add'))}});
 }
