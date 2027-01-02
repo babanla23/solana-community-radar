@@ -21,22 +21,35 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: Validate X Radar JavaScript
         run: |
           node --check scripts/sync-x-radar-twitterapiio.mjs
           node scripts/check-x-radar-html.mjs
       - name: Validate Audience Finder JavaScript
         run: node scripts/check-audience-finder.mjs
-      - uses: actions/configure-pages@v5
+      - uses: actions/configure-pages@v6
         with:
           enablement: true
-      - uses: actions/upload-pages-artifact@v3
+      - name: Archive website for GitHub Pages
+        run: |
+          tar \
+            --dereference --hard-dereference \
+            --directory . \
+            -cvf "$RUNNER_TEMP/artifact.tar" \
+            --exclude=.git \
+            --exclude=.github \
+            --exclude=".[^/]*" \
+            .
+      - name: Upload website artifact
+        uses: actions/upload-artifact@v6
         with:
-          path: .
           name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/artifact.tar
+          retention-days: 1
+          if-no-files-found: error
       - name: Deploy
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
         with:
           artifact_name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
