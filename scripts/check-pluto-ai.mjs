@@ -42,6 +42,7 @@ const required = [
   "Liquidity unavailable",
   "PLUTO local review prompt triggered at 40+",
   "liveOriginals",
+  "lastLiveSearchAt",
   "Insider networks · RugCheck data",
   "Holder account:",
   "commitment:'finalized'",
