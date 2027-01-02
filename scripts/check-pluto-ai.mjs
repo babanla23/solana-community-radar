@@ -29,6 +29,7 @@ const required = [
   'id="realized"',
   'id="history"',
   "function positionMark",
+  "function tokenForAddress",
   "pluto-ai-paper-trades.csv",
   "community-data.json",
   "function communityUrl",
