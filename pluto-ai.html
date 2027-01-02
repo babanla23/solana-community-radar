@@ -185,7 +185,7 @@ $('search').oninput=renderFeed;$('sort').onchange=renderFeed;$('refresh').onclic
 
 (function(){
 'use strict';
-var liveCache=[],liveOriginals={},communityByAddress={},communityRosterUpdatedAt=null,communityRosterLoadedAt=0;
+var liveCache=[],liveOriginals={},lastLiveSearchAt=0,communityByAddress={},communityRosterUpdatedAt=null,communityRosterLoadedAt=0;
 var settingsKey='pluto-ai-nexus-settings-v1';
 var eventsKey='pluto-ai-nexus-events-v1';
 var settings={maxPositionPct:1,maxOpenPositions:5};
