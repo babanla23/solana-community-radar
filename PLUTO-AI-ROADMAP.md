@@ -29,6 +29,7 @@ PLUTO AI is an integrated research and paper-trading area for Community Radar. T
 - Add local paper-entry guardrails: a maximum position percentage, maximum concurrent positions, duplicate-position prevention, and a stale-snapshot block (with a short freshness window for tokens just searched live).
 - Add a local NEXUS activity log. It stays in the current browser and is not a server-side audit trail.
 - Add fee-aware paper execution assumptions: editable estimated DEX fee and slippage per side, applied to simulated entry and exit fills; each position retains the assumptions used at entry.
+- Add NEXUS-style portfolio analytics from actual closed paper trades: closed test count, win rate, profit factor and average net P/L per close. Metrics are aggregate paper results only and remain blank until trades exist; no strategy-specific track record is invented.
 - Add open P/L after estimated exit costs, realized P/L, a browser-local closed-trade history (up to 200 records), and CSV export. Existing legacy paper positions remain readable and are not retroactively assigned fees or slippage.
 
 The existing Community Radar snapshot remains the primary discovery source. NEXUS live search is supplemental and does not replace the existing discovery workflow. No wallet, secret, signing or real-money execution was added.
