@@ -142,3 +142,23 @@ The official GMGN documentation describes agent query access that can expose tok
 ## Deployment
 
 The branch can be previewed through GitHub Pages once a preview deployment is enabled, or merged to the configured Pages branch after review. No secrets or paid provider keys are required for the current paper-only features. RugCheck and public Solana RPC availability may vary by browser, network and provider limits.
+
+
+## Stage 10 — Cloud-hosted background observation foundation
+
+- Add a Cloudflare Worker with a one-minute Cron trigger and D1 persistence so bounded quote observation can continue while the browser is closed, hidden, or the user's device is asleep.
+- Protect owner endpoints with Cloudflare Access JWT signature, issuer, audience, expiry and email allowlist validation. Do not put an admin bearer token or Jupiter key in static frontend code.
+- Add durable observation sessions and timestamped quote records. Sessions are capped at 20 minutes / 20 samples, $1–$1,000 observation size and three concurrent sessions per owner.
+- The scheduled worker uses Jupiter Price v3 plus an exact-size Swap API v2 quote-only sell route without a taker. It stores estimated output and price impact only; it does not create, sign, or broadcast a transaction.
+- Add atomic due-session claiming to avoid duplicate sampling when Cron invocations overlap.
+- Add D1 schema, Wrangler configuration and a deployment/security guide.
+
+**Current limitation:** this is the background quote-observation foundation, not yet the automated paper strategy. The Cloudflare D1 database, Access application, Worker secrets and deployment still need to be configured, and the PLUTO browser UI is not yet connected to these endpoints. The existing browser observer remains browser-bound until that integration is completed. Do not describe this milestone as unattended paper trading or live trading.
+
+## Background execution architecture and next work
+
+1. Configure and deploy the Cloudflare Worker + D1 + Access resources using `cloudflare/PLUTO-AI-BACKGROUND-SETUP.md`.
+2. Connect the PLUTO UI to authenticated start/stop/status endpoints and durable observation history; test Access login and CORS from GitHub Pages.
+3. Add a server-side quote-driven paper engine with durable virtual balance, positions, fees, slippage, daily loss limits, position caps, cooldowns, max runtime and an emergency stop.
+4. Run a sustained unattended paper trial and reconcile every virtual fill against timestamped quote data before assessing performance.
+5. Keep all wallet signing, transaction construction and real-money execution out of scope until separately designed and explicitly approved.
