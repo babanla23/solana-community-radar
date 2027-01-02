@@ -60,6 +60,7 @@ const required = [
   "function usdToRaw(size,price,decimals)",
   "api.jup.ag/swap/v2/order",
   "api.jup.ag/price/v3",
+  "controller?setTimeout(function(){controller.abort()},15000):null",
   "uniqueHolderAddresses",
   "selectedSide+'_token_balance'",
   "include_composition=true",
