@@ -283,6 +283,7 @@ sandbox.liveMint = liveMint;
 const context = createContext(sandbox);
 runInContext(scripts[0], context, { filename: "pluto-ai-main.js" });
 runInContext(scripts[1], context, { filename: "pluto-ai-nexus.js" });
+runInContext(scripts[2], context, { filename: "pluto-ai-backtest.js" });
 
 const wait = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
 await wait(25);
