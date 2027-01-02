@@ -386,6 +386,16 @@ assert.equal(replayUrl.searchParams.get("include_empty_intervals"), "true", "Rep
 assert.equal(geckoRequests[0].options.headers.accept, "application/json;version=20230203", "Replay should set the documented GeckoTerminal API version header.");
 assert.ok(Number(element("bt-trade-count").textContent) > 0, "Oscillating price fixture should produce completed crossover trades.");
 assert.ok(Number.isFinite(Number(element("bt-max-dd").textContent.replace("%", ""))), "Backtest should calculate maximum drawdown.");
+if (!element("bt-price-chart").innerHTML.includes("<polyline")) {
+  console.error("Backtest chart diagnostics:", JSON.stringify({
+    status: element("bt-status").textContent,
+    chartHtml: element("bt-price-chart").innerHTML,
+    chartId: element("bt-price-chart").id,
+    resultHidden: element("bt-result").hidden,
+    candleCount: element("bt-candle-count").textContent,
+    tradeCount: element("bt-trade-count").textContent,
+  }));
+}
 assert.ok(element("bt-price-chart").innerHTML.includes("<polyline"), "Backtest should render the historical close-price chart.");
 assert.ok(element("bt-trade-list").innerHTML.includes("Entry"), "Backtest trade list should show entry and exit information.");
 const replayTradeSignals = runInContext("lastResult.result.trades", context);
