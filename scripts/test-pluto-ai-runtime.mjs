@@ -62,8 +62,8 @@ const rugReport = {
   totalHolders: 500,
   graphInsidersDetected: 2,
   topHolders: [
-    { address: "HolderAccountOne", owner: "HolderOwnerOne", pct: 30, uiAmountString: "300", insider: true },
-    { address: "HolderAccountTwo", owner: "HolderOwnerTwo", pct: 10, uiAmountString: "100", insider: false },
+    { address: "AcctOne", owner: "OwnerOne", pct: 30, uiAmountString: "300", insider: true },
+    { address: "AcctTwo", owner: "OwnerTwo", pct: 10, uiAmountString: "100", insider: false },
   ],
   markets: [{ marketType: "raydium", lp: { lpLockedPct: 75.5 } }],
   insiderNetworks: [{ id: "insider-net-1", type: "trade", size: 8, activeAccounts: 4 }],
@@ -258,8 +258,8 @@ const riskButton = riskButtons.at(-1);
 assert.ok(riskButton && typeof riskButton.onclick === "function", "Risk report button should be wired.");
 riskButton.onclick();
 await wait(25);
-assert.ok(element("nx-risk-result").innerHTML.includes("HolderAccountOne"), "Risk report should display holder account details.");
-assert.ok(element("nx-risk-result").innerHTML.includes("HolderOwnerTwo"), "Risk report should distinguish owner keys.");
+assert.ok(element("nx-risk-result").innerHTML.includes("AcctOne"), "Risk report should display holder account details.");
+assert.ok(element("nx-risk-result").innerHTML.includes("OwnerTwo"), "Risk report should distinguish owner keys.");
 assert.ok(element("nx-risk-result").innerHTML.includes("Alpha") === false, "Holder report should remain separate from X social evidence.");
 assert.ok(element("nx-risk-result").innerHTML.includes("insider flag"), "RugCheck insider flags should be presented.");
 assert.ok(element("nx-risk-result").innerHTML.includes("Insider networks · RugCheck data"), "Insider-network detail section should render.");
