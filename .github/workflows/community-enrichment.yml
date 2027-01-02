@@ -4,13 +4,13 @@ on:
   workflow_dispatch:
     inputs:
       max_communities:
-        description: "Maximum X Communities to scan (up to 250; credit cap applies)"
+        description: "Maximum relevance-ranked X Communities to scan (up to 250; credit cap applies)"
         required: true
-        default: "80"
+        default: "120"
       max_spend_usd:
-        description: "Maximum credits to spend in USD (hard cap: $0.40; preserves at least $0.10)"
+        description: "Maximum credits to spend in USD (default $0.15; hard cap $0.40; preserves at least $0.10)"
         required: true
-        default: "0.10"
+        default: "0.15"
 
 permissions:
   contents: write
@@ -35,11 +35,11 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Look up X profiles and their Communities
+      - name: Discover Solana and crypto Communities and match public member rosters
         env:
           TWITTERAPIS_KEY: ${{ secrets.TWITTERAPIS_KEY }}
-          MAX_COMMUNITIES: ${{ inputs.max_communities || '80' }}
-          MAX_SPEND_USD: ${{ inputs.max_spend_usd || '0.10' }}
+          MAX_COMMUNITIES: ${{ inputs.max_communities || '120' }}
+          MAX_SPEND_USD: ${{ inputs.max_spend_usd || '0.15' }}
         run: node scripts/enrich-communities.mjs
       - name: Save public Community results
         run: |
