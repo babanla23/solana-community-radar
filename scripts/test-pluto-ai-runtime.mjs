@@ -22,6 +22,17 @@ const snapshot = {
     pairCreatedAt: now - 48 * 60 * 60 * 1000,
     priorityScore: 90,
     links: [],
+  }, {
+    address: mint,
+    name: "Solana deeper liquidity pair",
+    symbol: "SOL",
+    priceUsd: "100",
+    liquidity: 2_000_000,
+    volumeH1: 60_000,
+    priceChangeH1: 2,
+    pairCreatedAt: now - 48 * 60 * 60 * 1000,
+    priorityScore: 91,
+    links: [],
   }],
 };
 const communityRoster = {
@@ -253,6 +264,8 @@ assert.ok(researchHtml.includes("Alpha Solana Builders"), "First account Communi
 assert.ok(researchHtml.includes("Beta Solana Traders"), "Second account Community should appear.");
 assert.ok(element("nx-community-state").textContent.includes("2 accounts"), "Roster status should count tracked accounts.");
 assert.ok(element("nx-community-state").textContent.includes("1 token addresses"), "Roster status should count unique token addresses.");
+assert.ok(researchHtml.includes("Solana deeper liquidity pair"), "Research queue should select the highest-liquidity duplicate pair.");
+assert.equal((researchHtml.match(/<article class="nx-signal"/g) || []).length, 1, "Duplicate mint records must collapse to one research candidate.");
 
 const riskButton = riskButtons.at(-1);
 assert.ok(riskButton && typeof riskButton.onclick === "function", "Risk report button should be wired.");
