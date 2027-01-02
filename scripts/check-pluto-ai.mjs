@@ -61,7 +61,7 @@ const required = [
   "setTimeout(runExitObservation,60000)",
   "exitObservation.attempts>=20",
   "20*60*1000",
-  "exitObservation.key!==address+'|' +sizeText",
+  "exitObservation.key!==address+'|'+sizeText",
   "function usdToRaw(size,price,decimals)",
   "api.jup.ag/swap/v2/order",
   "api.jup.ag/price/v3",
