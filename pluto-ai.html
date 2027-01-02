@@ -731,11 +731,11 @@ async function runBacktest(){
  if(timeframe==='day')limit=Math.min(limit,180);
  var key=[mint,pool,timeframe,aggregate,limit].join('|'),payload=null,now=Date.now(),cached=cache[key];
  if(cached&&now-cached.at<60000)payload=cached.payload;
- if(!payload&&now-lastRequestAt<7500){setStatus('Public GeckoTerminal access is limited to about 10 calls per minute. Please wait before another uncached request.','warn');return}
+ var sharedLast=Number(window.__plutoGeckoLastRequestAt)||lastRequestAt;if(!payload&&now-sharedLast<7500){setStatus('Public GeckoTerminal access is limited to about 10 calls per minute. Please wait before another uncached request.','warn');return}
  var button=$bt('bt-run');button.disabled=true;button.textContent='Loading candles…';
  try{
   if(!payload){
-   lastRequestAt=Date.now();
+   lastRequestAt=Date.now();window.__plutoGeckoLastRequestAt=lastRequestAt;
    var url=endpoint+encodeURIComponent(pool)+'/ohlcv/'+timeframe+'?'+new URLSearchParams({aggregate:String(aggregate),limit:String(limit),currency:'usd',token:mint,include_empty_intervals:'true'}).toString();
    var controller=typeof AbortController!=='undefined'?new AbortController():null,timeout=controller?setTimeout(function(){controller.abort()},18000):null,response;
    try{response=await fetch(url,{headers:{accept:'application/json;version=20230203'},signal:controller?controller.signal:undefined,cache:'no-store'})}finally{if(timeout!==null)clearTimeout(timeout)}
