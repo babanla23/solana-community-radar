@@ -93,9 +93,18 @@ The official GMGN documentation describes agent query access that can expose tok
 
 - Clear the previous replay output immediately when a new run starts and on every failure, so stale metrics cannot be mistaken for the latest attempt. Handle provider HTTP 429 responses explicitly and maintain a conservative local request cooldown.
 
+## Stage 7 — Holder ownership grouping and independent pool liquidity
+
+- Group RugCheck's first 10 returned token-account records by their reported `owner` key. Present account-level and owner-group percentages separately, count records with missing owner keys, and disclose that the provider sample is not a complete token-supply census or proof of beneficial ownership.
+- Add a separate on-demand GeckoTerminal Public API v2 pool lookup using the token's selected Community Radar pool address.
+- Verify both the exact pool address and that one pool-side token relationship contains the selected mint before showing any reserve/volume/activity data.
+- Show current reported USD reserves, 1H/24H volume and price change, buy/sell counts, unique trader count, pool first-trade date and DEX ID only when returned.
+- Share one conservative browser cooldown across GeckoTerminal historical candles and pool checks; cache successful pool data briefly, reject mismatched pool responses, and do not reuse stale metrics after failures.
+- No API key is required for the documented public GeckoTerminal v2 pool route. Provider-reported reserves are not a guaranteed executable sale value.
+
 ## Next stages
 
-1. **Independent liquidity and holder research:** select an RPC/data provider that supports top-account and token distribution queries, then clearly distinguish token accounts, beneficial owners and pool addresses. Add sellability/exit-liquidity research and transaction-level evidence.
+1. **Holder distribution and exit-liquidity research:** the first owner-group and pool-reserve layer is now implemented using RugCheck and GeckoTerminal. Next, add a fully enumerated wallet-level distribution and size-aware sell-impact simulation from an approved indexer or RPC provider; do not infer beneficial ownership from token-account owners.
 2. **Smart-wallet intelligence:** evaluate an approved GMGN query/data route or another documented provider; verify data access, licensing, costs and rate limits before building a connector.
 3. **AI research assistant:** add xAI analysis only after a server-side secret store, access controls and rate limiting are configured. Send public token metrics, not user secrets.
 4. **Historical replay and strategy tests:** add reproducible backtests with realistic fees, slippage assumptions, time-aligned data and clear limitations.
