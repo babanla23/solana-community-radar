@@ -274,7 +274,7 @@ async function main() {
     .filter(token => token?.name && String(token.name).trim().length >= 4)
     .sort((a, b) => Number(b.pairCreatedAt || 0) - Number(a.pairCreatedAt || 0))
     .map(token => {
-      const name = String(token.name).trim().replace(/\\s+/g, " ").slice(0, 48);
+      const name = String(token.name).trim().replace(/\s+/g, " ").slice(0, 48);
       const symbol = String(token.symbol || "").trim();
       return symbol && symbol.length >= 3 && symbol.length <= 12 ? name + " " + symbol : name;
     });
