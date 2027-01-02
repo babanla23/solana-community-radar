@@ -112,9 +112,17 @@ The official GMGN documentation describes agent query access that can expose tok
 - Respect the keyless Jupiter 0.5 requests-per-second rate with a shared cooldown. Never put an API key in browser code; if API access requires authentication, configure a server-side secret.
 - Add runtime tests for decimal-safe size conversion, route/mint matching, USDC output, price-impact rendering, rate spacing, and the absence of a taker wallet or transaction creation.
 
+## Stage 8 — Quote drift observation before execution
+
+- After an exact-size Jupiter quote succeeds, retain a browser-session baseline keyed to the selected mint and raw sell amount. A changed mint or sell size starts a new observation series.
+- Permit comparable samples no more frequently than every 10 seconds; keep at most 20 in-memory observations and never persist them to a server or local storage.
+- Compare estimated USDC output and reported price impact against the first quote for the same token and size. Display output change in USD and percent, price-impact movement in percentage points, sample count and observation times.
+- Reject missing/non-numeric quote fields from drift calculations and never show a drift figure from a single sample. Explain that quote-to-quote drift is not actual execution slippage or fill quality.
+- Add runtime tests for output delta, percentage delta, impact movement and the single-sample case. No order is created, no taker wallet is supplied, and automated execution remains disabled.
+
 ## Next stages
 
-1. **Holder distribution and exit-liquidity research:** owner grouping and pool composition are implemented. Jupiter route-based size-aware exit quotes are now added as a stronger, multi-pool impact check. Next, add historical quote sampling and execution-versus-quote drift measurement; never treat a quote as a guaranteed fill.
+1. **Quote reliability study:** collect repeated same-size quotes over different market conditions and compare the quote estimate against a separately observed, timestamped market reference. Do not claim execution slippage until actual, authorized paper/live fill telemetry exists; quotes alone cannot prove fills.
 2. **Smart-wallet intelligence:** evaluate an approved GMGN query/data route or another documented provider; verify data access, licensing, costs and rate limits before building a connector.
 3. **AI research assistant:** add xAI analysis only after a server-side secret store, access controls and rate limiting are configured. Send public token metrics, not user secrets.
 4. **Historical replay and strategy tests:** add reproducible backtests with realistic fees, slippage assumptions, time-aligned data and clear limitations.
