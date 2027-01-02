@@ -645,7 +645,7 @@ function chart(candles,trades){
  svg.innerHTML='<line x1="15" y1="195" x2="885" y2="195" stroke="#51466c" stroke-width="1"/><polyline points="'+poly+'" fill="none" stroke="#c5a5ff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>'+marks+'<text x="15" y="16" fill="#aaa0c4" font-size="11">'+escapeHtml(min.toPrecision(5))+'</text><text x="885" y="16" text-anchor="end" fill="#aaa0c4" font-size="11">'+escapeHtml(max.toPrecision(5))+'</text><text x="15" y="222" fill="#aaa0c4" font-size="10">'+escapeHtml(new Date(candles[0].time*1000).toISOString().slice(0,10))+'</text><text x="885" y="222" text-anchor="end" fill="#aaa0c4" font-size="10">'+escapeHtml(new Date(candles[candles.length-1].time*1000).toISOString().slice(0,10))+'</text>';
 }
 function renderResult(candles,parsed,result,timeLabel,pool){
- lastResult={candles:candles,parsed:parsed,result:result,pool:pool,timeLabel:timeLabel};
+ lastResult={candles:candles,parsed:parsed,result:result,pool:pool,timeLabel:timeLabel};window.plutoBacktestLastRun=lastResult;
  $bt('bt-result').hidden=false;
  $bt('bt-candle-count').textContent=candles.length.toLocaleString();
  $bt('bt-trade-count').textContent=result.trades.length.toLocaleString();
@@ -690,7 +690,7 @@ async function runBacktest(){
  }catch(error){setStatus('Historical replay unavailable: '+(error&&error.message||'Unknown error')+'. No candles or performance figures were fabricated.','warn')}
  finally{button.disabled=false;button.textContent='Fetch candles & run replay'}
 }
-function clearResults(){lastResult=null;$bt('bt-result').hidden=true;$bt('bt-price-chart').innerHTML='';$bt('bt-trade-list').innerHTML='';setStatus('Results cleared. No request was sent.')}
+function clearResults(){lastResult=null;window.plutoBacktestLastRun=null;$bt('bt-result').hidden=true;$bt('bt-price-chart').innerHTML='';$bt('bt-trade-list').innerHTML='';setStatus('Results cleared. No request was sent.')}
 $bt('bt-token-select').addEventListener('change',syncToken);
 $bt('bt-token-select').addEventListener('focus',populateTokenOptions);
 $bt('bt-run').addEventListener('click',runBacktest);
