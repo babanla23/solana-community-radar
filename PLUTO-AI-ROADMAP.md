@@ -102,9 +102,19 @@ The official GMGN documentation describes agent query access that can expose tok
 - Share one conservative browser cooldown across GeckoTerminal historical candles and pool checks; cache successful pool data briefly, reject mismatched pool responses, and do not reuse stale metrics after failures.
 - No API key is required for the documented public GeckoTerminal v2 pool route. Provider-reported reserves are not a guaranteed executable sale value.
 
+## Stage 8 — Trade-size exit impact and routed quote checks
+
+- Add an on-demand Jupiter Price API v3 lookup for current USD price and token decimals. Convert a user-entered USD exit size to the token's exact raw amount using integer arithmetic, including very small prices expressed in scientific notation.
+- Request Jupiter Swap API v2 `GET /order` for exact input token → USDC, with no `taker` field. This is a quote-only request; do not process or retain any transaction payload.
+- Validate input mint, output mint, and exact raw input amount in the response before displaying any quote.
+- Display estimated USDC output, Jupiter price impact, route labels, router and PLUTO's configured network-cost deduction. Warn that this is an indicative, moment-in-time quote, not a fill guarantee.
+- Apply local 2% and 5% impact review bands as transparent PLUTO warnings only; they are not provider risk classifications or trading approval.
+- Respect the keyless Jupiter 0.5 requests-per-second rate with a shared cooldown. Never put an API key in browser code; if API access requires authentication, configure a server-side secret.
+- Add runtime tests for decimal-safe size conversion, route/mint matching, USDC output, price-impact rendering, rate spacing, and the absence of a taker wallet or transaction creation.
+
 ## Next stages
 
-1. **Holder distribution and exit-liquidity research:** the first owner-group and pool-reserve layer is now implemented using RugCheck and GeckoTerminal. Next, add a fully enumerated wallet-level distribution and size-aware sell-impact simulation from an approved indexer or RPC provider; do not infer beneficial ownership from token-account owners.
+1. **Holder distribution and exit-liquidity research:** owner grouping and pool composition are implemented. Jupiter route-based size-aware exit quotes are now added as a stronger, multi-pool impact check. Next, add historical quote sampling and execution-versus-quote drift measurement; never treat a quote as a guaranteed fill.
 2. **Smart-wallet intelligence:** evaluate an approved GMGN query/data route or another documented provider; verify data access, licensing, costs and rate limits before building a connector.
 3. **AI research assistant:** add xAI analysis only after a server-side secret store, access controls and rate limiting are configured. Send public token metrics, not user secrets.
 4. **Historical replay and strategy tests:** add reproducible backtests with realistic fees, slippage assumptions, time-aligned data and clear limitations.
