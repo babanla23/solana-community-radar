@@ -286,7 +286,24 @@ assert.ok(confirmMessages.some((message) => message.includes("PLUTO local review
 
 confirmResult = true;
 sandbox.openPosition(mint);
-const position = getBook(context).positions.find((p) => p.address === mint && p.networkCostUsd === 0.02);
+const afterConfirmedBuy = getBook(context);
+const position = afterConfirmedBuy.positions.find((p) => p.address === mint && p.networkCostUsd === 0.02);
+if (!position) {
+  console.error("Paper buy diagnostics:", JSON.stringify({
+    positions: afterConfirmedBuy.positions,
+    cash: afterConfirmedBuy.cash,
+    initial: afterConfirmedBuy.initial,
+    alerts: alertMessages,
+    confirms: confirmMessages,
+    riskStatus: element("nx-risk-status").textContent,
+    feedStatus: element("feedstatus").textContent,
+    priceInput: element("size").value,
+    maxPositionPct: element("nx-max-pct").value,
+    maxPositions: element("nx-max-open").value,
+    networkCost: element("network-cost").value,
+    hasOpenPosition: typeof sandbox.openPosition,
+  }));
+}
 assert.ok(position, "Confirmed paper buy should create a position.");
 assert.ok(Math.abs(position.cashCost - 25.095) < 1e-9, "Entry cost must include notional, DEX fee and per-side network estimate.");
 assert.ok(Math.abs(position.entry - 100.5) < 1e-9, "Entry fill must include the slippage assumption.");
