@@ -129,11 +129,14 @@ const rugReport = {
 let confirmResult = false;
 let failSnapshotFetch = false;
 let geckoHttpStatus = 200;
+let jupiterHttpStatus = 200;
+let jupiterOrderStatus = 200;
 const confirmMessages = [];
 const alertMessages = [];
 const requestLog = [];
 const geckoRequests = [];
 const geckoPoolRequests = [];
+const jupiterRequests = [];
 const downloadedBlobs = new Map();
 const revokedObjectUrls = [];
 let downloadSequence = 0;
@@ -220,6 +223,33 @@ const fetchMock = async (url, options = {}) => {
   }
   if (address.includes("community-data.json")) {
     return { ok: true, status: 200, async json() { return communityRoster; } };
+  }
+  if (address.includes("api.jup.ag/price/v3")) {
+    jupiterRequests.push({ url: address, options, at: Date.now() });
+    return { ok: jupiterHttpStatus === 200, status: jupiterHttpStatus, async json() {
+      return { [mint]: { usdPrice: "1e2", decimals: 9, blockId: 999999 } };
+    } };
+  }
+  if (address.includes("api.jup.ag/swap/v2/order")) {
+    jupiterRequests.push({ url: address, options, at: Date.now() });
+    const parsedUrl = new URL(address);
+    const amount = parsedUrl.searchParams.get("amount");
+    const inputValue = Number(amount) / 1e9 * 100;
+    const outputValue = inputValue * 0.99;
+    return { ok: jupiterOrderStatus === 200, status: jupiterOrderStatus, async json() {
+      return {
+        inputMint: parsedUrl.searchParams.get("inputMint"),
+        outputMint: parsedUrl.searchParams.get("outputMint"),
+        inAmount: amount,
+        outAmount: String(Math.round(outputValue * 1e6)),
+        inUsdValue: inputValue,
+        outUsdValue: outputValue,
+        priceImpact: 1,
+        router: "metis",
+        routePlan: [{ swapInfo: { label: "Raydium CPMM" }, percent: 100 }],
+        transaction: null,
+      };
+    } };
   }
   if (address.includes("api.rugcheck.xyz")) {
     return { ok: true, status: 200, async json() { return rugReport; } };
@@ -361,6 +391,31 @@ assert.ok(element("nx-risk-result").innerHTML.includes("Insider networks · RugC
 assert.ok(element("nx-risk-result").innerHTML.includes("Owner group #1 · 35.00%"), "Two holder token accounts belonging to one reported owner must be grouped into one owner share.");
 assert.ok(element("nx-risk-result").innerHTML.includes("Records without owner key"), "Missing owner-key records must be counted separately.");
 assert.ok(element("nx-risk-dialog").open, "Risk report dialog should open.");
+assert.equal(element("nx-exit-quote").disabled, false, "Trade-size exit impact should be enabled for the selected mint.");
+assert.ok(element("nx-exit-quote").handlers.click, "Jupiter exit-impact quote button should be wired.");
+element("nx-exit-size").value = "25";
+element("nx-exit-quote").handlers.click();
+await wait(2250);
+assert.equal(jupiterRequests.length, 2, "Exit-impact estimate should request current price then one amount-specific route quote.");
+const jupiterPriceUrl = new URL(jupiterRequests[0].url);
+const jupiterOrderUrl = new URL(jupiterRequests[1].url);
+assert.equal(jupiterPriceUrl.searchParams.get("ids"), mint, "Jupiter price request must target the selected mint.");
+assert.equal(jupiterOrderUrl.searchParams.get("inputMint"), mint, "Jupiter route must sell the selected token.");
+assert.equal(jupiterOrderUrl.searchParams.get("outputMint"), "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", "Jupiter exit quote must route into USDC.");
+assert.equal(jupiterOrderUrl.searchParams.get("amount"), "250000000", "A $25 exit at a $100 token price and 9 decimals must convert to the exact raw token amount.");
+assert.equal(jupiterOrderUrl.searchParams.has("taker"), false, "Quote-only request must not supply a taker wallet.");
+assert.equal(jupiterRequests[1].options.headers["x-api-key"], undefined, "Keyless prototype must not embed an API key.");
+assert.ok(element("nx-exit-result").innerHTML.includes("$24.75"), "Trade-size estimator must display the routed USDC output.");
+assert.ok(element("nx-exit-result").innerHTML.includes("1.000%"), "Trade-size estimator must display Jupiter price impact.");
+assert.ok(element("nx-exit-result").innerHTML.includes("$24.73"), "Net exit estimate must subtract only the configured network-cost assumption.");
+assert.ok(element("nx-exit-result").innerHTML.includes("Raydium CPMM"), "Trade-size estimator should disclose the selected route.");
+assert.ok(element("nx-exit-status").textContent.includes("No transaction"), "Quote flow must explicitly confirm that no transaction was requested.");
+assert.ok(jupiterRequests[1].at - jupiterRequests[0].at >= 2000, "Jupiter public keyless calls must respect the 0.5 requests-per-second ceiling.");
+element("nx-exit-size").value = "50";
+element("nx-exit-quote").handlers.click();
+await wait(2250);
+assert.equal(new URL(jupiterRequests[3].url).searchParams.get("amount"), "500000000", "A larger exit size must produce a proportionally larger raw sell amount.");
+assert.equal(new URL(jupiterRequests[3].url).searchParams.has("taker"), false, "Larger quote must remain quote-only without a wallet.");
 assert.equal(element("nx-liquidity-check").disabled, false, "Live pool verification should be enabled when the token has a known pool.");
 assert.ok(element("nx-liquidity-check").handlers.click, "Live GeckoTerminal pool verification should be wired.");
 element("nx-liquidity-check").handlers.click();
