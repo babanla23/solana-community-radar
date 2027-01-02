@@ -403,6 +403,7 @@ assert.ok(element("nx-risk-result").innerHTML.includes("Insider networks · RugC
 assert.ok(element("nx-risk-result").innerHTML.includes("Owner group #1 · 35.00%"), "Two holder token accounts belonging to one reported owner must be grouped into one owner share.");
 assert.ok(element("nx-risk-result").innerHTML.includes("Records without owner key"), "Missing owner-key records must be counted separately.");
 assert.ok(element("nx-risk-dialog").open, "Risk report dialog should open.");
+assert.ok(element("nx-risk-dialog").handlers.close, "Quote observation must stop when the research dialog closes through any route.");
 assert.equal(element("nx-exit-quote").disabled, false, "Trade-size exit impact should be enabled for the selected mint.");
 assert.equal(element("nx-exit-observe-start").disabled, false, "Opt-in quote observation should be enabled after selecting a token.");
 assert.equal(element("nx-exit-observe-stop").disabled, true, "Quote observation stop control should remain disabled until observation starts.");
