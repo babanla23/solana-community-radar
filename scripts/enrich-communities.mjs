@@ -240,14 +240,21 @@ async function main() {
     }
   }
 
-  const targets = new Map([...byHandle.entries()].slice(0, 500));
+  // Prioritise old failures and unmatched profiles when the target set is capped.
+  const orderedTargets = [...byHandle.entries()].sort(([aKey], [bKey]) => {
+    const priority = item => item?.status === "lookup_error" ? 0 : item?.status === "not_matched_in_scanned_rosters" ? 1 : item?.status === "matched_via_community_roster" ? 3 : 2;
+    const delta = priority(previous.accounts[aKey]) - priority(previous.accounts[bKey]);
+    if (delta) return delta;
+    return Number(previous.accounts[bKey]?.user?.followersCount || 0) - Number(previous.accounts[aKey]?.user?.followersCount || 0);
+  });
+  const targets = new Map(orderedTargets.slice(0, 500));
   console.log("Tracking " + targets.size + " Solana-linked X profiles. Community discovery will now run in reverse: search Communities, then match their public member rosters.");
 
   // The old account-to-membership route is no longer available. Search Communities by
   // Solana ecosystem terms, then match known project handles against each public roster.
-  const discovered = new Map();
+  const discovered = new Map(Object.entries(previous.communityCatalog || {}).map(([id, item]) => [String(id), item]));
   const communitySearchQueries = [];
-  for (const query of queries) {
+  for (const query of communityQueries) {
     if (callBudget < 1) break;
     try {
       callsAttempted++;
@@ -270,12 +277,20 @@ async function main() {
     }
   }
 
-  const communities = [...discovered.values()];
-  console.log("Community search returned " + communities.length + " unique communities from " + communitySearchQueries.length + " keyword searches.");
+  const communities = [...discovered.values()]
+    .map(community => ({ ...community, _relevance: communityRelevance(community) }))
+    .filter(community => community._relevance > 0)
+    .sort((a, b) => b._relevance - a._relevance || Number(b.member_count || b.memberCount || 0) - Number(a.member_count || a.memberCount || 0));
+  const dueCommunities = communities.filter(community => {
+    const prior = previous.communityCatalog?.[String(community.id)];
+    return !prior?.lastScannedAt || (Date.now() - Date.parse(prior.lastScannedAt)) >= 30 * 24 * 60 * 60 * 1000;
+  });
+  console.log("Community search returned " + communities.length + " relevant unique communities; " + dueCommunities.length + " are new or due for a 30-day refresh.");
 
   const matched = new Map();
   const pendingPages = [];
-  for (const community of communities.slice(0, MAX_COMMUNITIES)) {
+  const selectedCommunities = dueCommunities.slice(0, MAX_COMMUNITIES);
+  for (const community of selectedCommunities) {
     if (callBudget < 1) break;
     const communityId = String(community.id);
     try {
@@ -288,6 +303,7 @@ async function main() {
       const members = membersFromPayload(payload);
       scannedMemberPages++;
       scannedCommunities++;
+      discovered.set(communityId, { ...(discovered.get(communityId) || community), lastScannedAt: new Date().toISOString(), lastMemberCount: members.length });
       for (const member of members) {
         const user = member?.user || {};
         const handle = String(user.username || "").toLowerCase();
@@ -329,6 +345,8 @@ async function main() {
         cursor: item.cursor
       });
       scannedMemberPages++;
+      const communityId = String(item.community.id);
+      discovered.set(communityId, { ...(discovered.get(communityId) || item.community), lastScannedAt: new Date().toISOString(), lastMemberCount: membersFromPayload(payload).length });
       for (const member of membersFromPayload(payload)) {
         const user = member?.user || {};
         const handle = String(user.username || "").toLowerCase();
@@ -386,13 +404,31 @@ async function main() {
     };
   }
 
+  if (scannedMemberPages > 0) {
+    for (const [handle, target] of targets) {
+      if (matched.has(handle)) continue;
+      const existing = previous.accounts[handle] || {};
+      previous.accounts[handle] = {
+        ...existing,
+        handle: existing.handle || target.handle,
+        projects: mergeProjects(existing.projects, target.projects),
+        status: "not_matched_in_scanned_rosters",
+        lastRosterScanAt: new Date().toISOString(),
+        communities: Array.isArray(existing.communities) ? existing.communities : []
+      };
+      delete previous.accounts[handle].error;
+    }
+  }
+
+  previous.communityCatalog = Object.fromEntries(discovered);
   previous.version = 1;
   previous.updatedAt = new Date().toISOString();
   previous.lastRun = {
     discoveredProfiles: targets.size,
-    newlyCheckedProfiles: matched.size,
+    newlyCheckedProfiles: targets.size,
     matchedProfiles: matched.size,
-    cachedProfilesSkipped: 0,
+    unmatchedInScannedRosters: Math.max(0, targets.size - matched.size),
+    cachedProfilesSkipped: Math.max(0, communities.length - dueCommunities.length),
     failedProfiles: failed,
     attemptedApiCalls: callsAttempted,
     startingCredits: remainingCredits,
@@ -400,11 +436,12 @@ async function main() {
     communitySearchQueries: communitySearchQueries.length,
     communitiesDiscovered: discovered.size,
     relevantCommunities: communities.length,
-    selectedCommunities: Math.min(communities.length, MAX_COMMUNITIES),
+    previouslyScannedCommunitiesSkipped: Math.max(0, communities.length - dueCommunities.length),
+    selectedCommunities: selectedCommunities.length,
     scannedCommunities,
     scannedMemberPages,
     membershipMatches,
-    matchingCoverage: "Exact X usernames matched against relevance-ranked public Community member rosters discovered using Solana and crypto-specific keywords. Profiles not matched are not confirmed to have zero memberships."
+    matchingCoverage: "Exact X usernames matched against relevance-ranked public Community member rosters discovered using Solana and crypto-specific keywords. Previously scanned communities are skipped for 30 days; unmatched profiles are not confirmed to have zero memberships."
   };
 
   await fs.writeFile(OUTPUT, JSON.stringify(previous, null, 2) + "\n");
