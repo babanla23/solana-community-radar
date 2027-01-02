@@ -30,6 +30,10 @@ const required = [
   'id="history"',
   "function positionMark",
   "pluto-ai-paper-trades.csv",
+  "community-data.json",
+  "function communityUrl",
+  "Project-listed X Community",
+  "Communities on linked account",
 ];
 
 for (const marker of required) {
