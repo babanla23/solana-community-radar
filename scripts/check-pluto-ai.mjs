@@ -46,7 +46,7 @@ const required = [
   "Holder account:",
   "commitment:'finalized'",
   "api.mainnet.solana.com",
-  id="network-cost",
+  'id="network-cost"',
 ];
 
 for (const marker of required) {
