@@ -56,10 +56,23 @@ jobs:
         uses: actions/configure-pages@v6
         with:
           enablement: true
+      - name: Archive website for GitHub Pages
+        run: |
+          tar \
+            --dereference --hard-dereference \
+            --directory . \
+            -cvf "$RUNNER_TEMP/artifact.tar" \
+            --exclude=.git \
+            --exclude=.github \
+            --exclude=".[^/]*" \
+            .
       - name: Upload website
-        uses: actions/upload-pages-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
-          path: .
+          name: github-pages
+          path: ${{ runner.temp }}/artifact.tar
+          retention-days: 1
+          if-no-files-found: error
       - name: Publish updated radar
         id: deployment
         uses: actions/deploy-pages@v5
