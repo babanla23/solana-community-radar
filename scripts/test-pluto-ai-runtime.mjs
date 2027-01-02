@@ -85,6 +85,10 @@ let confirmResult = false;
 const confirmMessages = [];
 const alertMessages = [];
 const requestLog = [];
+const downloadedBlobs = new Map();
+const revokedObjectUrls = [];
+let downloadSequence = 0;
+let lastDownload = null;
 const storage = new Map([['pluto-ai-execution-assumptions-v1', JSON.stringify({ feePct: 0.30, slippagePct: 0.50, networkCostUsd: 0.02 })]]);
 const elements = new Map();
 const riskButtons = [];
@@ -145,7 +149,7 @@ const documentMock = {
   getElementById: element,
   querySelectorAll() { return []; },
   addEventListener() {},
-  createElement() { return { click() {}, remove() {}, set href(value) {}, set download(value) {} }; },
+  createElement() { const anchor = { href: "", download: "", click() { lastDownload = { href: this.href, download: this.download }; }, remove() {} }; return anchor; },
   body: { appendChild() {} },
 };
 const localStorageMock = {
@@ -227,6 +231,15 @@ const fetchMock = async (url, options = {}) => {
   throw new Error("Unexpected request: " + address);
 };
 
+class TestURL extends URL {
+  static createObjectURL(blob) {
+    const value = "blob:pluto-ai-test/" + (++downloadSequence);
+    downloadedBlobs.set(value, blob);
+    return value;
+  }
+  static revokeObjectURL(value) { revokedObjectUrls.push(value); }
+}
+
 const sandbox = {
   document: documentMock,
   localStorage: localStorageMock,
@@ -238,7 +251,7 @@ const sandbox = {
   setTimeout,
   clearTimeout,
   AbortController,
-  URL,
+  URL: TestURL,
   Blob,
   console,
   Math,
@@ -322,6 +335,12 @@ assert.ok(Math.abs(closed.pnl - (closed.netProceeds - closed.cashCost)) < 1e-9, 
 assert.ok(Math.abs(closed.networkFeeTotal - 0.04) < 1e-9, "Closed trade history must include network costs on both sides.");
 assert.equal(getBook(context).positions.length, 0, "Closed paper position should leave the open ledger.");
 assert.equal(String(element("perf-closed").textContent), "1", "Performance widget should count the closed paper trade.");
+runInContext("book.history[0].name = '=HYPERLINK(\"https://example.test\")'", context);
+element("export-history").click();
+assert.ok(lastDownload && lastDownload.download === "pluto-ai-paper-trades.csv", "Closed paper history should export as CSV.");
+const exportedCsv = await downloadedBlobs.get(lastDownload.href).text();
+assert.ok(exportedCsv.includes("\"'=HYPERLINK("), "CSV export must neutralize spreadsheet formula injection.");
+assert.ok(exportedCsv.includes("networkFeeTotal"), "CSV export must include network cost accounting.");
 assert.equal(element("perf-win-rate").textContent, "0.0%", "Performance widget should calculate the losing trade win rate.");
 
 const liveSearch = element("nx-live-search");
@@ -339,4 +358,4 @@ assert.equal(runInContext("tokens.some((t) => t.address === liveMint)", context)
 function getBook(ctx) { return JSON.parse(runInContext("JSON.stringify(book)", ctx)); }
 function vmBookLength(ctx) { return runInContext("book.positions.length", ctx); }
 
-console.log("PLUTO AI runtime validation passed: Community multi-account join, RugCheck report, risk prompt, finalized RPC, fee/slippage/network-cost ledger, realized P/L and live-quote expiry.");
+console.log("PLUTO AI runtime validation passed: Community multi-account join, RugCheck report, risk prompt, finalized RPC, fee/slippage/network-cost ledger, safe CSV export, realized P/L and live-quote expiry.");
