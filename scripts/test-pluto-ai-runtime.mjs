@@ -1,0 +1,310 @@
+import { readFileSync } from "node:fs";
+import { createContext, runInContext } from "node:vm";
+import assert from "node:assert/strict";
+
+const html = readFileSync(new URL("../pluto-ai.html", import.meta.url), "utf8");
+const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((match) => match[1]);
+assert.equal(scripts.length, 2, "Expected two inline PLUTO AI scripts.");
+
+const mint = "So11111111111111111111111111111111111111112";
+const liveMint = "EPjFWdd5AufqSSqeM2qfN1xzybapC8G4wEGGkZwyTDt1";
+const now = Date.now();
+const snapshot = {
+  updatedAt: new Date(now).toISOString(),
+  tokens: [{
+    address: mint,
+    name: "Solana",
+    symbol: "SOL",
+    priceUsd: "100",
+    liquidity: 1_000_000,
+    volumeH1: 50_000,
+    priceChangeH1: 2,
+    pairCreatedAt: now - 48 * 60 * 60 * 1000,
+    priorityScore: 90,
+    links: [],
+  }],
+};
+const communityRoster = {
+  updatedAt: new Date(now).toISOString(),
+  accounts: {
+    alpha: {
+      handle: "alpha",
+      user: { username: "alpha", profileUrl: "https://x.com/alpha" },
+      projects: [{ address: mint }],
+      communities: [{
+        id: "111111111",
+        name: "Alpha Solana Builders",
+        url: "https://x.com/i/communities/111111111",
+        memberCount: 1200,
+      }],
+    },
+    beta: {
+      handle: "beta",
+      user: { username: "beta", profileUrl: "https://x.com/beta" },
+      projects: [{ address: mint }],
+      communities: [{
+        id: "222222222",
+        name: "Beta Solana Traders",
+        url: "https://x.com/i/communities/222222222",
+        memberCount: 3400,
+      }],
+    },
+  },
+};
+const rugReport = {
+  mint,
+  tokenProgram: "Tokenkeg",
+  token: { mintAuthority: null, freezeAuthority: "FreezeAuthority", supply: "1000000000", decimals: 9 },
+  tokenMeta: { mutable: false },
+  score: 5000,
+  score_normalised: 45,
+  totalMarketLiquidity: 125000,
+  totalHolders: 500,
+  graphInsidersDetected: 2,
+  topHolders: [
+    { address: "HolderAccountOne", owner: "HolderOwnerOne", pct: 30, uiAmountString: "300", insider: true },
+    { address: "HolderAccountTwo", owner: "HolderOwnerTwo", pct: 10, uiAmountString: "100", insider: false },
+  ],
+  markets: [{ marketType: "raydium", lp: { lpLockedPct: 75.5 } }],
+  insiderNetworks: [{ id: "insider-net-1", type: "trade", size: 8, activeAccounts: 4 }],
+  risks: [{ name: "Freeze authority enabled", level: "danger", description: "Freeze authority remains active." }],
+};
+
+let confirmResult = false;
+const confirmMessages = [];
+const alertMessages = [];
+const requestLog = [];
+const storage = new Map();
+const elements = new Map();
+const riskButtons = [];
+
+function element(id) {
+  if (!elements.has(id)) {
+    const defaults = {
+      starting: "100000",
+      size: "25",
+      "fee-pct": "0.30",
+      "slippage-pct": "0.50",
+      "network-cost": "0.02",
+      search: "",
+      sort: "priorityScore",
+      "nx-live-query": "Solana",
+      "nx-strategy": "all",
+      "nx-sort": "score",
+      "nx-filter": "",
+      "nx-max-pct": "1",
+      "nx-max-open": "5",
+    };
+    const node = {
+      id,
+      value: defaults[id] || "",
+      textContent: "",
+      innerHTML: "",
+      className: "",
+      disabled: false,
+      open: false,
+      handlers: {},
+      onclick: null,
+      oninput: null,
+      onchange: null,
+      addEventListener(name, handler) { this.handlers[name] = handler; },
+      querySelectorAll(selector) {
+        if (id === "nx-signal-list" && selector === "[data-nx-risk]") {
+          const b = {
+            onclick: null,
+            getAttribute(name) { return name === "data-nx-risk" ? mint : null; },
+          };
+          riskButtons.push(b);
+          return [b];
+        }
+        return [];
+      },
+      showModal() { this.open = true; },
+      close() { this.open = false; },
+      click() { if (this.onclick) this.onclick(); },
+      remove() {},
+    };
+    elements.set(id, node);
+  }
+  return elements.get(id);
+}
+
+const documentMock = {
+  hidden: false,
+  getElementById: element,
+  querySelectorAll() { return []; },
+  addEventListener() {},
+  createElement() { return { click() {}, remove() {}, set href(value) {}, set download(value) {} }; },
+  body: { appendChild() {} },
+};
+const localStorageMock = {
+  getItem(key) { return storage.has(key) ? storage.get(key) : null; },
+  setItem(key, value) { storage.set(key, String(value)); },
+};
+
+const fetchMock = async (url, options = {}) => {
+  const address = String(url);
+  requestLog.push({ url: address, options });
+  if (address.includes("discovery-data.json")) {
+    return { ok: true, status: 200, async json() { return snapshot; } };
+  }
+  if (address.includes("community-data.json")) {
+    return { ok: true, status: 200, async json() { return communityRoster; } };
+  }
+  if (address.includes("api.rugcheck.xyz")) {
+    return { ok: true, status: 200, async json() { return rugReport; } };
+  }
+  if (address.includes("api.mainnet.solana.com")) {
+    return {
+      ok: true,
+      status: 200,
+      async json() {
+        return {
+          result: {
+            context: { slot: 123456 },
+            value: {
+              owner: "Tokenkeg",
+              data: {
+                parsed: {
+                  type: "mint",
+                  info: {
+                    mintAuthority: null,
+                    freezeAuthority: "FreezeAuthority",
+                    supply: "1000000000",
+                    decimals: 9,
+                  },
+                },
+              },
+            },
+          },
+        };
+      },
+    };
+  }
+  if (address.includes("api.dexscreener.com")) {
+    return {
+      ok: true,
+      status: 200,
+      async json() {
+        return {
+          pairs: [
+            {
+              chainId: "solana",
+              baseToken: { address: mint, name: "Solana", symbol: "SOL" },
+              priceUsd: "120",
+              liquidity: { usd: 1_200_000 },
+              volume: { h1: 60_000, h24: 1_000_000 },
+              priceChange: { h1: 3 },
+              pairCreatedAt: now - 48 * 60 * 60 * 1000,
+              pairAddress: "LivePairOne",
+            },
+            {
+              chainId: "solana",
+              baseToken: { address: liveMint, name: "Live discovery token", symbol: "LIVE" },
+              priceUsd: "2",
+              liquidity: { usd: 200_000 },
+              volume: { h1: 10_000, h24: 200_000 },
+              priceChange: { h1: 2 },
+              pairCreatedAt: now - 48 * 60 * 60 * 1000,
+              pairAddress: "LivePairTwo",
+            },
+          ],
+        };
+      },
+    };
+  }
+  throw new Error("Unexpected request: " + address);
+};
+
+const sandbox = {
+  document: documentMock,
+  localStorage: localStorageMock,
+  fetch: fetchMock,
+  alert(message) { alertMessages.push(String(message)); },
+  confirm(message) { confirmMessages.push(String(message)); return confirmResult; },
+  setInterval() { return 1; },
+  clearInterval() {},
+  setTimeout,
+  clearTimeout,
+  AbortController,
+  URL,
+  Blob,
+  console,
+  Math,
+};
+sandbox.window = sandbox;
+const context = createContext(sandbox);
+runInContext(scripts[0], context, { filename: "pluto-ai-main.js" });
+runInContext(scripts[1], context, { filename: "pluto-ai-nexus.js" });
+
+const wait = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
+await wait(25);
+
+assert.ok(sandbox.refresh, "Main snapshot refresh must be available.");
+await sandbox.refresh();
+await wait(25);
+
+const researchHtml = element("nx-signal-list").innerHTML;
+assert.ok(researchHtml.includes("Linked X account @alpha"), "First linked X account should appear.");
+assert.ok(researchHtml.includes("Linked X account @beta"), "Second linked X account must not be overwritten.");
+assert.ok(researchHtml.includes("Alpha Solana Builders"), "First account Community should appear.");
+assert.ok(researchHtml.includes("Beta Solana Traders"), "Second account Community should appear.");
+assert.ok(element("nx-community-state").textContent.includes("2 accounts"), "Roster status should count tracked accounts.");
+assert.ok(element("nx-community-state").textContent.includes("1 token addresses"), "Roster status should count unique token addresses.");
+
+const riskButton = riskButtons.at(-1);
+assert.ok(riskButton && typeof riskButton.onclick === "function", "Risk report button should be wired.");
+riskButton.onclick();
+await wait(25);
+assert.ok(element("nx-risk-result").innerHTML.includes("HolderAccountOne"), "Risk report should display holder account details.");
+assert.ok(element("nx-risk-result").innerHTML.includes("HolderOwnerTwo"), "Risk report should distinguish owner keys.");
+assert.ok(element("nx-risk-result").innerHTML.includes("Alpha") === false, "Holder report should remain separate from X social evidence.");
+assert.ok(element("nx-risk-result").innerHTML.includes("insider flag"), "RugCheck insider flags should be presented.");
+assert.ok(element("nx-risk-result").innerHTML.includes("Insider networks · RugCheck data"), "Insider-network detail section should render.");
+assert.ok(element("nx-risk-dialog").open, "Risk report dialog should open.");
+
+confirmResult = false;
+const beforeCancelled = vmBookLength(context);
+sandbox.openPosition(mint);
+assert.equal(vmBookLength(context), beforeCancelled, "Cancelling a fresh RugCheck risk prompt must prevent the paper buy.");
+assert.ok(confirmMessages.some((message) => message.includes("PLUTO local review prompt triggered at 40+")), "The local score review threshold should be disclosed in the confirmation.");
+
+confirmResult = true;
+sandbox.openPosition(mint);
+const position = getBook(context).positions.find((p) => p.address === mint && p.networkCostUsd === 0.02);
+assert.ok(position, "Confirmed paper buy should create a position.");
+assert.ok(Math.abs(position.cashCost - 25.095) < 1e-9, "Entry cost must include notional, DEX fee and per-side network estimate.");
+assert.ok(Math.abs(position.entry - 100.5) < 1e-9, "Entry fill must include the slippage assumption.");
+
+await element("nx-authority-check").handlers.click();
+assert.ok(element("nx-authority-result").innerHTML.includes("Both authority fields match"), "RPC and RugCheck authority fields should be compared.");
+const rpcRequest = requestLog.find((entry) => entry.url.includes("api.mainnet.solana.com"));
+assert.ok(rpcRequest, "Read-only Solana RPC request should be sent.");
+assert.equal(JSON.parse(rpcRequest.options.body).params[1].commitment, "finalized", "RPC authority verification should use finalized commitment.");
+
+runInContext("tokens[0].priceUsd = '101'", context);
+sandbox.closePosition(position.id);
+const closed = getBook(context).history[0];
+assert.ok(closed, "Closing a position should create closed-trade history.");
+assert.ok(Math.abs(closed.pnl - (closed.netProceeds - closed.cashCost)) < 1e-9, "Realized P/L must reconcile to net proceeds minus entry cash cost.");
+assert.ok(Math.abs(closed.networkFeeTotal - 0.04) < 1e-9, "Closed trade history must include network costs on both sides.");
+assert.equal(getBook(context).positions.length, 0, "Closed paper position should leave the open ledger.");
+assert.equal(element("perf-closed").textContent, "1", "Performance widget should count the closed paper trade.");
+assert.equal(element("perf-win-rate").textContent, "0.0%", "Performance widget should calculate the losing trade win rate.");
+
+const liveSearch = element("nx-live-search");
+assert.ok(liveSearch.handlers.click, "DexScreener search button should be wired.");
+liveSearch.handlers.click();
+await wait(25);
+assert.ok(runInContext("tokens.some((t) => t.address === liveMint)", context, { filename: "live-token-check.js" }), "Live search token should be added to the lab.");
+assert.equal(runInContext("tokens.find((t) => t.address === mint).priceUsd", context, { filename: "live-overlay-check.js" }), "120", "Live result should temporarily overlay the snapshot price.");
+runInContext("Date.now = () => " + (now + 31 * 60 * 1000), context);
+await sandbox.refresh();
+await wait(25);
+assert.equal(runInContext("tokens.find((t) => t.address === mint).priceUsd", context), "100", "Expired live quote must restore the published snapshot value.");
+assert.equal(runInContext("tokens.some((t) => t.address === liveMint)", context), false, "Expired live-only tokens must be removed from the lab.");
+
+function getBook(ctx) { return JSON.parse(runInContext("JSON.stringify(book)", ctx)); }
+function vmBookLength(ctx) { return runInContext("book.positions.length", ctx); }
+
+console.log("PLUTO AI runtime validation passed: Community multi-account join, RugCheck report, risk prompt, finalized RPC, fee/slippage/network-cost ledger, realized P/L and live-quote expiry.");
