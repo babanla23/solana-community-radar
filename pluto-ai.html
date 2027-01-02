@@ -381,6 +381,15 @@ if(typeof originalOpen==='function'){
   if(size>cap){alert('Paper entry blocked by NEXUS risk limit. Maximum position size is '+money(cap)+' ('+pct+'% of starting virtual balance).');return}
   if(book.positions.length>=max){alert('Paper entry blocked: maximum open paper positions ('+max+') reached. Close a position before adding another.');return}
   if(book.positions.some(function(p){return p.address===address})){alert('A paper position for this token is already open.');return}
+  var cachedRisk=riskCache[address];
+  if(cachedRisk&&Date.now()-cachedRisk.at<9*60*1000){
+   var report=cachedRisk.data||{},reportedRisks=Array.isArray(report.risks)?report.risks.filter(Boolean):[],normalized=Number(report.score_normalised);
+   if(reportedRisks.length||Number.isFinite(normalized)&&normalized>40){
+    var reasons=reportedRisks.slice(0,3).map(function(r){return r.name||'Reported risk'}).join(', ');
+    var warning='Recent RugCheck report: '+reportedRisks.length+' risk item(s)'+(Number.isFinite(normalized)?', normalized score '+normalized+'/100':'')+(reasons?'. '+reasons:'')+'. Continue with a PAPER-ONLY test?';
+    if(!confirm(warning))return;
+   }
+  }
   var before=book.positions.length;var result=originalOpen(address);if(book.positions.length>before)record('Paper position opened: '+(t&&t.symbol||address.slice(0,8)),'PAPER');return result;
  };
 }
