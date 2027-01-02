@@ -35,6 +35,20 @@ The existing Community Radar snapshot remains the primary discovery source. NEXU
 
 The NEXUS repository's market search, token-profile/boost discovery, Solana filtering, pair metrics, refresh behavior and research-score function were present in working frontend code. The old Strategy, Risk Manager, Analytics and Logs pages contained explanatory placeholder content; they were not treated as implemented strategy execution, verified portfolio analytics or hard trading controls. PLUTO AI now brings across the research concepts and adds functioning paper-only checks without pretending the placeholders were complete.
 
+
+## Stage 3 — RugCheck and independent mint-authority research
+
+- Add an on-demand RugCheck full token report using the documented public endpoint `GET /v1/tokens/{mint}/report`.
+- Display the provider's normalized risk score, detected risk items, mint/freeze authority fields, holder data, insider-network signals, market liquidity, and market-level LP lock information only when the report supplies those fields.
+- Show the report retrieval time and cache it locally for nine minutes; do not imply the provider's underlying report is necessarily fresh. RugCheck documents that free reports can be cached for up to 10 minutes and that pools below $1,000 liquidity are excluded from its analysis.
+- Add a separate read-only Solana mainnet RPC `getAccountInfo` request using `jsonParsed` to independently inspect a mint account's mint and freeze authority. This does not sign, submit, or simulate transactions.
+- Compare the authority fields returned by RugCheck and Solana RPC when both sources provide them. Display mismatches and unavailable data explicitly; never translate missing data into a pass.
+- Keep all checks on-demand to avoid flooding free public endpoints. This is informational research, not a security audit or a guarantee against loss.
+
+## GMGN integration decision
+
+The official GMGN documentation describes agent query access that can expose token, market, holder, portfolio and wallet activity information, but it requires GMGN-issued credentials. Trading additionally requires private-key configuration. GMGN's published documentation also states that its data API is not generally open to the public. PLUTO therefore does not embed GMGN credentials, private keys, trading skills or unofficial scraping. A future read-only adapter can be added only after a documented data-access route and credentials are available.
+
 ## Next stages
 
 1. **Risk research:** evaluate a maintained rug-check source and independent liquidity, holder-concentration, mint/freeze authority and transaction checks. Never label a token safe based on a single score.
