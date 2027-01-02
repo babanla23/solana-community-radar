@@ -41,8 +41,9 @@ The NEXUS repository's market search, token-profile/boost discovery, Solana filt
 - Add an on-demand RugCheck full token report using the documented public endpoint `GET /v1/tokens/{mint}/report`.
 - Display the provider's normalized risk score, detected risk items, mint/freeze authority fields, holder data, insider-network signals, market liquidity, and market-level LP lock information only when the report supplies those fields.
 - Show the report retrieval time and cache it locally for nine minutes; do not imply the provider's underlying report is necessarily fresh. RugCheck documents that free reports can be cached for up to 10 minutes and that pools below $1,000 liquidity are excluded from its analysis.
-- Add a separate read-only Solana mainnet RPC `getAccountInfo` request using `jsonParsed` to independently inspect a mint account's mint and freeze authority. This does not sign, submit, or simulate transactions.
+- Add a separate read-only Solana mainnet RPC `getAccountInfo` request using `jsonParsed` to independently inspect a mint account's mint authority, freeze authority, raw supply, decimals, token program owner and RPC context slot. This does not sign, submit, or simulate transactions.
 - Compare the authority fields returned by RugCheck and Solana RPC when both sources provide them. Display mismatches and unavailable data explicitly; never translate missing data into a pass.
+- Do not call `getTokenLargestAccounts` from the default public mainnet RPC: Solana's current documentation says that method is disabled on the public mainnet endpoint and returns HTTP 429. RugCheck's top-holder data is shown as provider-sourced information only; independent holder concentration requires a supported RPC provider or another documented source.
 - Keep all checks on-demand to avoid flooding free public endpoints. This is informational research, not a security audit or a guarantee against loss.
 
 ## GMGN integration decision
@@ -51,8 +52,8 @@ The official GMGN documentation describes agent query access that can expose tok
 
 ## Next stages
 
-1. **Risk research:** evaluate a maintained rug-check source and independent liquidity, holder-concentration, mint/freeze authority and transaction checks. Never label a token safe based on a single score.
-2. **Smart-wallet intelligence:** evaluate GMGN integration, verify supported endpoints, data licensing, costs and rate limits; show source timestamps, wallet evidence and historical context.
+1. **Independent liquidity and holder research:** select an RPC/data provider that supports top-account and token distribution queries, then clearly distinguish token accounts, beneficial owners and pool addresses. Add sellability/exit-liquidity research and transaction-level evidence.
+2. **Smart-wallet intelligence:** evaluate an approved GMGN query/data route or another documented provider; verify data access, licensing, costs and rate limits before building a connector.
 3. **AI research assistant:** add xAI analysis only after a server-side secret store, access controls and rate limiting are configured. Send public token metrics, not user secrets.
 4. **Historical replay and strategy tests:** add reproducible backtests with realistic fees, slippage assumptions, time-aligned data and clear limitations.
 5. **Portfolio analytics:** add realized/unrealized summaries and exportable paper-trade history; keep risk sizing conservative.
@@ -60,4 +61,4 @@ The official GMGN documentation describes agent query access that can expose tok
 
 ## Deployment
 
-The branch can be previewed through GitHub Pages once a preview deployment is enabled, or merged to the configured Pages branch after review. No secrets or paid provider keys are required for Stage 1.
+The branch can be previewed through GitHub Pages once a preview deployment is enabled, or merged to the configured Pages branch after review. No secrets or paid provider keys are required for the current paper-only features. RugCheck and public Solana RPC availability may vary by browser, network and provider limits.
