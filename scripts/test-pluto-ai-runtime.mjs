@@ -321,7 +321,7 @@ assert.ok(closed, "Closing a position should create closed-trade history.");
 assert.ok(Math.abs(closed.pnl - (closed.netProceeds - closed.cashCost)) < 1e-9, "Realized P/L must reconcile to net proceeds minus entry cash cost.");
 assert.ok(Math.abs(closed.networkFeeTotal - 0.04) < 1e-9, "Closed trade history must include network costs on both sides.");
 assert.equal(getBook(context).positions.length, 0, "Closed paper position should leave the open ledger.");
-assert.equal(element("perf-closed").textContent, "1", "Performance widget should count the closed paper trade.");
+assert.equal(String(element("perf-closed").textContent), "1", "Performance widget should count the closed paper trade.");
 assert.equal(element("perf-win-rate").textContent, "0.0%", "Performance widget should calculate the losing trade win rate.");
 
 const liveSearch = element("nx-live-search");
