@@ -173,6 +173,7 @@ $('search').oninput=renderFeed;$('sort').onchange=renderFeed;$('refresh').onclic
 
 
 
+
 (function(){
 'use strict';
 var liveCache=[],communityByAddress={},communityRosterUpdatedAt=null,communityRosterLoadedAt=0;
@@ -418,9 +419,11 @@ function keepLiveTokens(){
 async function searchLive(){
  var input=el('nx-live-query'),btn=el('nx-live-search'),status=el('nx-live-status'),output=el('nx-live-results'),query=input?input.value.trim():'';
  if(!query){if(status)status.textContent='Enter a token name, ticker or contract address.';return}
+ if(Date.now()-lastLiveSearchAt<3000){if(status)status.textContent='Please wait a few seconds before running another DexScreener search.';return}
+ lastLiveSearchAt=Date.now();
  btn.disabled=true;btn.textContent='Searching…';if(status)status.textContent='Querying the public DexScreener search endpoint…';if(output)output.innerHTML='';
  try{
-  var response=await fetch('https://api.dexscreener.com/latest/dex/search?q='+encodeURIComponent(query),{headers:{accept:'application/json'}});
+  var controller=typeof AbortController!=='undefined'?new AbortController():null,timeout=controller?setTimeout(function(){controller.abort()},15000):null,response;try{response=await fetch('https://api.dexscreener.com/latest/dex/search?q='+encodeURIComponent(query),controller?{headers:{accept:'application/json'},signal:controller.signal}:{headers:{accept:'application/json'}})}finally{if(timeout!==null)clearTimeout(timeout)};
   if(!response.ok)throw new Error('DexScreener returned HTTP '+response.status);
   var data=await response.json(),pairs=Array.isArray(data.pairs)?data.pairs:[],byAddress={};
   pairs.filter(function(p){return p&&p.chainId==='solana'&&p.baseToken&&p.baseToken.address}).forEach(function(p){
@@ -462,10 +465,10 @@ if(typeof originalOpen==='function'){
   if(book.positions.some(function(p){return p.address===address})){alert('A paper position for this token is already open.');return}
   var cachedRisk=riskCache[address];
   if(cachedRisk&&Date.now()-cachedRisk.at<9*60*1000){
-   var report=cachedRisk.data||{},reportedRisks=Array.isArray(report.risks)?report.risks.filter(Boolean):[],normalized=Number(report.score_normalised);
-   if(reportedRisks.length||Number.isFinite(normalized)&&normalized>40){
+   var report=cachedRisk.data||{},reportedRisks=Array.isArray(report.risks)?report.risks.filter(Boolean):[],hasNormalized=report.score_normalised!==null&&report.score_normalised!==undefined&&report.score_normalised!==''&&Number.isFinite(Number(report.score_normalised)),normalized=hasNormalized?Number(report.score_normalised):null,reviewThresholdReached=hasNormalized&&normalized>=40;
+   if(reportedRisks.length||reviewThresholdReached){
     var reasons=reportedRisks.slice(0,3).map(function(r){return r.name||'Reported risk'}).join(', ');
-    var warning='Recent RugCheck report: '+reportedRisks.length+' risk item(s)'+(Number.isFinite(normalized)?', normalized score '+normalized+'/100':'')+(reasons?'. '+reasons:'')+'. Continue with a PAPER-ONLY test?';
+    var warning='Recent RugCheck report: '+reportedRisks.length+' risk item(s)'+(hasNormalized?', normalized score '+normalized+'/100':'')+(reasons?'. '+reasons:'')+(reviewThresholdReached?'. PLUTO local review prompt triggered at 40+; this is not a RugCheck risk category.':'')+'. Continue with a PAPER-ONLY test?';
     if(!confirm(warning))return;
    }
   }
@@ -480,6 +483,7 @@ var updateCount=0;
 var timer=setInterval(function(){if(document.hidden)return;renderAll();updateCount++;if(lastUpdated&&String(lastUpdated)!==lastSnapshotLogged){lastSnapshotLogged=String(lastUpdated);record('Community Radar snapshot loaded','DATA')}if(updateCount>1000)clearInterval(timer)},3000);
 renderAll();
 })();
+
 
 
 
