@@ -4,13 +4,14 @@ Free browser dashboard for Solana token discovery.
 
 ## Features
 - Reads latest Solana token profiles, boosted-token feeds and pair-search results from public DexScreener endpoints.
-- Adds GeckoTerminal's latest Solana liquidity pools as a dedicated new-pool discovery source, then enriches token market data where DexScreener has a matching pair.
+- Adds GeckoTerminal's paginated Solana new-pool feed (up to five pages per refresh) and DexPaprika's independent newest-pools feed, then merges tokens by contract address.
+- Uses DexPaprika as a second independent source; its keyless tier can lag the newest hour, while GeckoTerminal public API is rate-limited, so pagination is deliberately capped to protect refresh reliability.
 - Opens on a Radar Top 300 priority list of active and newly created Solana tokens, with separate Trending 6H, 1H, 5M and New 1H/5M views.
 - Ranks tokens using DexScreener market data: 6H/1H/5M volume and transactions, liquidity, positive price movement and pair age.
 - Keeps All Projects available separately, including projects without a Community link or market-data minimum.
 - The Radar Top 300 is an independent estimate, not DexScreener's exact proprietary ranking order.
 - Enriches discovered tokens with market pairs and available activity metrics.
-- Uses 57 keyword searches alongside the five DexScreener profile/boost feeds and the latest GeckoTerminal Solana new-pools feed. All Projects has no minimum liquidity, volume, market-cap, or Community-link requirement.
+- Uses 57 keyword searches alongside the five DexScreener profile/boost feeds, paginated GeckoTerminal Solana new-pools, and DexPaprika newest-pools. All Projects has no minimum liquidity, volume, market-cap, or Community-link requirement.
 - Search, sorting, new/established filters, and a watchlist.
 - Add an exact X Community URL to a project. X profile URLs are never presented as Community links.
 - Keeps projects visible when a Community URL is not known.
@@ -39,7 +40,7 @@ To connect live search, follow [the Cloudflare Worker setup guide](cloudflare/TI
 The site uses no paid subscription or custom domain.
 
 ## How the Radar Top 300 is ranked
-The discovery runner collects Solana token profiles, boosts, community takeovers and pair-search results through DexScreener's public API, plus the latest Solana new-pool feed from GeckoTerminal. It calculates percentile scores for 6H activity (50% of the overall score), 1H activity (20%), 5M activity (10%) and pair freshness (20%). Each activity window considers volume, transaction count, positive price movement and liquidity. The dashboard displays the first 300 projects in this Radar ranking, plus separate 6H/1H/5M activity and recent-pair views.
+The discovery runner collects Solana token profiles, boosts, community takeovers and pair-search results through DexScreener's public API, plus paginated Solana new-pool feeds from GeckoTerminal and DexPaprika. It calculates percentile scores for 6H activity (50% of the overall score), 1H activity (20%), 5M activity (10%) and pair freshness (20%). Each activity window considers volume, transaction count, positive price movement and liquidity. The dashboard displays the first 300 projects in this Radar ranking, plus separate 6H/1H/5M activity and recent-pair views.
 
 This is a transparent independent estimate, not a copy of DexScreener's proprietary rank order. See the [official DexScreener API reference](https://docs.dexscreener.com/api/reference) for the public market-data endpoints.
 
