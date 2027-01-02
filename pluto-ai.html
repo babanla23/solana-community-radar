@@ -664,6 +664,7 @@ function renderResult(candles,parsed,result,timeLabel,pool){
  setStatus('Loaded '+candles.length+' validated candles from GeckoTerminal. '+timeLabel+'. One-way simulated execution is not used; entry and exit costs are charged on both sides.','good');
 }
 async function runBacktest(){
+ lastResult=null;window.plutoBacktestLastRun=null;$bt('bt-result').hidden=true;$bt('bt-export').disabled=true;
  populateTokenOptions();
  var mint=$bt('bt-token-address').value.trim(),pool=$bt('bt-pool-address').value.trim(),frame=$bt('bt-timeframe').value.split('|'),timeframe=frame[0],aggregate=Number(frame[1]),limit=Number($bt('bt-limit').value),size=Number($bt('bt-size').value);
  if(!mint||!pool){setStatus('Select a token with a pool address or enter both addresses manually.','warn');return}
@@ -687,7 +688,7 @@ async function runBacktest(){
   if(candles.length<30)throw new Error('Only '+candles.length+' valid candles were returned. At least 30 are needed for the 9/21 crossover. Try another pool or a longer timeframe.');
   var result=simulate(candles,assumptions,size),metaLabel=(parsed.meta.base.name||parsed.meta.base.symbol||'Base')+' / '+(parsed.meta.quote.name||parsed.meta.quote.symbol||'Quote'),timeLabel=metaLabel+' · '+timeframe+' × '+aggregate+' · pool '+pool.slice(0,7)+'…'+pool.slice(-5);
   renderResult(candles,parsed,result,timeLabel,pool);
- }catch(error){setStatus('Historical replay unavailable: '+(error&&error.message||'Unknown error')+'. No candles or performance figures were fabricated.','warn')}
+ }catch(error){lastResult=null;window.plutoBacktestLastRun=null;$bt('bt-result').hidden=true;$bt('bt-export').disabled=true;setStatus('Historical replay unavailable: '+(error&&error.message||'Unknown error')+'. No candles or performance figures were fabricated.','warn')}
  finally{button.disabled=false;button.textContent='Fetch candles & run replay'}
 }
 function exportBacktestTrades(){
