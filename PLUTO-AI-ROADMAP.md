@@ -19,6 +19,22 @@ PLUTO AI is an integrated research and paper-trading area for Community Radar. T
 - The app must never ask for seed phrases or private keys.
 - Real trading remains out of scope until separately requested and explicitly approved after paper testing.
 
+
+## Stage 2 — NEXUS research merge and data-quality controls
+
+- Reuse the working NEXUS DexScreener search endpoint as an optional, user-triggered Solana lookup. Search results remain visibly separate from the Community Radar snapshot and can be added to the paper lab.
+- Port the explainable NEXUS 0–100 market-research scoring approach, adapted to the available Community Radar 1-hour volume and price-change fields. The page shows the score components and keeps basic risk flags separate.
+- Add strategy candidate labels for Momentum, Breakout, Trend and new-pair watch. These are research tags only; they do not claim that the strategy implementations or performance tracking from the old NEXUS mock-up were operational.
+- Add snapshot-quality checks for freshness, duplicate addresses, missing prices, missing liquidity, missing 1-hour volume and invalid negative values.
+- Add local paper-entry guardrails: a maximum position percentage, maximum concurrent positions, duplicate-position prevention, and a stale-snapshot block (with a short freshness window for tokens just searched live).
+- Add a local NEXUS activity log. It stays in the current browser and is not a server-side audit trail.
+
+The existing Community Radar snapshot remains the primary discovery source. NEXUS live search is supplemental and does not replace the existing discovery workflow. No wallet, secret, signing or real-money execution was added.
+
+## What was reused versus not assumed
+
+The NEXUS repository's market search, token-profile/boost discovery, Solana filtering, pair metrics, refresh behavior and research-score function were present in working frontend code. The old Strategy, Risk Manager, Analytics and Logs pages contained explanatory placeholder content; they were not treated as implemented strategy execution, verified portfolio analytics or hard trading controls. PLUTO AI now brings across the research concepts and adds functioning paper-only checks without pretending the placeholders were complete.
+
 ## Next stages
 
 1. **Data-quality and market monitoring:** validate timestamps, missing fields, duplicate pools, and price freshness; add a safe refresh status and stale-data warning.
