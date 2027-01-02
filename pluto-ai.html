@@ -168,6 +168,8 @@ body{background:radial-gradient(ellipse at 72% 0,#25114a 0,transparent 38%),var(
   <div id="nx-risk-result"></div>
   <div class="nx-report-actions"><button type="button" id="nx-authority-check" class="primary" disabled>Verify mint & freeze authority on Solana RPC</button><span id="nx-authority-status" class="nx-note"></span></div>
   <div id="nx-authority-result"></div>
+  <div class="nx-report-actions"><button type="button" id="nx-liquidity-check" disabled>Refresh pool liquidity & activity · GeckoTerminal</button><span id="nx-liquidity-status" class="nx-note"></span></div>
+  <div id="nx-liquidity-result"></div>
   <p class="nx-report-foot">RugCheck reports are provider-generated and may be cached. Solana RPC checks confirm mint-account authority fields only; neither source can guarantee that a token is safe, liquid or sellable. This research panel never signs or submits transactions.</p>
 </dialog>
 
@@ -380,22 +382,76 @@ function reportText(r){
  function shortKey(v){var s=String(v||'');return s.length>15?s.slice(0,7)+'…'+s.slice(-5):s||'Not reported'}
  var normOk=hasNumber(r&&r.score_normalised),rawOk=hasNumber(r&&r.score),norm=normOk?Number(r.score_normalised):null,raw=rawOk?Number(r.score):null;
  var scoreLabel=normOk?norm+'/100':rawOk?raw.toLocaleString()+' raw points':'Not reported';
- var topTen=holders.slice(0,10),knownPct=topTen.filter(function(h){return hasNumber(h.pct)}),topShare=knownPct.reduce(function(sum,h){return sum+Number(h.pct)},0);
+ var topTen=holders.slice(0,10),knownPct=topTen.filter(function(h){return hasNumber(h.pct)&&Number(h.pct)>=0&&Number(h.pct)<=100}),topShare=knownPct.reduce(function(sum,h){return sum+Number(h.pct)},0);
  var holderShare=knownPct.length?topShare.toFixed(2)+'% across '+knownPct.length+'/'+topTen.length+' returned holder records':'Not reported';
- var holderRows=topTen.map(function(h,index){var account=shortKey(h.address),owner=shortKey(h.owner),pct=hasNumber(h.pct)?Number(h.pct).toFixed(2)+'%':'Not reported',insider=h.insider===true?'RugCheck insider flag: yes':h.insider===false?'RugCheck insider flag: no':'Insider flag not reported';return '<div class="nx-holder-row"><div><b>#'+(index+1)+' · '+escNx(pct)+'</b><small>Holder account: '+escNx(account)+'</small><small>Owner: '+escNx(owner)+'</small></div><div><small>'+escNx(amountLabel(h))+'</small><small>'+escNx(insider)+'</small></div></div>'}).join('')||'<p class="nx-note">RugCheck did not return top-holder records for this report.</p>';
+ var ownerGroups=Object.create(null),missingOwnerRecords=0,seenHolderAccounts=Object.create(null);
+ topTen.forEach(function(h){var account=String(h.address||'').trim(),owner=String(h.owner||'').trim(),pct=hasNumber(h.pct)&&Number(h.pct)>=0&&Number(h.pct)<=100?Number(h.pct):null;if(account&&seenHolderAccounts[account])return;if(account)seenHolderAccounts[account]=true;if(!owner){missingOwnerRecords++;return}if(!ownerGroups[owner])ownerGroups[owner]={owner:owner,pct:0,records:0,knownPctRecords:0};ownerGroups[owner].records++;if(pct!==null){ownerGroups[owner].pct+=pct;ownerGroups[owner].knownPctRecords++}});
+ var groupedOwners=Object.keys(ownerGroups).map(function(k){return ownerGroups[k]}).sort(function(a,b){return b.pct-a.pct}),topOwnerGroups=groupedOwners.slice(0,10),ownerShare=topOwnerGroups.reduce(function(sum,g){return sum+g.pct},0);
+ var ownerRows=topOwnerGroups.map(function(g,index){return '<div class="nx-holder-row"><div><b>Owner group #'+(index+1)+' · '+g.pct.toFixed(2)+'%</b><small>Reported owner: '+escNx(shortKey(g.owner))+'</small></div><div><small>'+g.records+' token account record(s)</small><small>'+g.knownPctRecords+' percentage value(s)</small></div></div>'}).join('')||'<p class="nx-note">No owner keys were supplied for the returned holder records.</p>';
+ var holderRows=topTen.map(function(h,index){var account=shortKey(h.address),owner=shortKey(h.owner),pct=hasNumber(h.pct)&&Number(h.pct)>=0&&Number(h.pct)<=100?Number(h.pct).toFixed(2)+'%':'Not reported',insider=h.insider===true?'RugCheck insider flag: yes':h.insider===false?'RugCheck insider flag: no':'Insider flag not reported';return '<div class="nx-holder-row"><div><b>#'+(index+1)+' · '+escNx(pct)+'</b><small>Holder account: '+escNx(account)+'</small><small>Owner: '+escNx(owner)+'</small></div><div><small>'+escNx(amountLabel(h))+'</small><small>'+escNx(insider)+'</small></div></div>'}).join('')||'<p class="nx-note">RugCheck did not return top-holder records for this report.</p>';
  var lp=markets.slice(0,5).map(function(m){m=m||{};var v=m.lp&&m.lp.lpLockedPct;return '<div class="nx-report-row"><span>'+escNx(m.marketType||'Market')+'</span><b>'+(hasNumber(v)?Number(v).toFixed(2)+'%':'Not reported')+'</b></div>'}).join('')||'<p class="nx-note">No market-level LP lock percentages were supplied in this report.</p>';
  var networkRows=networks.slice(0,5).map(function(item,index){return '<div class="nx-holder-row"><div><b>Network '+(index+1)+' · '+escNx(item.type||'Type not reported')+'</b><small>ID: '+escNx(shortKey(item.id))+'</small></div><div><small>Size: '+escNx(hasNumber(item.size)?Number(item.size).toLocaleString():'Not reported')+'</small><small>Active accounts: '+escNx(hasNumber(item.activeAccounts)?Number(item.activeAccounts).toLocaleString():'Not reported')+'</small></div></div>'}).join('')||'<p class="nx-note">No insider-network records were returned.</p>';
  var riskHtml=risks.length?risks.slice(0,20).map(function(x){return '<div class="nx-risk-item '+(String(x.level||'').toLowerCase()==='danger'?'danger':'')+'"><b>'+escNx(x.name||'Detected risk')+' · '+escNx(x.level||'Unclassified')+'</b><p>'+escNx(x.description||'No description returned.')+(x.value?' Value: '+escNx(x.value):'')+'</p></div>'}).join(''):'<p class="nx-note">No named risks were returned by RugCheck in this report. This is not proof that the token is safe.</p>';
  var mint=authorityValue(token,'mintAuthority'),freeze=authorityValue(token,'freezeAuthority'),retrieved=new Date().toLocaleString();
  return '<div class="nx-report-grid"><div class="nx-report-stat"><small>RUGCHECK NORMALISED SCORE</small><b>'+escNx(scoreLabel)+'</b></div><div class="nx-report-stat"><small>SCORE DIRECTION</small><b>'+(normOk?'Higher scores mean more risk':'Not available')+'</b></div><div class="nx-report-stat"><small>DETECTED RISK ITEMS</small><b>'+risks.length+'</b></div><div class="nx-report-stat"><small>TOTAL MARKET LIQUIDITY</small><b>'+escNx(r.totalMarketLiquidity==null?'Not reported':money(r.totalMarketLiquidity))+'</b></div><div class="nx-report-stat"><small>TOTAL HOLDERS</small><b>'+escNx(hasNumber(r.totalHolders)?Number(r.totalHolders).toLocaleString():'Not reported')+'</b></div><div class="nx-report-stat"><small>ACTIVE INSIDERS DETECTED</small><b>'+escNx(hasNumber(r.graphInsidersDetected)?Number(r.graphInsidersDetected).toLocaleString():'Not reported')+'</b></div></div>'+
  '<div class="nx-report-section"><h4>Mint and freeze authority · RugCheck</h4><div class="nx-report-row"><span>Mint authority</span><b>'+showAuthority(mint)+'</b></div><div class="nx-report-row"><span>Freeze authority</span><b>'+showAuthority(freeze)+'</b></div><div class="nx-report-row"><span>Token program</span><b>'+escNx(r.tokenProgram||'Not reported')+'</b></div><div class="nx-report-row"><span>Metadata mutable</span><b>'+escNx(r.tokenMeta&&typeof r.tokenMeta.mutable==='boolean'?(r.tokenMeta.mutable?'Yes':'No'):'Not reported')+'</b></div></div>'+
- '<div class="nx-report-section"><h4>Top-holder concentration · RugCheck data</h4><div class="nx-report-row"><span>Share across first 10 returned records</span><b>'+escNx(holderShare)+'</b></div><div class="nx-report-row"><span>Holder records returned</span><b>'+holders.length+'</b></div>'+holderRows+'<p class="nx-report-foot">Holder account and owner are separate fields. RugCheck top-holder data is provider-sourced; it is not an independently enumerated full supply distribution.</p></div>'+
+ '<div class="nx-report-section"><h4>Top-holder concentration · RugCheck data</h4><div class="nx-report-row"><span>Share across first 10 returned token-account records</span><b>'+escNx(holderShare)+'</b></div><div class="nx-report-row"><span>Owner-group share within those records</span><b>'+ (topOwnerGroups.length?escNx(ownerShare.toFixed(2)+'% across '+topOwnerGroups.length+' reported owners'):'Not reported')+'</b></div><div class="nx-report-row"><span>Unique reported owner groups</span><b>'+groupedOwners.length+'</b></div><div class="nx-report-row"><span>Records without owner key</span><b>'+missingOwnerRecords+'</b></div><div class="nx-report-row"><span>Holder records returned</span><b>'+holders.length+'</b></div>'+ownerRows+holderRows+'<p class="nx-report-foot">Multiple token accounts with the same reported owner are grouped to avoid counting them as separate wallets. Percentages cover only the first 10 returned holder records, not the entire supply. An owner key is not proof of beneficial ownership; custodians, pools and program accounts may be represented.</p></div>'+
  '<div class="nx-report-section"><h4>Insider networks · RugCheck data</h4><div class="nx-report-row"><span>Insider networks returned</span><b>'+networks.length+'</b></div>'+networkRows+'</div>'+
  '<div class="nx-report-section"><h4>Liquidity lock information by market</h4>'+lp+'</div>'+
  (extensionNames.length?'<div class="nx-report-section"><h4>Token extensions reported</h4><p class="nx-note">'+extensionNames.map(escNx).join(' · ')+'</p></div>':'')+
  '<div class="nx-report-section"><h4>Detected risks from RugCheck</h4>'+riskHtml+'</div>'+
  '<p class="nx-report-foot">Retrieved in this browser: '+escNx(retrieved)+'. Provider reports can be cached for up to 10 minutes. RugCheck excludes pools with less than $1,000 liquidity from its analysis, so some pools or locked liquidity may not appear. The normalized score is on a 0–100 scale; higher means more risk. <a href="https://fluxrpc.com/docs/rugcheck/getTokenReport" target="_blank" rel="noreferrer">RugCheck report documentation ↗</a></p>';
 }
+
+var geckoPoolCache=Object.create(null),lastGeckoPoolRequestAt=0;
+function poolLiquidityHtml(poolData,mint,poolAddress){
+ var data=poolData&&poolData.data,attrs=data&&data.attributes||{},rels=data&&data.relationships||{},base=rels.base_token&&rels.base_token.data&&rels.base_token.data.id||'',quote=rels.quote_token&&rels.quote_token.data&&rels.quote_token.data.id||'';
+ function containsMint(id){return String(id||'').endsWith('_'+mint)||String(id||'')===mint}
+ if(String(attrs.address||'')!==poolAddress||(!containsMint(base)&&!containsMint(quote)))throw new Error('GeckoTerminal returned a different pool or a pool that does not contain the selected mint.');
+ function n(v){return v!==null&&v!==undefined&&v!==''&&Number.isFinite(Number(v))?Number(v):null}
+ function fmt(v){return v===null?'Not reported':money(v)}
+ var volume=attrs.volume_usd||{},tx=attrs.transactions||{},h1=tx.h1||{},h24=tx.h24||{},change=attrs.price_change_percentage||{};
+ var reserve=n(attrs.reserve_in_usd),v1=n(volume.h1),v24=n(volume.h24),buyers=n(h1.buyers),sellers=n(h1.sellers),unique=n(h1.unique_traders);
+ var rows=[
+  ['Pool',attrs.name||'Not reported'],
+  ['Current pool reserve · USD',fmt(reserve)],
+  ['1H trading volume · USD',fmt(v1)],
+  ['24H trading volume · USD',fmt(v24)],
+  ['1H price change',n(change.h1)===null?'Not reported':n(change.h1).toFixed(2)+'%'],
+  ['24H price change',n(change.h24)===null?'Not reported':n(change.h24).toFixed(2)+'%'],
+  ['1H buyers / sellers',(buyers===null?'?':buyers.toLocaleString())+' / '+(sellers===null?'?':sellers.toLocaleString())],
+  ['1H unique traders',unique===null?'Not reported':unique.toLocaleString()],
+  ['24H buys / sells',(n(h24.buys)===null?'?':Number(h24.buys).toLocaleString())+' / '+(n(h24.sells)===null?'?':Number(h24.sells).toLocaleString())],
+  ['Pool first-trade date',attrs.pool_created_at||'Not reported'],
+  ['DEX',rels.dex&&rels.dex.data&&rels.dex.data.id||'Not reported']
+ ];
+ return '<div class="nx-report-section"><h4>Live pool snapshot · GeckoTerminal Public API</h4>'+rows.map(function(row){return '<div class="nx-report-row"><span>'+escNx(row[0])+'</span><b>'+escNx(String(row[1]))+'</b></div>'}).join('')+'<p class="nx-report-foot">Pool-level reserve and activity figures are provider-reported snapshots, refreshed separately from the Community Radar feed. Reserve value is not the same as guaranteed executable sell liquidity; token price impact and pool composition still matter. Retrieved '+escNx(new Date().toLocaleString())+'.</p></div>';
+}
+async function verifyPoolLiquidity(){
+ var address=activeRiskAddress,status=el('nx-liquidity-status'),result=el('nx-liquidity-result'),button=el('nx-liquidity-check');
+ if(!validMintAddress(address))return;
+ var token=tokenForAddress(address),poolAddress=token&&String(token.pairAddress||'');
+ if(!poolAddress){status.textContent='No pool address is currently available for this token in the Community Radar feed.';result.innerHTML='';return}
+ var key=address+'|'+poolAddress,cached=geckoPoolCache[key],now=Date.now();
+ if(cached&&now-cached.at<55000){try{result.innerHTML=poolLiquidityHtml(cached.data,address,poolAddress);status.textContent='Showing a cached GeckoTerminal pool response.';return}catch(e){delete geckoPoolCache[key]}}
+ var sharedLast=Number(window.__plutoGeckoLastRequestAt)||lastGeckoPoolRequestAt;
+ if(now-sharedLast<7500){status.textContent='GeckoTerminal public API cooldown active. Wait a few seconds before another uncached request.';return}
+ button.disabled=true;status.textContent='Refreshing the pool snapshot from GeckoTerminal…';result.innerHTML='';
+ try{
+  lastGeckoPoolRequestAt=Date.now();window.__plutoGeckoLastRequestAt=lastGeckoPoolRequestAt;
+  var url='https://api.geckoterminal.com/api/v2/networks/solana/pools/'+encodeURIComponent(poolAddress)+'?include=base_token,quote_token,dex';
+  var controller=typeof AbortController!=='undefined'?new AbortController():null,timeout=controller?setTimeout(function(){controller.abort()},15000):null,response;
+  try{response=await fetch(url,{headers:{accept:'application/json;version=20230203'},signal:controller?controller.signal:undefined,cache:'no-store'})}finally{if(timeout!==null)clearTimeout(timeout)}
+  if(!response.ok){if(response.status===429)throw new Error('GeckoTerminal rate limit reached. Wait about one minute before retrying.');throw new Error('GeckoTerminal returned HTTP '+response.status+'.')}
+  var payload=await response.json();if(!payload||!payload.data||!payload.data.attributes)throw new Error('GeckoTerminal returned an unexpected pool response.');
+  if(activeRiskAddress!==address)return;
+  result.innerHTML=poolLiquidityHtml(payload,address,poolAddress);geckoPoolCache[key]={data:payload,at:Date.now()};status.textContent='Pool data refreshed from GeckoTerminal at '+new Date().toLocaleTimeString()+'.';
+ }catch(error){
+  if(activeRiskAddress!==address)return;
+  result.innerHTML='';status.textContent=(error.name==='AbortError'?'GeckoTerminal pool request timed out. ':'Pool verification unavailable: ')+error.message;
+ }finally{button.disabled=false}
+}
+
 async function runRiskReport(address){
  var dlg=el('nx-risk-dialog'),status=el('nx-risk-status'),result=el('nx-risk-result'),addr=String(address||'').trim();
  if(!validMintAddress(addr)){status.textContent='The selected string does not look like a valid Solana mint address.';return}
@@ -403,6 +459,7 @@ async function runRiskReport(address){
  activeRiskAddress=addr;activeRiskReport=null;
  el('nx-risk-address').textContent=addr;
  el('nx-authority-check').disabled=false;
+ el('nx-liquidity-check').disabled=!(tokenForAddress(addr)&&tokenForAddress(addr).pairAddress);el('nx-liquidity-status').textContent='';el('nx-liquidity-result').innerHTML='';
  el('nx-authority-status').textContent='';
  el('nx-authority-result').innerHTML='';
  status.textContent='Requesting a token report from RugCheck…';
@@ -463,6 +520,7 @@ async function verifyAuthorities(){
 }
 if(el('nx-risk-close'))el('nx-risk-close').addEventListener('click',function(){el('nx-risk-dialog').close()});
 if(el('nx-authority-check'))el('nx-authority-check').addEventListener('click',verifyAuthorities);
+el('nx-liquidity-check').addEventListener('click',verifyPoolLiquidity);
 
 function renderAll(){renderQuality();renderResearch();renderEvents()}
 function keepLiveTokens(){
