@@ -404,6 +404,9 @@ assert.ok(element("nx-risk-result").innerHTML.includes("Owner group #1 · 35.00%
 assert.ok(element("nx-risk-result").innerHTML.includes("Records without owner key"), "Missing owner-key records must be counted separately.");
 assert.ok(element("nx-risk-dialog").open, "Risk report dialog should open.");
 assert.equal(element("nx-exit-quote").disabled, false, "Trade-size exit impact should be enabled for the selected mint.");
+assert.equal(element("nx-exit-observe-start").disabled, false, "Opt-in quote observation should be enabled after selecting a token.");
+assert.equal(element("nx-exit-observe-stop").disabled, true, "Quote observation stop control should remain disabled until observation starts.");
+assert.ok(element("nx-exit-observe-start").handlers.click && element("nx-exit-observe-stop").handlers.click, "Quote observation start and stop controls should be wired.");
 assert.equal(element("nx-liquidity-check").disabled, false, "Live pool verification should be enabled when the token has a known pool.");
 assert.ok(element("nx-liquidity-check").handlers.click, "Live GeckoTerminal pool verification should be wired.");
 element("nx-liquidity-check").handlers.click();
