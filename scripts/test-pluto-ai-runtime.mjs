@@ -329,11 +329,11 @@ assert.ok(liveSearch.handlers.click, "DexScreener search button should be wired.
 liveSearch.handlers.click();
 await wait(25);
 assert.ok(runInContext("tokens.some((t) => t.address === liveMint)", context, { filename: "live-token-check.js" }), "Live search token should be added to the lab.");
-assert.equal(runInContext("tokens.find((t) => t.address === mint).priceUsd", context, { filename: "live-overlay-check.js" }), "120", "Live result should temporarily overlay the snapshot price.");
+assert.equal(Number(runInContext("tokens.find((t) => t.address === mint).priceUsd", context, { filename: "live-overlay-check.js" })), 120, "Live result should temporarily overlay the snapshot price.");
 runInContext("Date.now = () => " + (now + 31 * 60 * 1000), context);
 await sandbox.refresh();
 await wait(25);
-assert.equal(runInContext("tokens.find((t) => t.address === mint).priceUsd", context), "100", "Expired live quote must restore the published snapshot value.");
+assert.equal(Number(runInContext("tokens.find((t) => t.address === mint).priceUsd", context)), 100, "Expired live quote must restore the published snapshot value.");
 assert.equal(runInContext("tokens.some((t) => t.address === liveMint)", context), false, "Expired live-only tokens must be removed from the lab.");
 
 function getBook(ctx) { return JSON.parse(runInContext("JSON.stringify(book)", ctx)); }
