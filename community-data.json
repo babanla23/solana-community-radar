@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2027-01-01T23:56:59.080Z",
+  "updatedAt": "2027-01-02T00:04:45.508Z",
   "accounts": {
     "abhinavxj": {
       "handle": "AbhinavXJ",
@@ -2082,15 +2082,57 @@
       "status": "lookup_error",
       "communities": [],
       "error": "This endpoint is retired: X no longer shows which communities another account belongs to. Nothing was looked up and you have not been billed. Retrying will not help. /twitter/community/info, /twitter/community/members and /twitter/community/search still work."
+    },
+    "pythnetwork": {
+      "handle": "PythNetwork",
+      "user": {
+        "id": "1376553581508059144",
+        "username": "PythNetwork",
+        "name": "Pyth Network 🔮",
+        "followersCount": 0,
+        "profileUrl": "https://x.com/PythNetwork"
+      },
+      "projects": [
+        {
+          "address": "HZ1JovNiVvGrGNiiYvEozEVgZ58xaU3RKwX8eACQBCt3",
+          "name": "Pyth Network",
+          "symbol": "PYTH"
+        }
+      ],
+      "checkedAt": "2027-01-02T00:04:45.508Z",
+      "status": "matched_via_community_roster",
+      "communityPages": 1,
+      "communities": [
+        {
+          "id": "1840746832215097412",
+          "name": "The Pyth Portico",
+          "description": "",
+          "url": "https://x.com/i/communities/1840746832215097412",
+          "memberCount": 7630,
+          "moderatorCount": 0,
+          "role": "Admin",
+          "creator": null,
+          "admin": null,
+          "primaryTopic": "Cryptocurrency",
+          "joinPolicy": "",
+          "createdAt": null
+        }
+      ]
     }
   },
   "lastRun": {
-    "discoveredProfiles": 139,
-    "newlyCheckedProfiles": 0,
-    "cachedProfilesSkipped": 7,
-    "failedProfiles": 64,
-    "attemptedApiCalls": 124,
-    "startingCredits": 0.4804,
-    "spendCeiling": 0.1
+    "discoveredProfiles": 154,
+    "newlyCheckedProfiles": 1,
+    "matchedProfiles": 1,
+    "cachedProfilesSkipped": 0,
+    "failedProfiles": 0,
+    "attemptedApiCalls": 125,
+    "startingCredits": 0.4324,
+    "spendCeiling": 0.1,
+    "communitySearchQueries": 29,
+    "scannedCommunities": 80,
+    "scannedMemberPages": 96,
+    "membershipMatches": 1,
+    "matchingCoverage": "Exact X usernames matched against scanned public Community member rosters. Profiles not matched are not confirmed to have zero memberships."
   }
 }
