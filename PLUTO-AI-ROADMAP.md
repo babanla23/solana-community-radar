@@ -98,7 +98,7 @@ The official GMGN documentation describes agent query access that can expose tok
 - Group RugCheck's first 10 returned token-account records by their reported `owner` key. Present account-level and owner-group percentages separately, count records with missing owner keys, and disclose that the provider sample is not a complete token-supply census or proof of beneficial ownership.
 - Add a separate on-demand GeckoTerminal Public API v2 pool lookup using the token's selected Community Radar pool address.
 - Verify both the exact pool address and that one pool-side token relationship contains the selected mint before showing any reserve/volume/activity data.
-- Show current reported USD reserves, 1H/24H volume and price change, buy/sell counts, unique trader count, pool first-trade date and DEX ID only when returned.
+- Show current reported USD reserves and, when the provider returns it, base/quote pool composition and the selected mint's side balance. Also show 1H/24H volume and price change, buy/sell counts, unique trader count, pool first-trade date and DEX ID only when returned.
 - Share one conservative browser cooldown across GeckoTerminal historical candles and pool checks; cache successful pool data briefly, reject mismatched pool responses, and do not reuse stale metrics after failures.
 - No API key is required for the documented public GeckoTerminal v2 pool route. Provider-reported reserves are not a guaranteed executable sale value.
 
