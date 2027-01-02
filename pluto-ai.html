@@ -170,6 +170,7 @@ $('search').oninput=renderFeed;$('sort').onchange=renderFeed;$('refresh').onclic
 
 
 
+
 (function(){
 'use strict';
 var liveCache=[],communityByAddress={},communityRosterUpdatedAt=null,communityRosterLoadedAt=0;
@@ -242,15 +243,17 @@ function communityUrl(value){try{var u=new URL(value),parts=u.pathname.split('/'
 function renderCommunityEvidence(token){
  var parts=[],direct=(Array.isArray(token.links)?token.links:[]).filter(function(link){return link&&communityUrl(link.url)});
  direct.slice(0,2).forEach(function(link){parts.push('<span class="nx-tag">Project-listed X Community</span> <a class="nx-community-link" target="_blank" rel="noopener noreferrer" href="'+escNx(communityUrl(link.url))+'">'+escNx(link.label||'Open Community')+' ↗</a>')});
- var account=communityByAddress[token.address];
- if(!account)return parts.join(' · ')||'<span class="nx-tag">No linked X roster record</span>';
- var communities=(Array.isArray(account.communities)?account.communities:[]).filter(function(item){return item&&communityUrl(item.url)});
- if(account.handle)parts.push('<span class="nx-tag">Linked X account @'+escNx(account.handle)+'</span>');
+ var accounts=Array.isArray(communityByAddress[token.address])?communityByAddress[token.address]:[];
+ if(!accounts.length)return parts.join(' · ')||'<span class="nx-tag">No linked X roster record</span>';
+ accounts.slice(0,3).forEach(function(account){if(account.handle)parts.push('<span class="nx-tag">Linked X account @'+escNx(account.handle)+'</span>')});
+ if(accounts.length>3)parts.push('<span class="nx-tag">+'+(accounts.length-3)+' linked accounts</span>');
+ var seen={},communities=[];
+ accounts.forEach(function(account){(Array.isArray(account.communities)?account.communities:[]).forEach(function(item){var url=item&&communityUrl(item.url);if(url&&!seen[url]){seen[url]=true;communities.push({item:item,url:url,handle:account.handle||''})}})});
  if(communities.length){
-  parts.push('<span class="nx-community-label">Communities on linked account:</span>');
-  communities.slice(0,3).forEach(function(item){var count=Number(item.memberCount),members=Number.isFinite(count)&&count>0?' · '+count.toLocaleString()+' members':'';parts.push('<a class="nx-community-link" target="_blank" rel="noopener noreferrer" href="'+escNx(communityUrl(item.url))+'">'+escNx(item.name||'X Community')+escNx(members)+' ↗</a>')});
-  if(communities.length>3)parts.push('<span class="nx-tag">+'+(communities.length-3)+' more</span>');
- }else parts.push('<span class="nx-tag">No Community entries in this roster record</span>');
+  parts.push('<span class="nx-community-label">Communities on linked X accounts (association, not proof of ownership):</span>');
+  communities.slice(0,3).forEach(function(entry){var item=entry.item,count=Number(item.memberCount),members=Number.isFinite(count)&&count>0?' · '+count.toLocaleString()+' members':'';parts.push('<a class="nx-community-link" target="_blank" rel="noopener noreferrer" href="'+escNx(entry.url)+'">'+escNx(item.name||'X Community')+escNx(members)+' ↗</a>')});
+  if(communities.length>3)parts.push('<span class="nx-tag">+'+(communities.length-3)+' more Communities</span>');
+ }else parts.push('<span class="nx-tag">No Community entries on linked account(s)</span>');
  return parts.join(' · ');
 }
 async function loadXCommunityRoster(){
@@ -261,11 +264,13 @@ async function loadXCommunityRoster(){
   var response=await fetch('https://raw.githubusercontent.com/babanla23/solana-community-radar/main/community-data.json?cache='+Date.now(),{cache:'no-store'});
   if(!response.ok)throw new Error('HTTP '+response.status);
   var data=await response.json(),map={};
-  Object.keys(data.accounts||{}).forEach(function(key){var account=data.accounts[key]||{};(Array.isArray(account.projects)?account.projects:[]).forEach(function(project){if(!project||!project.address)return;map[project.address]={handle:account.user&&account.user.username||account.handle||key,profileUrl:account.user&&account.user.profileUrl||'',communities:Array.isArray(account.communities)?account.communities:[],checkedAt:account.checkedAt,status:account.status}})});
+  Object.keys(data.accounts||{}).forEach(function(key){var account=data.accounts[key]||{},record={key:key,handle:account.user&&account.user.username||account.handle||key,profileUrl:account.user&&account.user.profileUrl||'',communities:Array.isArray(account.communities)?account.communities:[],checkedAt:account.checkedAt,status:account.status};(Array.isArray(account.projects)?account.projects:[]).forEach(function(project){if(!project||!project.address)return;if(!map[project.address])map[project.address]=[];if(!map[project.address].some(function(existing){return existing.key===key}))map[project.address].push(record)})});
   communityByAddress=map;communityRosterUpdatedAt=data.updatedAt||null;
-  var linked=Object.keys(map).length,total=Object.keys(map).reduce(function(sum,address){return sum+map[address].communities.filter(function(item){return item&&communityUrl(item.url)}).length},0);
-  if(state){state.textContent='X roster · '+linked+' linked accounts · '+total+' Community records'+(communityRosterUpdatedAt?' · '+new Date(communityRosterUpdatedAt).toLocaleDateString():'');state.className='nx-state'}
-  renderResearch();record('X Community roster loaded: '+linked+' linked account(s)','DATA');
+  var linkedTokens=Object.keys(map).length,accountCount=Object.keys(data.accounts||{}).length,projectLinks=Object.keys(map).reduce(function(sum,address){return sum+map[address].length},0),communitySet={};
+  Object.keys(data.accounts||{}).forEach(function(key){(Array.isArray(data.accounts[key].communities)?data.accounts[key].communities:[]).forEach(function(item){var url=item&&communityUrl(item.url);if(url)communitySet[url]=true})});
+  var communityCount=Object.keys(communitySet).length;
+  if(state){state.textContent='X roster · '+accountCount+' accounts · '+linkedTokens+' token addresses · '+communityCount+' Communities'+(communityRosterUpdatedAt?' · '+new Date(communityRosterUpdatedAt).toLocaleDateString():'');state.className='nx-state'}
+  renderResearch();record('X Community roster loaded: '+accountCount+' account(s), '+projectLinks+' account-to-token links','DATA');
  }catch(error){if(state){state.textContent='X roster unavailable';state.className='nx-state warn'}record('X Community roster unavailable','WARN')}
 }
 function renderResearch(){
@@ -459,6 +464,7 @@ var updateCount=0;
 var timer=setInterval(function(){if(document.hidden)return;renderAll();updateCount++;if(lastUpdated&&String(lastUpdated)!==lastSnapshotLogged){lastSnapshotLogged=String(lastUpdated);record('Community Radar snapshot loaded','DATA')}if(updateCount>1000)clearInterval(timer)},3000);
 renderAll();
 })();
+
 
 
 
