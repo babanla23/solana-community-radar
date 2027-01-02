@@ -21,6 +21,32 @@ const geckoPayload = {
     quote: { name: "USD Coin", symbol: "USDC", address: "MockUSDC111111111111111111111111111111111" },
   },
 };
+const geckoPoolPayload = {
+  data: {
+    id: "solana_PoolMock123",
+    type: "pool",
+    attributes: {
+      address: "PoolMock123",
+      name: "SOL / USDC",
+      reserve_in_usd: "50000",
+      volume_usd: { h1: "1200", h24: "20000" },
+      price_change_percentage: { h1: "2.5", h24: "8.5" },
+      transactions: {
+        h1: { buys: 6, sells: 4, buyers: 5, sellers: 4, unique_traders: 8 },
+        h24: { buys: 50, sells: 45 },
+      },
+      pool_created_at: "2026-12-01T00:00:00Z",
+    },
+    relationships: {
+      base_token: { data: { id: "solana_" + mint, type: "token" } },
+      quote_token: { data: { id: "solana_MockUSDC111111111111111111111111111111111", type: "token" } },
+      dex: { data: { id: "raydium", type: "dex" } },
+    },
+  },
+};
+let mockedPoolAddress = "PoolMock123";
+let mockedPoolMint = mint;
+let geckoPoolStatus = 200;
 const snapshot = {
   updatedAt: new Date(now).toISOString(),
   tokens: [{
@@ -87,7 +113,9 @@ const rugReport = {
   graphInsidersDetected: 2,
   topHolders: [
     { address: "AcctOne", owner: "OwnerOne", pct: 30, uiAmountString: "300", insider: true },
+    { address: "AcctOneAlt", owner: "OwnerOne", pct: 5, uiAmountString: "50", insider: false },
     { address: "AcctTwo", owner: "OwnerTwo", pct: 10, uiAmountString: "100", insider: false },
+    { address: "AcctNoOwner", pct: 2, uiAmountString: "20" },
   ],
   markets: [{ marketType: "raydium", lp: { lpLockedPct: 75.5 } }],
   insiderNetworks: [{ id: "insider-net-1", type: "trade", size: 8, activeAccounts: 4 }],
@@ -101,6 +129,7 @@ const confirmMessages = [];
 const alertMessages = [];
 const requestLog = [];
 const geckoRequests = [];
+const geckoPoolRequests = [];
 const downloadedBlobs = new Map();
 const revokedObjectUrls = [];
 let downloadSequence = 0;
@@ -218,6 +247,14 @@ const fetchMock = async (url, options = {}) => {
       },
     };
   }
+  if (address.includes("api.geckoterminal.com") && address.includes("/pools/") && !address.includes("/ohlcv/")) {
+    geckoPoolRequests.push({ url: address, options });
+    const body = JSON.parse(JSON.stringify(geckoPoolPayload));
+    body.data.attributes.address = mockedPoolAddress;
+    body.data.relationships.base_token.data.id = "solana_" + mockedPoolMint;
+    body.data.id = "solana_" + mockedPoolAddress;
+    return { ok: geckoPoolStatus === 200, status: geckoPoolStatus, async json() { return body; } };
+  }
   if (address.includes("api.geckoterminal.com")) {
     geckoRequests.push({ url: address, options });
     return { ok: geckoHttpStatus === 200, status: geckoHttpStatus, async json() { return geckoPayload; } };
@@ -317,7 +354,26 @@ assert.ok(element("nx-risk-result").innerHTML.includes("OwnerTwo"), "Risk report
 assert.ok(element("nx-risk-result").innerHTML.includes("Alpha") === false, "Holder report should remain separate from X social evidence.");
 assert.ok(element("nx-risk-result").innerHTML.includes("insider flag"), "RugCheck insider flags should be presented.");
 assert.ok(element("nx-risk-result").innerHTML.includes("Insider networks · RugCheck data"), "Insider-network detail section should render.");
+assert.ok(element("nx-risk-result").innerHTML.includes("Owner group #1 · 35.00%"), "Two holder token accounts belonging to one reported owner must be grouped into one owner share.");
+assert.ok(element("nx-risk-result").innerHTML.includes("Records without owner key"), "Missing owner-key records must be counted separately.");
 assert.ok(element("nx-risk-dialog").open, "Risk report dialog should open.");
+assert.equal(element("nx-liquidity-check").disabled, false, "Live pool verification should be enabled when the token has a known pool.");
+assert.ok(element("nx-liquidity-check").handlers.click, "Live GeckoTerminal pool verification should be wired.");
+element("nx-liquidity-check").handlers.click();
+await wait(30);
+assert.ok(geckoPoolRequests.length === 1, "Pool verification should make one independent GeckoTerminal request.");
+assert.ok(element("nx-liquidity-result").innerHTML.includes("$50,000.00"), "Pool verification should render the independent reserve snapshot.");
+assert.ok(element("nx-liquidity-result").innerHTML.includes("$1,200.00"), "Pool verification should render one-hour pool volume.");
+assert.equal(new URL(geckoPoolRequests[0].url).searchParams.get("include"), "base_token,quote_token,dex", "Pool request should include base/quote and DEX relationships.");
+runInContext("Date.now = () => " + (now + 20000), context);
+runInContext("tokens.find((t) => t.address === mint).pairAddress = 'PoolMockWrong'", context);
+mockedPoolAddress = "DifferentPool";
+element("nx-liquidity-check").handlers.click();
+await wait(30);
+assert.ok(element("nx-liquidity-status").textContent.includes("different pool"), "GeckoTerminal liquidity data must be rejected when the provider returns a different pool address.");
+mockedPoolAddress = "PoolMock123";
+runInContext("tokens.find((t) => t.address === mint).pairAddress = 'PoolMock123'", context);
+runInContext("Date.now = () => " + (now + 30000), context);
 
 confirmResult = false;
 const beforeCancelled = vmBookLength(context);
