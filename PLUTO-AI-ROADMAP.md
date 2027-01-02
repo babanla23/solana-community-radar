@@ -37,13 +37,12 @@ The NEXUS repository's market search, token-profile/boost discovery, Solana filt
 
 ## Next stages
 
-1. **Data-quality and market monitoring:** validate timestamps, missing fields, duplicate pools, and price freshness; add a safe refresh status and stale-data warning.
-2. **Risk research:** evaluate a maintained rug-check source and independent liquidity/holder/authority checks. Never label a token safe based on a single score.
-3. **Smart-wallet intelligence:** evaluate GMGN integration, verify supported endpoints, data licensing, costs and rate limits; show source timestamps and wallet evidence.
-4. **AI research assistant:** add xAI analysis only after a server-side secret store and rate limiting are configured. Send public token metrics, not user secrets.
-5. **Historical replay and strategy tests:** add reproducible backtests with fees, slippage assumptions and clear limitations.
-6. **Portfolio analytics:** optional export and performance summaries; keep risk sizing conservative.
-7. **Execution:** not included. Requires a separate design, threat model, explicit user approval and additional safeguards.
+1. **Risk research:** evaluate a maintained rug-check source and independent liquidity, holder-concentration, mint/freeze authority and transaction checks. Never label a token safe based on a single score.
+2. **Smart-wallet intelligence:** evaluate GMGN integration, verify supported endpoints, data licensing, costs and rate limits; show source timestamps, wallet evidence and historical context.
+3. **AI research assistant:** add xAI analysis only after a server-side secret store, access controls and rate limiting are configured. Send public token metrics, not user secrets.
+4. **Historical replay and strategy tests:** add reproducible backtests with realistic fees, slippage assumptions, time-aligned data and clear limitations.
+5. **Portfolio analytics:** add realized/unrealized summaries and exportable paper-trade history; keep risk sizing conservative.
+6. **Execution:** not included. Requires a separate design, threat model, explicit user approval and additional safeguards.
 
 ## Deployment
 
