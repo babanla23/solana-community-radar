@@ -2,6 +2,62 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PLUTO AI | Paper Intelligence</title>
 <style>
 :root{color-scheme:dark;--bg:#080d14;--panel:#111a26;--line:#28394c;--muted:#91a4b9;--green:#9af0bf;--amber:#ffd58a;--red:#ff9292}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0,#18374a,transparent 38%),var(--bg);color:#eef5ff;font:14px/1.5 system-ui,sans-serif}.wrap{max-width:1120px;margin:auto;padding:22px 16px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.brand{display:flex;gap:11px;align-items:center}.logo{background:var(--green);color:#07140d;border-radius:12px;padding:7px 12px;font-size:22px;font-weight:900}.eyebrow{font-size:10px;letter-spacing:2px;color:var(--green)}h1{font-size:21px;margin:0}.signature{font-size:9px;letter-spacing:2px;color:var(--green);font-weight:800}.link,button,select,input{border:1px solid var(--line);border-radius:9px;padding:10px 12px;background:#0b1420;color:#eef5ff}button{cursor:pointer}.primary{background:var(--green);color:#07140d;border:0;font-weight:850}.hero{margin:22px 0;padding:24px;border:1px solid #294b56;border-radius:16px;background:linear-gradient(120deg,#153244,#111a26)}.hero h2{font-size:clamp(25px,4vw,36px);margin:0 0 7px}.hero p,.muted{color:var(--muted)}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.stat,.panel,.token{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:13px}.stat small{display:block;color:var(--muted)}.stat b{font-size:22px}.layout{display:grid;grid-template-columns:1.1fr .9fr;gap:12px;margin-top:14px}.panel h3{margin:0 0 10px;font-size:15px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1;min-width:130px}.field{display:grid;gap:5px;margin:10px 0}.field label{font-size:11px;color:var(--muted)}input,select{width:100%}.tokenlist{display:grid;gap:8px;max-height:590px;overflow:auto}.token{display:flex;gap:10px;align-items:center;padding:10px}.token img{width:36px;height:36px;border-radius:9px;object-fit:cover;background:#26384b}.tokenmain{min-width:0;flex:1}.tokenmain b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tokenmain small{color:var(--muted)}.token button{padding:7px 9px;font-size:11px}.tag{font-size:10px;padding:3px 7px;border:1px solid var(--line);border-radius:20px;color:var(--muted)}.tag.good{color:var(--green);border-color:#356e51}.tag.warn{color:var(--amber);border-color:#735a32}.tag.bad{color:var(--red);border-color:#704040}.position{border-top:1px solid var(--line);padding:10px 0;display:grid;grid-template-columns:1fr auto;gap:8px}.position b{display:block}.position small{color:var(--muted)}.positive{color:var(--green)}.negative{color:var(--red)}.notice{padding:11px;border:1px solid #735a32;background:#2a2113;border-radius:10px;color:#ffe0a5;font-size:12px;margin:12px 0}.empty{padding:25px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:10px}.foot{text-align:center;color:#718096;font-size:11px;margin:24px 0}@media(max-width:760px){.layout{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.wrap{padding:15px 11px}}
+
+:root{--purple:#742cff;--violet:#a45cff;--cyan:#11d8c2}
+body{background:radial-gradient(ellipse at 72% 0,#25114a 0,transparent 38%),var(--bg)}
+.logo{background:linear-gradient(135deg,#742cff,#a45cff);color:#fff;box-shadow:0 0 22px #742cff55}
+.hero{border-color:#4b2a83;background:linear-gradient(115deg,#1b1240,#111a26)}
+.eyebrow,.signature{color:#b78aff}
+.primary{background:linear-gradient(100deg,#742cff,#a45cff);color:#fff}
+.nx-panel{margin-top:14px}
+.nx-kicker{font-size:9px;letter-spacing:1.7px;color:#b78aff;font-weight:800;margin:0 0 5px}
+.nx-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.nx-heading h3{margin:0 0 5px}
+.nx-heading p{margin:0}
+.nx-live-search{display:grid;grid-template-columns:minmax(160px,1fr) auto;gap:8px;margin:12px 0}
+.nx-live-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.nx-live-result{background:#101027;border:1px solid #302453;border-radius:11px;padding:10px;display:flex;align-items:center;gap:9px;min-width:0}
+.nx-live-result-main{flex:1;min-width:0}
+.nx-live-result b,.nx-live-result small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nx-live-result small{color:var(--muted);font-size:10px;margin-top:3px}
+.nx-live-result button,.nx-signal button{padding:7px 10px;font-size:10px;background:#241447;border-color:#6134a4;white-space:nowrap}
+.nx-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
+.nx-metric{background:#0c0c20;border:1px solid #292044;border-radius:10px;padding:10px;min-width:0}
+.nx-metric small{display:block;color:var(--muted);font-size:9px}
+.nx-metric b{font-size:18px;display:block;margin-top:3px}
+.nx-controls{margin:12px 0}
+.nx-controls>*{min-width:145px}
+.nx-signal-list{display:grid;gap:8px;max-height:590px;overflow:auto}
+.nx-signal{display:grid;grid-template-columns:minmax(0,1.3fr) auto minmax(130px,.9fr) auto;gap:10px;align-items:center;background:#101027;border:1px solid #292044;border-radius:11px;padding:10px}
+.nx-signal-main{min-width:0}
+.nx-signal-main b,.nx-signal-main small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nx-signal-main small{font-size:10px;color:var(--muted);margin-top:3px}
+.nx-score{font-size:18px;font-weight:900;color:#d6b9ff;background:#26164a;border:1px solid #52318a;border-radius:9px;padding:7px 9px;min-width:46px;text-align:center}
+.nx-signal-meta{font-size:10px;color:var(--muted);line-height:1.6}
+.nx-tag{display:inline-block;margin:2px 3px 2px 0;padding:2px 6px;border:1px solid #4b3674;border-radius:20px;color:#d8c8ff;font-size:9px}
+.nx-tag.warn{border-color:#76552a;color:var(--amber)}
+.nx-two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.nx-quality-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.nx-quality-item{border-bottom:1px solid #282044;padding:8px 2px;display:flex;justify-content:space-between;gap:8px;font-size:11px}
+.nx-quality-item span{color:var(--muted)}
+.nx-quality-item b{font-variant-numeric:tabular-nums}
+.nx-state{font-size:10px;border-radius:20px;padding:5px 9px;border:1px solid #385b52;color:var(--green);white-space:nowrap}
+.nx-state.warn{border-color:#76552a;color:var(--amber)}
+.nx-state.bad{border-color:#754047;color:var(--red)}
+.nx-controls-form{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.nx-controls-form .field{margin:4px 0}
+.nx-activity{display:grid;gap:7px;margin-top:10px;max-height:190px;overflow:auto}
+.nx-event{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #26213f;padding:6px 0;font-size:10px}
+.nx-event span{color:var(--muted)}
+.nx-strategies{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.nx-strategy{background:#101027;border:1px solid #292044;border-radius:11px;padding:12px}
+.nx-strategy b{display:block;font-size:12px}
+.nx-strategy p{font-size:10px;color:var(--muted);min-height:42px;margin:6px 0}
+.nx-strategy span{font-size:9px;color:#c6a4ff;border:1px solid #4b3674;border-radius:20px;padding:3px 7px}
+.nx-note{font-size:10px;color:var(--muted);line-height:1.6;margin-top:10px}
+@media(max-width:760px){.nx-two{grid-template-columns:1fr}.nx-grid{grid-template-columns:repeat(2,1fr)}.nx-live-results{grid-template-columns:1fr}.nx-signal{grid-template-columns:minmax(0,1fr) auto}.nx-signal-meta{grid-column:1/-1}.nx-signal button{grid-column:2;grid-row:1}.nx-strategies{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.nx-controls-form{grid-template-columns:1fr}.nx-signal{gap:7px}.nx-score{font-size:15px;min-width:40px}}
+
 </style></head><body><main class="wrap">
 <header class="top"><div class="brand"><div class="logo">◎</div><div><div class="eyebrow">FROM PLUTO · SOLANA INTELLIGENCE</div><h1>PLUTO AI</h1><div class="signature">PAPER TRADING LAB</div></div></div><div class="row" style="flex:0"><a class="link" href="./index.html">← Community Radar</a><button id="refresh" class="primary">↻ Refresh data</button></div></header>
 <section class="hero"><h2>Research first. Risk second. Execute last.</h2><p>Explore the latest Community Radar discovery snapshot, inspect transparent market-risk indicators and test hypothetical positions. This lab never signs or broadcasts transactions.</p></section>
@@ -9,6 +65,51 @@
 <div class="notice"><b>Paper mode only.</b> Prices come from a periodically refreshed public discovery snapshot and may be stale. Risk flags below are simple heuristics, not a security audit or a guarantee against rugs. No wallet connection, private key, API key or real-money execution is used.</div>
 <div class="layout"><section class="panel"><h3>Discovery feed</h3><div class="row"><input id="search" placeholder="Search token, ticker or address"><select id="sort"><option value="priorityScore">Radar priority</option><option value="volumeH1">1H volume</option><option value="liquidity">Liquidity</option><option value="priceChangeH1">1H change</option></select></div><p class="muted" id="feedstatus">Loading Community Radar snapshot…</p><div class="tokenlist" id="feed"><div class="empty">Loading tokens…</div></div></section>
 <section class="panel"><h3>Paper portfolio</h3><div class="row"><div class="field"><label>Starting virtual balance (USD)</label><input id="starting" type="number" min="100" step="100" value="10000"></div><div class="field"><label>Default test size (USD)</label><input id="size" type="number" min="1" step="1" value="25"></div></div><button id="reset">Reset paper portfolio</button><p class="muted">Positions and virtual cash are stored only in this browser on this device.</p><div id="ledger"><div class="empty">No paper positions yet. Select a token and open a simulated position.</div></div></section></div>
+
+<section class="panel nx-panel" id="nexus-live-panel">
+  <div class="nx-heading"><div><p class="nx-kicker">NEXUS MERGE · STAGE 2</p><h3>NEXUS live market lookup</h3><p class="muted">Search Solana pairs directly through the same public DexScreener endpoint used by the original NEXUS scanner. Search results are separate from the Community Radar discovery snapshot.</p></div><span class="tag">LIVE LOOKUP</span></div>
+  <div class="nx-live-search"><input id="nx-live-query" placeholder="Search token, ticker or Solana contract address"><button id="nx-live-search" class="primary" type="button">Search DexScreener</button></div>
+  <p class="muted" id="nx-live-status">Optional secondary lookup. It does not replace the Community Radar discovery feed.</p>
+  <div class="nx-live-results" id="nx-live-results"></div>
+</section>
+<section class="panel nx-panel" id="nexus-signal-panel">
+  <div class="nx-heading"><div><p class="nx-kicker">NEXUS INTELLIGENCE ENGINE</p><h3>Research queue</h3><p class="muted">Adapted from the working NEXUS research-score function, using the Community Radar snapshot's 1-hour metrics.</p></div><span id="nx-feed-state" class="nx-state">Checking feed</span></div>
+  <div class="nx-grid" id="nx-metrics"></div>
+  <div class="row nx-controls">
+    <select id="nx-strategy"><option value="all">All candidates</option><option value="Momentum">Momentum</option><option value="Breakout">Breakout Hunter</option><option value="Trend">Trend Follower</option><option value="New pair watch">Degen Finder · new pairs</option></select>
+    <select id="nx-sort"><option value="score">NEXUS research score</option><option value="priority">Community Radar priority</option><option value="liquidity">Liquidity</option><option value="volume">1H volume</option></select>
+    <input id="nx-filter" placeholder="Filter by name, ticker or address">
+  </div>
+  <div id="nx-signal-list" class="nx-signal-list"><div class="empty">Waiting for the first market snapshot…</div></div>
+  <p class="nx-note">Score components: liquidity (up to 30), 1-hour volume (up to 30), moderate positive 1-hour momentum (up to 20) and pair maturity (up to 20). This adapts NEXUS's original score to the available 1-hour fields. It is a research-priority heuristic—not a probability of profit, token-safety rating or buy instruction. Risk flags remain separate.</p>
+</section>
+<div class="nx-two">
+  <section class="panel" id="nexus-quality-panel">
+    <div class="nx-heading"><div><p class="nx-kicker">SOURCE VALIDATION</p><h3>Market data quality</h3><p class="muted">Checks the latest published Community Radar snapshot.</p></div><span id="nx-quality-state" class="nx-state">Checking</span></div>
+    <div class="nx-quality-grid" id="nx-quality-grid"></div>
+    <p class="nx-note" id="nx-quality-note">A successful fetch does not guarantee fresh or complete market data. Missing metrics are counted, not filled with invented values.</p>
+  </section>
+  <section class="panel" id="nexus-risk-panel">
+    <div class="nx-heading"><div><p class="nx-kicker">PAPER CAPITAL PROTECTION</p><h3>Risk guardrails</h3><p class="muted">Local paper-trading limits for new simulated entries.</p></div><span class="tag">NO LIVE EXECUTION</span></div>
+    <div class="nx-controls-form">
+      <div class="field"><label for="nx-max-pct">Maximum per position (% of starting virtual balance)</label><input id="nx-max-pct" type="number" min="0.1" max="10" step="0.1" value="1"></div>
+      <div class="field"><label for="nx-max-open">Maximum open paper positions</label><input id="nx-max-open" type="number" min="1" max="20" step="1" value="5"></div>
+    </div>
+    <p class="nx-note">New paper entries are blocked when the published snapshot is older than 30 minutes, unless that token was just refreshed through NEXUS live lookup. A position-size cap, open-position cap and duplicate-position check are also applied. These limits do not control real funds.</p>
+    <h3 style="margin-top:14px">NEXUS activity log</h3><div id="nx-activity" class="nx-activity"><div class="empty">No events recorded in this browser yet.</div></div>
+  </section>
+</div>
+<section class="panel nx-panel" id="nexus-strategy-panel">
+  <div class="nx-heading"><div><p class="nx-kicker">NEXUS STRATEGY LAB</p><h3>Strategy modules</h3><p class="muted">Reusable strategy concepts from NEXUS, now shown beside the unified research queue.</p></div><span class="tag">RESEARCH ONLY</span></div>
+  <div class="nx-strategies">
+    <article class="nx-strategy"><b>📈 Momentum Trader</b><p>Prioritises positive 1-hour movement with supporting volume and liquidity.</p><span>Candidate tagging only</span></article>
+    <article class="nx-strategy"><b>🚀 Breakout Hunter</b><p>Highlights stronger upward moves with deeper liquidity and higher activity.</p><span>Candidate tagging only</span></article>
+    <article class="nx-strategy"><b>🔁 Trend Follower</b><p>Surfaces positive 1-hour direction with a minimum activity check.</p><span>Candidate tagging only</span></article>
+    <article class="nx-strategy"><b>🔥 Degen Finder</b><p>Flags very new pairs for extra scrutiny; newness is a risk marker, not an advantage.</p><span>High-risk watch only</span></article>
+  </div>
+  <p class="nx-note">The original NEXUS repository described these strategies as in development. They are still not autonomous strategies, do not generate orders and have no verified performance history.</p>
+</section>
+
 <footer class="foot">PLUTO AI · Stage 1: discovery integration + local paper ledger. Market data is informational only. Never enter seed phrases or private keys.</footer>
 </main><script>
 const DATA='https://raw.githubusercontent.com/babanla23/solana-community-radar/main/discovery-data.json',KEY='pluto-ai-paper-v1';let tokens=[],book=loadBook(),lastUpdated=null;const $=id=>document.getElementById(id),money=n=>'$'+Number(n||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}),short=n=>!n?'—':n>=1e6?'$'+(n/1e6).toFixed(2)+'M':n>=1e3?'$'+(n/1e3).toFixed(1)+'K':'$'+Number(n).toFixed(2),safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),validUrl=s=>{try{let u=new URL(s);return ['http:','https:'].includes(u.protocol)?u.href:''}catch{return ''}};
@@ -21,4 +122,155 @@ function render(){let open=book.positions;let value=open.reduce((s,p)=>{let t=to
 function closePosition(id){let i=book.positions.findIndex(p=>String(p.id)===String(id));if(i<0)return;let p=book.positions[i],t=tokens.find(x=>x.address===p.address),now=price(t)||p.entry;book.cash+=p.size*now/p.entry;book.positions.splice(i,1);save();render()}
 async function refresh(){ $('feedstatus').textContent='Fetching latest public snapshot…';try{let r=await fetch(DATA+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);let d=await r.json();tokens=Array.isArray(d.tokens)?d.tokens:[];lastUpdated=d.updatedAt;$('count').textContent=tokens.length.toLocaleString();$('feedstatus').textContent='Snapshot updated '+(lastUpdated?new Date(lastUpdated).toLocaleString():'time unavailable')+' · Showing up to 100 matches.';renderFeed();render()}catch(e){$('feedstatus').textContent='Could not load discovery snapshot: '+e.message+'. Try again.';$('feed').innerHTML='<div class="empty">Feed unavailable. Existing paper positions remain saved in this browser.</div>';render()}}
 $('search').oninput=renderFeed;$('sort').onchange=renderFeed;$('refresh').onclick=refresh;$('reset').onclick=()=>{if(!confirm('Delete all paper positions and reset virtual cash?'))return;book={cash:Number($('starting').value)||10000,initial:Number($('starting').value)||10000,positions:[]};save();render()};refresh();
+</script><script>
+
+(function(){
+'use strict';
+var liveCache=[];
+var settingsKey='pluto-ai-nexus-settings-v1';
+var eventsKey='pluto-ai-nexus-events-v1';
+var settings={maxPositionPct:1,maxOpenPositions:5};
+var events=[];
+var lastSnapshotLogged='';
+function el(id){return document.getElementById(id)}
+function escNx(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function n(v){var x=Number(v);return Number.isFinite(x)?x:0}
+function readSettings(){try{var x=JSON.parse(localStorage.getItem(settingsKey)||'{}');settings.maxPositionPct=Math.min(10,Math.max(.1,n(x.maxPositionPct)||1));settings.maxOpenPositions=Math.min(20,Math.max(1,Math.floor(n(x.maxOpenPositions)||5)))}catch(_){}}
+function readEvents(){try{var x=JSON.parse(localStorage.getItem(eventsKey)||'[]');events=Array.isArray(x)?x.slice(0,15):[]}catch(_){events=[]}}
+function record(message,kind){events.unshift({message:message,kind:kind||'INFO',at:new Date().toISOString()});events=events.slice(0,15);try{localStorage.setItem(eventsKey,JSON.stringify(events))}catch(_){};renderEvents()}
+function renderEvents(){var box=el('nx-activity');if(!box)return;box.innerHTML=events.length?events.slice(0,8).map(function(e){return '<div class="nx-event"><b>'+escNx(e.message)+'</b><span>'+escNx(new Date(e.at).toLocaleTimeString())+'</span></div>'}).join(''):'<div class="empty">No events recorded in this browser yet.</div>'}
+function ageHours(t){var d=n(t.pairCreatedAt);return d>0?Math.max(0,(Date.now()-d)/3600000):null}
+function researchScore(t){
+ var liq=n(t.liquidity),vol=n(t.volumeH1),change=n(t.priceChangeH1),hours=ageHours(t);
+ var liquidity=Math.min(30,Math.log10(Math.max(1,liq))*7.5);
+ var volume=Math.min(30,Math.log10(Math.max(1,vol))*7.5);
+ var momentum=Math.max(0,20-Math.abs(change-8)*.65);
+ var maturity=hours===null?0:Math.min(20,Math.log2(1+hours)*3);
+ return Math.round(Math.max(0,Math.min(100,liquidity+volume+momentum+maturity)));
+}
+function tags(t){
+ var a=[],v=n(t.volumeH1),l=n(t.liquidity),c=n(t.priceChangeH1),h=ageHours(t);
+ if(c>=4&&v>=5000&&l>=10000)a.push('Momentum');
+ if(c>=10&&v>=10000&&l>=25000)a.push('Breakout');
+ if(c>0&&v>=1000)a.push('Trend');
+ if(h!==null&&h<24)a.push('New pair watch');
+ return a;
+}
+function tokenFlags(t){
+ var a=[];
+ if(!(n(t.priceUsd)>0))a.push('Price unavailable');
+ if(n(t.liquidity)<10000)a.push('Low liquidity');
+ if(n(t.volumeH1)<1000)a.push('Low 1H volume');
+ if(Math.abs(n(t.priceChangeH1))>50)a.push('Extreme 1H move');
+ var h=ageHours(t);if(h!==null&&h<24)a.push('Under 24h old');if(h===null)a.push('Age unknown');
+ return a;
+}
+function latestStatus(){
+ var stamp=Date.parse(lastUpdated||'');
+ if(!Number.isFinite(stamp))return {label:'Timestamp unavailable',tone:'bad',age:null,stale:true};
+ var mins=Math.max(0,(Date.now()-stamp)/60000);
+ if(mins>30)return {label:'Stale · '+Math.floor(mins)+'m',tone:'bad',age:mins,stale:true};
+ if(mins>10)return {label:'Delayed · '+Math.floor(mins)+'m',tone:'warn',age:mins,stale:false};
+ return {label:'Fresh · '+Math.max(0,Math.floor(mins))+'m',tone:'good',age:mins,stale:false};
+}
+function snapshotRows(){return (Array.isArray(tokens)?tokens:[]).filter(function(t){return t&&!t._nexusOnly})}
+function renderQuality(){
+ var rows=snapshotRows(),seen={},dup=0,missPrice=0,missLiq=0,missVol=0,bad=0;
+ rows.forEach(function(t){var a=String(t.address||'');if(a){if(seen[a])dup++;else seen[a]=1}
+ var p=Number(t.priceUsd),l=Number(t.liquidity),v=Number(t.volumeH1);
+ if(!Number.isFinite(p)||p<=0)missPrice++;
+ if(!Number.isFinite(l)||l<0)missLiq++;
+ if(!Number.isFinite(v)||v<0)missVol++;
+ if((Number.isFinite(p)&&p<0)||(Number.isFinite(l)&&l<0)||(Number.isFinite(v)&&v<0))bad++;
+ });
+ var st=latestStatus(),state=el('nx-quality-state');
+ if(state){state.textContent=st.label;state.className='nx-state '+(st.tone==='good'?'':st.tone)}
+ var feed=el('nx-feed-state');if(feed){feed.textContent=st.label;feed.className='nx-state '+(st.tone==='good'?'':st.tone)}
+ var grid=el('nx-quality-grid');if(grid)grid.innerHTML=[
+ ['Snapshot records',rows.length],['Duplicate addresses',dup],['Missing / zero prices',missPrice],['Missing liquidity',missLiq],['Missing 1H volume',missVol],['Invalid negative values',bad],['Last update',lastUpdated?new Date(lastUpdated).toLocaleString():'Unavailable'],['Refresh age',st.age===null?'Unknown':Math.floor(st.age)+' minutes']
+ ].map(function(x){return '<div class="nx-quality-item"><span>'+escNx(x[0])+'</span><b>'+escNx(x[1])+'</b></div>'}).join('');
+ var note=el('nx-quality-note');
+ if(note){note.textContent=st.stale?'The snapshot timestamp is missing or older than 30 minutes. New paper positions are blocked until the feed is refreshed or a token is searched live in NEXUS. Existing positions and history remain local.':st.tone==='warn'?'The snapshot is older than 10 minutes. Review prices carefully; new entries remain available but are labelled as delayed.':'Snapshot checks completed. Duplicate addresses and missing values are reported rather than silently replaced. The published snapshot is not a tick-by-tick price feed.'}
+}
+function renderResearch(){
+ var box=el('nx-signal-list');if(!box)return;
+ var all=Array.isArray(tokens)?tokens.slice():[],q=(el('nx-filter')&&el('nx-filter').value||'').toLowerCase(),strategy=el('nx-strategy')?el('nx-strategy').value:'all',sort=el('nx-sort')?el('nx-sort').value:'score';
+ var unique={},rows=[];
+ all.forEach(function(t){if(!t||!t.address)return;var k=String(t.address);if(!unique[k]){unique[k]=t;rows.push(t)}else if(n(t.liquidity)>n(unique[k].liquidity))unique[k]=t});
+ rows=rows.map(function(t){return {t:t,score:researchScore(t),tags:tags(t),flags:tokenFlags(t)}}).filter(function(x){return (!q||[x.t.name,x.t.symbol,x.t.address].some(function(v){return String(v||'').toLowerCase().indexOf(q)>=0}))&&(strategy==='all'||x.tags.indexOf(strategy)>=0)});
+ rows.sort(function(a,b){if(sort==='priority')return n(b.t.priorityScore)-n(a.t.priorityScore);if(sort==='liquidity')return n(b.t.liquidity)-n(a.t.liquidity);if(sort==='volume')return n(b.t.volumeH1)-n(a.t.volumeH1);return b.score-a.score});
+ var scored=rows.filter(function(x){return x.score>=60}).length,flagged=rows.filter(function(x){return x.flags.length>0}).length;
+ var metrics=el('nx-metrics');if(metrics)metrics.innerHTML=[
+ ['Available candidates',rows.length],['Research score ≥ 60',scored],['With basic risk flags',flagged],['Open paper positions',book&&Array.isArray(book.positions)?book.positions.length:0]
+ ].map(function(x){return '<div class="nx-metric"><small>'+escNx(x[0])+'</small><b>'+escNx(x[1])+'</b></div>'}).join('');
+ box.innerHTML=rows.slice(0,50).map(function(x){
+  var t=x.t,tagHtml=x.tags.length?x.tags.map(function(a){return '<span class="nx-tag">'+escNx(a)+'</span>'}).join(''):'<span class="nx-tag">General research</span>';
+  var flagHtml=x.flags.length?x.flags.map(function(a){return '<span class="nx-tag warn">'+escNx(a)+'</span>'}).join(''):'<span class="nx-tag">No basic flags</span>';
+  return '<article class="nx-signal"><div class="nx-signal-main"><b>'+escNx(t.name||'Unknown token')+' ('+escNx(t.symbol||'—')+')</b><small>'+escNx(String(t.address).slice(0,7)+'…'+String(t.address).slice(-5))+' · +escNx(t.priceUsd||'—')+'</small></div><div class="nx-score">'+x.score+'</div><div class="nx-signal-meta">'+tagHtml+'<br>'+flagHtml+'<br>Liq '+escNx(short(t.liquidity))+' · 1H vol '+escNx(short(t.volumeH1))+'</div><button type="button" data-nx-add="'+escNx(t.address)+'">Paper test</button></article>';
+ }).join('')||'<div class="empty">No matching candidates in the current feed. Run a Community Radar refresh or use NEXUS live lookup above.</div>';
+ box.querySelectorAll('[data-nx-add]').forEach(function(b){b.onclick=function(){window.openPosition(b.getAttribute('data-nx-add'))}});
+}
+function renderAll(){renderQuality();renderResearch();renderEvents()}
+function keepLiveTokens(){
+ liveCache=liveCache.filter(function(t){return Date.now()-t._nexusLiveAt<30*60*1000});
+ liveCache.forEach(function(t){var i=tokens.findIndex(function(x){return x.address===t.address});if(i<0){var copy=Object.assign({},t);copy._nexusOnly=true;tokens.push(copy)}else Object.assign(tokens[i],t)});
+ if(el('count'))el('count').textContent=tokens.length.toLocaleString();
+ if(typeof renderFeed==='function')renderFeed();
+}
+async function searchLive(){
+ var input=el('nx-live-query'),btn=el('nx-live-search'),status=el('nx-live-status'),output=el('nx-live-results'),query=input?input.value.trim():'';
+ if(!query){if(status)status.textContent='Enter a token name, ticker or contract address.';return}
+ btn.disabled=true;btn.textContent='Searching…';if(status)status.textContent='Querying the public DexScreener search endpoint…';if(output)output.innerHTML='';
+ try{
+  var response=await fetch('https://api.dexscreener.com/latest/dex/search?q='+encodeURIComponent(query),{headers:{accept:'application/json'}});
+  if(!response.ok)throw new Error('DexScreener returned HTTP '+response.status);
+  var data=await response.json(),pairs=Array.isArray(data.pairs)?data.pairs:[],byAddress={};
+  pairs.filter(function(p){return p&&p.chainId==='solana'&&p.baseToken&&p.baseToken.address}).forEach(function(p){
+   var addr=p.baseToken.address,existing=byAddress[addr];
+   if(existing&&n(existing.liquidity)>=n(p.liquidity&&p.liquidity.usd))return;
+   byAddress[addr]={address:addr,name:p.baseToken.name||p.baseToken.symbol||'Unknown',symbol:p.baseToken.symbol||'',icon:p.info&&p.info.imageUrl||'',priceUsd:n(p.priceUsd),liquidity:n(p.liquidity&&p.liquidity.usd),volumeH1:n(p.volume&&p.volume.h1),volume:n(p.volume&&p.volume.h24),priceChangeH1:n(p.priceChange&&p.priceChange.h1),pairCreatedAt:n(p.pairCreatedAt),pairAddress:p.pairAddress||'',_nexusDexId:p.dexId||'DexScreener',_nexusLive:true,_nexusLiveAt:Date.now()};
+  });
+  var found=Object.keys(byAddress).map(function(k){return byAddress[k]}).sort(function(a,b){return b.volumeH1-a.volumeH1}).slice(0,20);
+  if(!found.length){if(status)status.textContent='No Solana pairs were returned for that query. The discovery snapshot was not changed.';if(output)output.innerHTML='<div class="empty">No Solana results from this search.</div>';return}
+  found.forEach(function(t){var cached=liveCache.findIndex(function(x){return x.address===t.address});if(cached>=0)liveCache[cached]=t;else liveCache.push(t);var i=tokens.findIndex(function(x){return x.address===t.address});if(i>=0)Object.assign(tokens[i],t);else{var copy=Object.assign({},t);copy._nexusOnly=true;tokens.push(copy)}});
+  if(status)status.textContent='Found '+found.length+' Solana token(s). Selected best-liquidity pair per token. These are live lookup results, separate from the published discovery snapshot.';
+  if(output)output.innerHTML=found.map(function(t){return '<article class="nx-live-result"><div class="nx-live-result-main"><b>'+escNx(t.name)+' ('+escNx(t.symbol)+')</b><small>'+escNx(t._nexusDexId)+' · '+escNx(money(t.priceUsd))+' · Liq '+escNx(short(t.liquidity))+' · 1H vol '+escNx(short(t.volumeH1))+'</small></div><button type="button" data-nx-live-add="'+escNx(t.address)+'">Paper test</button></article>'}).join('');
+  output.querySelectorAll('[data-nx-live-add]').forEach(function(b){b.onclick=function(){window.openPosition(b.getAttribute('data-nx-live-add'))}});
+  keepLiveTokens();renderAll();record('NEXUS live lookup: '+found.length+' Solana result(s)','DATA');
+ }catch(error){if(status)status.textContent='Live lookup failed: '+error.message+'. No data was fabricated.';if(output)output.innerHTML='<div class="empty">DexScreener search is unavailable. Try again later.</div>';record('NEXUS live lookup failed','WARN')}
+ finally{btn.disabled=false;btn.textContent='Search DexScreener'}
+}
+readSettings();readEvents();
+if(el('nx-max-pct'))el('nx-max-pct').value=settings.maxPositionPct;
+if(el('nx-max-open'))el('nx-max-open').value=settings.maxOpenPositions;
+['nx-max-pct','nx-max-open'].forEach(function(id){if(el(id))el(id).addEventListener('change',function(){var pct=Math.min(10,Math.max(.1,n(el('nx-max-pct').value)||1)),max=Math.min(20,Math.max(1,Math.floor(n(el('nx-max-open').value)||5)));settings={maxPositionPct:pct,maxOpenPositions:max};el('nx-max-pct').value=pct;el('nx-max-open').value=max;try{localStorage.setItem(settingsKey,JSON.stringify(settings))}catch(_){};record('Paper risk limits updated','RISK')})});
+['nx-strategy','nx-sort','nx-filter'].forEach(function(id){if(el(id))el(id).addEventListener(id==='nx-filter'?'input':'change',renderResearch)});
+if(el('nx-live-search'))el('nx-live-search').addEventListener('click',searchLive);
+if(el('nx-live-query'))el('nx-live-query').addEventListener('keydown',function(e){if(e.key==='Enter')searchLive()});
+var originalRefresh=window.refresh;
+if(typeof originalRefresh==='function'){
+ window.refresh=async function(){await originalRefresh();keepLiveTokens();renderAll();var current=String(lastUpdated||'');if(current&&current!==lastSnapshotLogged){lastSnapshotLogged=current;record('Community Radar snapshot refreshed','DATA')}};
+ if(el('refresh'))el('refresh').onclick=window.refresh;
+}
+var originalOpen=window.openPosition;
+if(typeof originalOpen==='function'){
+ window.openPosition=function(address){
+  var t=tokens.find(function(x){return x.address===address}),liveRecent=t&&t._nexusLiveAt&&Date.now()-t._nexusLiveAt<10*60*1000,stamp=Date.parse(lastUpdated||''),stale=!Number.isFinite(stamp)||Date.now()-stamp>30*60*1000;
+  if(stale&&!liveRecent){alert('Paper entry blocked: the Community Radar snapshot is stale or has no valid timestamp. Refresh the feed or run a NEXUS live lookup first.');return}
+  var pct=Math.min(10,Math.max(.1,n(el('nx-max-pct')&&el('nx-max-pct').value)||settings.maxPositionPct)),max=Math.min(20,Math.max(1,Math.floor(n(el('nx-max-open')&&el('nx-max-open').value)||settings.maxOpenPositions))),size=n(el('size')&&el('size').value),cap=n(book.initial||10000)*pct/100;
+  if(size>cap){alert('Paper entry blocked by NEXUS risk limit. Maximum position size is '+money(cap)+' ('+pct+'% of starting virtual balance).');return}
+  if(book.positions.length>=max){alert('Paper entry blocked: maximum open paper positions ('+max+') reached. Close a position before adding another.');return}
+  if(book.positions.some(function(p){return p.address===address})){alert('A paper position for this token is already open.');return}
+  var before=book.positions.length;var result=originalOpen(address);if(book.positions.length>before)record('Paper position opened: '+(t&&t.symbol||address.slice(0,8)),'PAPER');return result;
+ };
+}
+var originalClose=window.closePosition;
+if(typeof originalClose==='function'){
+ window.closePosition=function(id){var p=book.positions.find(function(x){return String(x.id)===String(id)}),before=book.positions.length,result=originalClose(id);if(p&&book.positions.length<before)record('Paper position closed: '+(p.symbol||p.address.slice(0,8)),'PAPER');return result};
+}
+var updateCount=0;
+var timer=setInterval(function(){if(document.hidden)return;renderAll();updateCount++;if(lastUpdated&&String(lastUpdated)!==lastSnapshotLogged){lastSnapshotLogged=String(lastUpdated);record('Community Radar snapshot loaded','DATA')}if(updateCount>1000)clearInterval(timer)},3000);
+renderAll();
+})();
+
 </script></body></html>
