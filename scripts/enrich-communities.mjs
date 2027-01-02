@@ -355,7 +355,7 @@ async function main() {
       projects: mergeProjects(existing.projects, target.projects),
       checkedAt: new Date().toISOString(),
       status: "matched_via_community_roster",
-      communityPages: Number(existing.communityPages || 0) + 1,
+      communityPages: freshCommunities.length,
       communities: mergedCommunities
     };
   }
