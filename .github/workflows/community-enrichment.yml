@@ -3,14 +3,14 @@ name: Discover X profile communities
 on:
   workflow_dispatch:
     inputs:
-      max_profiles:
+      max_communities:
         description: "Maximum new X profiles to check in this run (free-credit safety cap: 250)"
         required: true
-        default: "20"
+        default: "80"
       max_spend_usd:
-        description: "Maximum credits to spend in USD (hard cap: $0.40; keeps a $0.10 buffer from the starter $0.50)"
+        description: "Maximum credits to spend in USD (hard cap: $0.40; preserves at least $0.10)"
         required: true
-        default: "0.04"
+        default: "0.10"
 
 permissions:
   contents: write
@@ -38,7 +38,7 @@ jobs:
       - name: Look up X profiles and their Communities
         env:
           TWITTERAPIS_KEY: ${{ secrets.TWITTERAPIS_KEY }}
-          MAX_PROFILES: ${{ inputs.max_profiles || '20' }}
+          MAX_COMMUNITIES: ${{ inputs.max_communities || '80' }}
           MAX_SPEND_USD: ${{ inputs.max_spend_usd || '0.04' }}
         run: node scripts/enrich-communities.mjs
       - name: Save public Community results
