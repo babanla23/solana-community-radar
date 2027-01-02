@@ -89,6 +89,8 @@ The official GMGN documentation describes agent query access that can expose tok
 - Clearly state limitations: a keyless public endpoint, pool-specific coverage, at most 1,000 candles per request, public recent-history window, no partial fills/MEV/latency/market impact modelling, and backtest results are not predictive.
 - Add runtime tests for candle normalization, selected-mint validation, next-candle execution (no look-ahead), risk-cost accounting and historical replay output.
 
+- Store token quantity, gross proceeds, net proceeds, all estimated costs and P/L reconciliation fields on every simulated trade; include them in the replay CSV alongside signal and fill candle indices.
+
 ## Next stages
 
 1. **Independent liquidity and holder research:** select an RPC/data provider that supports top-account and token distribution queries, then clearly distinguish token accounts, beneficial owners and pool addresses. Add sellability/exit-liquidity research and transaction-level evidence.
