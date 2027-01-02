@@ -91,6 +91,8 @@ The official GMGN documentation describes agent query access that can expose tok
 
 - Store token quantity, gross proceeds, net proceeds, all estimated costs and P/L reconciliation fields on every simulated trade; include them in the replay CSV alongside signal and fill candle indices.
 
+- Clear the previous replay output immediately when a new run starts and on every failure, so stale metrics cannot be mistaken for the latest attempt. Handle provider HTTP 429 responses explicitly and maintain a conservative local request cooldown.
+
 ## Next stages
 
 1. **Independent liquidity and holder research:** select an RPC/data provider that supports top-account and token distribution queries, then clearly distinguish token accounts, beneficial owners and pool addresses. Add sellability/exit-liquidity research and transaction-level evidence.
