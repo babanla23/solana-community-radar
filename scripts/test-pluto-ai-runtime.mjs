@@ -233,6 +233,8 @@ const sandbox = {
   Math,
 };
 sandbox.window = sandbox;
+sandbox.mint = mint;
+sandbox.liveMint = liveMint;
 const context = createContext(sandbox);
 runInContext(scripts[0], context, { filename: "pluto-ai-main.js" });
 runInContext(scripts[1], context, { filename: "pluto-ai-nexus.js" });
