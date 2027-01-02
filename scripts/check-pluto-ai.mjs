@@ -58,6 +58,8 @@ const required = [
   "JUP_USDC_MINT",
   "function estimateExitImpact(fromObserver)",
   "function startExitObservation()",
+  "function exportExitObservation()",
+  "pluto-ai-quote-observations.csv",
   "setTimeout(runExitObservation,60000)",
   "exitObservation.attempts>=20",
   "20*60*1000",
