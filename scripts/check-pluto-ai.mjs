@@ -53,7 +53,7 @@ const required = [
   "reserve_in_usd",
   "verifyPoolLiquidity",
   "uniqueHolderAddresses",
-  "base_token_balance",
+  "selectedSide+'_token_balance'",
   "include_composition=true",
   "Records without owner key",
   "Owner group #",
