@@ -406,9 +406,11 @@ runInContext("window.plutoBacktestLastRun.result.trades[0].exitReason = '=HYPERL
 element("bt-export").handlers.click();
 assert.ok(lastDownload && lastDownload.download === "pluto-ai-backtest-trades.csv", "Backtest trades should export to a separate CSV file.");
 const replayCsv = await downloadedBlobs.get(lastDownload.href).text();
-assert.ok(replayCsv.includes("signal_candle_index") && replayCsv.includes("entry_candle_index"), "Backtest CSV should include signal and fill candle indices.");
+assert.ok(replayCsv.includes("signal_candle_index") && replayCsv.includes("entry_candle_index") && replayCsv.includes("gross_exit_proceeds_usd") && replayCsv.includes("net_exit_proceeds_usd"), "Backtest CSV should include signal/fill indices and gross/net exit proceeds.");
 assert.ok(replayCsv.includes("'=HYPERLINK("), "Backtest CSV must neutralize formula-leading text.");
 assert.ok(replayTradeSignals.every((trade) => trade.entryIndex > trade.signalIndex), "Every simulated entry must occur after its signal candle closes to prevent look-ahead bias.");
+assert.ok(replayTradeSignals.every((trade) => Math.abs(trade.pnl - (trade.netExitProceeds - trade.cashCost)) < 1e-8), "Each backtest P/L must reconcile to net exit proceeds minus entry cash cost.");
+assert.ok(replayTradeSignals.every((trade) => Math.abs(trade.totalCosts - (trade.buyFee + trade.sellFee + trade.networkFee)) < 1e-8), "Every backtest trade must reconcile DEX fees and network costs.");
 
 const priorMint = geckoPayload.meta.base.address;
 geckoPayload.meta.base.address = "DifferentMint111111111111111111111111111111";
