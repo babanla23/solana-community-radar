@@ -693,7 +693,7 @@ async function runBacktest(){
 function exportBacktestTrades(){
  if(!lastResult||!lastResult.result.trades.length){setStatus('There are no completed backtest trades to export yet.','warn');return}
  var columns=['mint_address','pool_address','timeframe','entry_time_utc','exit_time_utc','entry_price_usd','exit_price_usd','notional_usd','entry_cash_cost_usd','buy_fee_usd','sell_fee_usd','network_cost_total_usd','total_costs_usd','net_pnl_usd','return_pct','signal_candle_index','entry_candle_index','exit_candle_index','exit_reason'];
- function cell(value){var text=String(value==null?'':value);if(['=','+','-','@','\\t','\\r'].indexOf(text.charAt(0))>=0)text="'"+text;return '"'+text.replace(/"/g,'""')+'"'}
+ function cell(value){var text=String(value==null?'':value);if(['=','+','-','@','\t','\r'].indexOf(text.charAt(0))>=0)text="'"+text;return '"'+text.replace(/"/g,'""')+'"'}
  var rows=lastResult.result.trades.map(function(t){return [lastResult.mint,lastResult.pool,lastResult.timeLabel,new Date(t.entryTime*1000).toISOString(),new Date(t.exitTime*1000).toISOString(),t.entryPrice,t.exitPrice,t.notional,t.cashCost,t.buyFee,t.sellFee,t.networkFee,t.totalCosts,t.pnl,t.returnPct,t.signalIndex,t.entryIndex,t.exitIndex,t.exitReason].map(cell).join(',')});
  var csv=[columns.join(',')].concat(rows).join(String.fromCharCode(10)),blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),anchor=document.createElement('a');
  anchor.href=url;anchor.download='pluto-ai-backtest-trades.csv';document.body.appendChild(anchor);anchor.click();anchor.remove();setTimeout(function(){URL.revokeObjectURL(url)},1000);
