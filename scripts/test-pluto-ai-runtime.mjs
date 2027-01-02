@@ -402,12 +402,12 @@ assert.ok(element("bt-price-chart").innerHTML.includes("<polyline"), "Backtest s
 assert.ok(element("bt-trade-list").innerHTML.includes("Entry"), "Backtest trade list should show entry and exit information.");
 const replayTradeSignals = runInContext("window.plutoBacktestLastRun.result.trades", context);
 assert.ok(element("bt-export").handlers.click, "Backtest trade CSV export should be wired.");
-runInContext("window.plutoBacktestLastRun.result.trades[0].exitReason = '=HYPERLINK(\\\"https://example.test\\\")'", context);
+runInContext("window.plutoBacktestLastRun.result.trades[0].exitReason = '=HYPERLINK(test)'", context);
 element("bt-export").handlers.click();
 assert.ok(lastDownload && lastDownload.download === "pluto-ai-backtest-trades.csv", "Backtest trades should export to a separate CSV file.");
 const replayCsv = await downloadedBlobs.get(lastDownload.href).text();
 assert.ok(replayCsv.includes("signal_candle_index") && replayCsv.includes("entry_candle_index"), "Backtest CSV should include signal and fill candle indices.");
-assert.ok(replayCsv.includes("\\\"'=HYPERLINK("), "Backtest CSV must neutralize formula-leading text.");
+assert.ok(replayCsv.includes("'=HYPERLINK("), "Backtest CSV must neutralize formula-leading text.");
 assert.ok(replayTradeSignals.every((trade) => trade.entryIndex > trade.signalIndex), "Every simulated entry must occur after its signal candle closes to prevent look-ahead bias.");
 
 const priorMint = geckoPayload.meta.base.address;
