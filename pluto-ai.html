@@ -85,6 +85,7 @@ body{background:radial-gradient(ellipse at 72% 0,#25114a 0,transparent 38%),var(
 
 .history-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid #29213f;font-size:11px}.history-item b,.history-item small{display:block}.history-item small{color:var(--muted);font-size:10px;margin-top:3px}.history-item .positive,.history-item .negative{font-weight:800;white-space:nowrap}#export-history{background:#201441;border-color:#5f36a4}
 .stats{grid-template-columns:repeat(5,minmax(0,1fr))}@media(max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.nx-community-link{color:#d7c0ff;text-decoration:none;font-size:10px}.nx-community-link:hover{text-decoration:underline}.nx-community-label{color:var(--muted);font-size:10px}
 </style></head><body><main class="wrap">
 <header class="top"><div class="brand"><div class="logo">◎</div><div><div class="eyebrow">FROM PLUTO · SOLANA INTELLIGENCE</div><h1>PLUTO AI</h1><div class="signature">PAPER TRADING LAB</div></div></div><div class="row" style="flex:0"><a class="link" href="./index.html">← Community Radar</a><button id="refresh" class="primary">↻ Refresh data</button></div></header>
 <section class="hero"><h2>Research first. Risk second. Execute last.</h2><p>Explore the latest Community Radar discovery snapshot, inspect transparent market-risk indicators and test hypothetical positions. This lab never signs or broadcasts transactions.</p></section>
@@ -100,7 +101,7 @@ body{background:radial-gradient(ellipse at 72% 0,#25114a 0,transparent 38%),var(
   <div class="nx-live-results" id="nx-live-results"></div>
 </section>
 <section class="panel nx-panel" id="nexus-signal-panel">
-  <div class="nx-heading"><div><p class="nx-kicker">NEXUS INTELLIGENCE ENGINE</p><h3>Research queue</h3><p class="muted">Adapted from the working NEXUS research-score function, using the Community Radar snapshot's 1-hour metrics.</p></div><span id="nx-feed-state" class="nx-state">Checking feed</span></div>
+  <div class="nx-heading"><div><p class="nx-kicker">NEXUS INTELLIGENCE ENGINE</p><h3>Research queue</h3><p class="muted">Adapted from the working NEXUS research-score function, using the Community Radar snapshot's 1-hour metrics.</p></div><span id="nx-feed-state" class="nx-state">Checking feed</span><span id="nx-community-state" class="nx-state warn">Loading X Community roster</span></div>
   <div class="nx-grid" id="nx-metrics"></div>
   <div class="row nx-controls">
     <select id="nx-strategy"><option value="all">All candidates</option><option value="Momentum">Momentum</option><option value="Breakout">Breakout Hunter</option><option value="Trend">Trend Follower</option><option value="New pair watch">Degen Finder · new pairs</option></select>
@@ -163,9 +164,10 @@ $('search').oninput=renderFeed;$('sort').onchange=renderFeed;$('refresh').onclic
 
 </script><script>
 
+
 (function(){
 'use strict';
-var liveCache=[];
+var liveCache=[],communityByAddress={},communityRosterUpdatedAt=null,communityRosterLoadedAt=0;
 var settingsKey='pluto-ai-nexus-settings-v1';
 var eventsKey='pluto-ai-nexus-events-v1';
 var settings={maxPositionPct:1,maxOpenPositions:5};
@@ -231,6 +233,36 @@ function renderQuality(){
  var note=el('nx-quality-note');
  if(note){note.textContent=st.stale?'The snapshot timestamp is missing or older than 30 minutes. New paper positions are blocked until the feed is refreshed or a token is searched live in NEXUS. Existing positions and history remain local.':st.tone==='warn'?'The snapshot is older than 10 minutes. Review prices carefully; new entries remain available but are labelled as delayed.':'Snapshot checks completed. Duplicate addresses and missing values are reported rather than silently replaced. The published snapshot is not a tick-by-tick price feed.'}
 }
+function communityUrl(value){try{var u=new URL(value),parts=u.pathname.split('/').filter(Boolean),isLong=parts.length===3&&parts[0]==='i'&&parts[1]==='communities'&&/^\d+$/.test(parts[2]),isShort=parts.length===2&&parts[0]==='communities'&&/^\d+$/.test(parts[1]);return u.protocol==='https:'&&(u.hostname==='x.com'||u.hostname==='www.x.com')&&(isLong||isShort)?u.href:''}catch(_){return ''}}
+function renderCommunityEvidence(token){
+ var parts=[],direct=(Array.isArray(token.links)?token.links:[]).filter(function(link){return link&&communityUrl(link.url)});
+ direct.slice(0,2).forEach(function(link){parts.push('<span class="nx-tag">Project-listed X Community</span> <a class="nx-community-link" target="_blank" rel="noopener noreferrer" href="'+escNx(communityUrl(link.url))+'">'+escNx(link.label||'Open Community')+' ↗</a>')});
+ var account=communityByAddress[token.address];
+ if(!account)return parts.join(' · ')||'<span class="nx-tag">No linked X roster record</span>';
+ var communities=(Array.isArray(account.communities)?account.communities:[]).filter(function(item){return item&&communityUrl(item.url)});
+ if(account.handle)parts.push('<span class="nx-tag">Linked X account @'+escNx(account.handle)+'</span>');
+ if(communities.length){
+  parts.push('<span class="nx-community-label">Communities on linked account:</span>');
+  communities.slice(0,3).forEach(function(item){var count=Number(item.memberCount),members=Number.isFinite(count)&&count>0?' · '+count.toLocaleString()+' members':'';parts.push('<a class="nx-community-link" target="_blank" rel="noopener noreferrer" href="'+escNx(communityUrl(item.url))+'">'+escNx(item.name||'X Community')+escNx(members)+' ↗</a>')});
+  if(communities.length>3)parts.push('<span class="nx-tag">+'+(communities.length-3)+' more</span>');
+ }else parts.push('<span class="nx-tag">No Community entries in this roster record</span>');
+ return parts.join(' · ');
+}
+async function loadXCommunityRoster(){
+ if(Date.now()-communityRosterLoadedAt<300000)return;
+ communityRosterLoadedAt=Date.now();
+ var state=el('nx-community-state');
+ try{
+  var response=await fetch('https://raw.githubusercontent.com/babanla23/solana-community-radar/main/community-data.json?cache='+Date.now(),{cache:'no-store'});
+  if(!response.ok)throw new Error('HTTP '+response.status);
+  var data=await response.json(),map={};
+  Object.keys(data.accounts||{}).forEach(function(key){var account=data.accounts[key]||{};(Array.isArray(account.projects)?account.projects:[]).forEach(function(project){if(!project||!project.address)return;map[project.address]={handle:account.user&&account.user.username||account.handle||key,profileUrl:account.user&&account.user.profileUrl||'',communities:Array.isArray(account.communities)?account.communities:[],checkedAt:account.checkedAt,status:account.status}})});
+  communityByAddress=map;communityRosterUpdatedAt=data.updatedAt||null;
+  var linked=Object.keys(map).length,total=Object.keys(map).reduce(function(sum,address){return sum+map[address].communities.filter(function(item){return item&&communityUrl(item.url)}).length},0);
+  if(state){state.textContent='X roster · '+linked+' linked accounts · '+total+' Community records'+(communityRosterUpdatedAt?' · '+new Date(communityRosterUpdatedAt).toLocaleDateString():'');state.className='nx-state'}
+  renderResearch();record('X Community roster loaded: '+linked+' linked account(s)','DATA');
+ }catch(error){if(state){state.textContent='X roster unavailable';state.className='nx-state warn'}record('X Community roster unavailable','WARN')}
+}
 function renderResearch(){
  var box=el('nx-signal-list');if(!box)return;
  var all=Array.isArray(tokens)?tokens.slice():[],q=(el('nx-filter')&&el('nx-filter').value||'').toLowerCase(),strategy=el('nx-strategy')?el('nx-strategy').value:'all',sort=el('nx-sort')?el('nx-sort').value:'score';
@@ -245,7 +277,7 @@ function renderResearch(){
  box.innerHTML=rows.slice(0,50).map(function(x){
   var t=x.t,tagHtml=x.tags.length?x.tags.map(function(a){return '<span class="nx-tag">'+escNx(a)+'</span>'}).join(''):'<span class="nx-tag">General research</span>';
   var flagHtml=x.flags.length?x.flags.map(function(a){return '<span class="nx-tag warn">'+escNx(a)+'</span>'}).join(''):'<span class="nx-tag">No basic flags</span>';
-  return '<article class="nx-signal"><div class="nx-signal-main"><b>'+escNx(t.name||'Unknown token')+' ('+escNx(t.symbol||'—')+')</b><small>'+escNx(String(t.address).slice(0,7)+'…'+String(t.address).slice(-5))+' · '+escNx(t.priceUsd||'—')+'</small></div><div class="nx-score">'+x.score+'</div><div class="nx-signal-meta">'+tagHtml+'<br>'+flagHtml+'<br>Liq '+escNx(short(t.liquidity))+' · 1H vol '+escNx(short(t.volumeH1))+'</div><div class="nx-actions"><button type="button" data-nx-add="'+escNx(t.address)+'">Paper test</button><button type="button" data-nx-risk="'+escNx(t.address)+'">Risk report</button></div></article>';
+  return '<article class="nx-signal"><div class="nx-signal-main"><b>'+escNx(t.name||'Unknown token')+' ('+escNx(t.symbol||'—')+')</b><small>'+escNx(String(t.address).slice(0,7)+'…'+String(t.address).slice(-5))+' · '+escNx(t.priceUsd||'—')+'</small></div><div class="nx-score">'+x.score+'</div><div class="nx-signal-meta">'+tagHtml+'<br>'+flagHtml+'<br>'+renderCommunityEvidence(t)+'<br>Liq '+escNx(short(t.liquidity))+' · 1H vol '+escNx(short(t.volumeH1))+'</div><div class="nx-actions"><button type="button" data-nx-add="'+escNx(t.address)+'">Paper test</button><button type="button" data-nx-risk="'+escNx(t.address)+'">Risk report</button></div></article>';
  }).join('')||'<div class="empty">No matching candidates in the current feed. Run a Community Radar refresh or use NEXUS live lookup above.</div>';
  box.querySelectorAll('[data-nx-add]').forEach(function(b){b.onclick=function(){window.openPosition(b.getAttribute('data-nx-add'))}});
  box.querySelectorAll('[data-nx-risk]').forEach(function(b){b.onclick=function(){runRiskReport(b.getAttribute('data-nx-risk'))}});
@@ -363,14 +395,14 @@ async function searchLive(){
  }catch(error){if(status)status.textContent='Live lookup failed: '+error.message+'. No data was fabricated.';if(output)output.innerHTML='<div class="empty">DexScreener search is unavailable. Try again later.</div>';record('NEXUS live lookup failed','WARN')}
  finally{btn.disabled=false;btn.textContent='Search DexScreener'}
 }
-readSettings();readEvents();
+readSettings();readEvents();loadXCommunityRoster();
 if(el('nx-max-pct'))el('nx-max-pct').value=settings.maxPositionPct;
 if(el('nx-max-open'))el('nx-max-open').value=settings.maxOpenPositions;
 ['nx-max-pct','nx-max-open'].forEach(function(id){if(el(id))el(id).addEventListener('change',function(){var pct=Math.min(10,Math.max(.1,n(el('nx-max-pct').value)||1)),max=Math.min(20,Math.max(1,Math.floor(n(el('nx-max-open').value)||5)));settings={maxPositionPct:pct,maxOpenPositions:max};el('nx-max-pct').value=pct;el('nx-max-open').value=max;try{localStorage.setItem(settingsKey,JSON.stringify(settings))}catch(_){};record('Paper risk limits updated','RISK')})});
 ['nx-strategy','nx-sort','nx-filter'].forEach(function(id){if(el(id))el(id).addEventListener(id==='nx-filter'?'input':'change',renderResearch)});
 if(el('nx-live-search'))el('nx-live-search').addEventListener('click',searchLive);
 if(el('nx-live-query'))el('nx-live-query').addEventListener('keydown',function(e){if(e.key==='Enter')searchLive()});
-var autoRefreshTimer=setInterval(function(){if(!document.hidden&&typeof window.refresh==='function')window.refresh()},60000);
+var autoRefreshTimer=setInterval(function(){if(document.hidden)return;if(typeof window.refresh==='function')window.refresh();loadXCommunityRoster()},60000);
 var originalRefresh=window.refresh;
 if(typeof originalRefresh==='function'){
  window.refresh=async function(){await originalRefresh();keepLiveTokens();renderAll();var current=String(lastUpdated||'');if(current&&current!==lastSnapshotLogged){lastSnapshotLogged=current;record('Community Radar snapshot refreshed','DATA')}};
@@ -405,5 +437,6 @@ var updateCount=0;
 var timer=setInterval(function(){if(document.hidden)return;renderAll();updateCount++;if(lastUpdated&&String(lastUpdated)!==lastSnapshotLogged){lastSnapshotLogged=String(lastUpdated);record('Community Radar snapshot loaded','DATA')}if(updateCount>1000)clearInterval(timer)},3000);
 renderAll();
 })();
+
 
 </script></body></html>
