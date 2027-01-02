@@ -14,7 +14,7 @@ This service moves bounded, read-only Jupiter quote observation off the browser.
 
 ## Endpoints
 
-- `GET /api/status` — list the signed-in owner's latest observation sessions.
+- `GET /api/status` — list the signed-in owner's latest observation sessions.\n- `GET /api/observations?sessionId=...` — retrieve up to 20 samples for a session owned by the signed-in user.
 - `POST /api/observe/start` with `{"mint":"...","usdSize":25}` — start a bounded session.
 - `POST /api/observe/stop` with `{"id":"..."}` — stop an active session.
 
