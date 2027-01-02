@@ -19,7 +19,7 @@ const required = [
   'id="nx-risk-dialog"',
   'id="nx-authority-check"',
   "api.rugcheck.xyz/v1/tokens/",
-  "api.mainnet-beta.solana.com",
+  "api.mainnet.solana.com",
   "getAccountInfo",
   "Recent RugCheck report:",
   "Paper entry blocked: the Community Radar snapshot is stale",
@@ -38,6 +38,15 @@ const required = [
   'id="perf-win-rate"',
   'id="perf-profit-factor"',
   "Portfolio-level results from closed paper trades",
+  "Liquidity unavailable",
+  "PLUTO local review prompt triggered at 40+",
+  "getTokenLargestAccounts",
+  "liveOriginals",
+  "Insider networks · RugCheck data",
+  "Holder account:",
+  "commitment:'finalized'",
+  "api.mainnet.solana.com",
+  id="network-cost",
 ];
 
 for (const marker of required) {
