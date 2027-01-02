@@ -3,8 +3,8 @@ import fs from "node:fs/promises";
 const API = "https://api.twitterapis.com";
 const DEX = "https://api.dexscreener.com";
 const KEY = (process.env.TWITTERAPIS_KEY || "").trim().replace(/^Bearer\s+/i, "").replace(/^"(.*)"$|^'(.*)'$/, (_, doubleQuoted, singleQuoted) => doubleQuoted ?? singleQuoted);
-const MAX_PROFILES = Math.max(1, Math.min(250, Number(process.env.MAX_PROFILES || 250)));
-const MAX_SPEND_USD = Math.max(0.01, Math.min(0.40, Number(process.env.MAX_SPEND_USD || 0.40)));
+const MAX_COMMUNITIES = Math.max(1, Math.min(250, Number(process.env.MAX_COMMUNITIES || 80)));
+const MAX_SPEND_USD = Math.max(0.01, Math.min(0.40, Number(process.env.MAX_SPEND_USD || 0.10)));
 const READ_PRICE = 0.0008;
 const OUTPUT = "community-data.json";
 
@@ -105,46 +105,35 @@ function addProject(map, handle, project) {
   }
 }
 
-function membershipsFromPayload(payload) {
+function communitiesFromPayload(payload) {
   if (Array.isArray(payload?.communities)) return payload.communities;
   if (Array.isArray(payload?.data?.communities)) return payload.data.communities;
   return [];
 }
 
-function classifyRole(community, userId) {
-  const id = String(userId);
-  const creatorId = community?.creator?.id == null ? "" : String(community.creator.id);
-  const adminId = community?.admin?.id == null ? "" : String(community.admin.id);
-  if (creatorId === id && adminId === id) return "Creator & admin";
-  if (creatorId === id) return "Creator";
-  if (adminId === id) return "Admin";
-  return "Joined · role not confirmed";
+function membersFromPayload(payload) {
+  if (Array.isArray(payload?.members)) return payload.members;
+  if (Array.isArray(payload?.data?.members)) return payload.data.members;
+  return [];
 }
 
-function normaliseCommunity(community, userId) {
+function normaliseCommunity(community, member) {
   const id = community?.id == null ? "" : String(community.id);
   if (!id) return null;
+  const user = member?.user || {};
   return {
     id,
     name: community.name || "Unnamed X Community",
-    description: community.description || "",
+    description: "",
     url: "https://x.com/i/communities/" + id,
     memberCount: Number(community.member_count || 0),
-    moderatorCount: Number(community.moderator_count || 0),
-    role: classifyRole(community, userId),
-    creator: community.creator ? {
-      id: String(community.creator.id || ""),
-      username: community.creator.username || "",
-      name: community.creator.name || ""
-    } : null,
-    admin: community.admin ? {
-      id: String(community.admin.id || ""),
-      username: community.admin.username || "",
-      name: community.admin.name || ""
-    } : null,
+    moderatorCount: 0,
+    role: member?.role || "Member",
+    creator: null,
+    admin: null,
     primaryTopic: community.primary_topic?.name || "",
-    joinPolicy: community.join_policy || "",
-    createdAt: community.created_at || null
+    joinPolicy: "",
+    createdAt: null
   };
 }
 
@@ -163,22 +152,32 @@ async function main() {
   // This billing endpoint is free and lets the script enforce a hard spend ceiling.
   const balance = await apiGet("/account/me");
   const remainingCredits = Number(balance.credits_remaining || 0);
-  const usableBudget = Math.max(0, Math.min(MAX_SPEND_USD, remainingCredits - 0.05));
+  const usableBudget = Math.max(0, Math.min(MAX_SPEND_USD, remainingCredits - 0.10));
   let callBudget = Math.floor(usableBudget / READ_PRICE + 1e-9);
   let callsAttempted = 0;
-  let checked = 0;
   let failed = 0;
-  let skippedCached = 0;
+  let scannedCommunities = 0;
+  let scannedMemberPages = 0;
+  let membershipMatches = 0;
   const now = Date.now();
 
   console.log("TwitterAPIs balance: $" + remainingCredits.toFixed(4) + " remaining.");
-  console.log("This run may use up to $" + usableBudget.toFixed(4) + " and will preserve at least $0.05.");
+  console.log("This run may use up to $" + usableBudget.toFixed(4) + " and will preserve at least $0.10.");
   if (callBudget < 2) {
-    console.log("Not enough safe budget for a profile lookup plus a membership lookup. No paid requests made.");
+    console.log("Not enough safe budget for community discovery and member reads. No paid requests made.");
     return;
   }
 
+  // Build the target set from current DexScreener social links plus previously discovered profiles.
   const byHandle = new Map();
+  for (const [key, old] of Object.entries(previous.accounts)) {
+    if (!old?.handle) continue;
+    byHandle.set(key.toLowerCase(), {
+      handle: old.handle,
+      projects: Array.isArray(old.projects) ? old.projects : []
+    });
+  }
+
   const feedResults = await Promise.all(feeds.map(path => dexGet(path).catch(error => {
     console.warn("DexScreener feed unavailable (" + path + "): " + error.message);
     return [];
@@ -215,132 +214,176 @@ async function main() {
     }
   }
 
-  const candidates = [...byHandle.values()].sort((a, b) => a.handle.localeCompare(b.handle));
-  console.log("Discovered " + candidates.length + " distinct X profiles in DexScreener feeds and coin searches.");
+  const targets = new Map([...byHandle.entries()].slice(0, 500));
+  console.log("Tracking " + targets.size + " Solana-linked X profiles. Community discovery will now run in reverse: search Communities, then match their public member rosters.");
 
-  for (const candidate of candidates) {
-    const existing = previous.accounts[candidate.handle.toLowerCase()];
-    const checkedAt = existing?.checkedAt ? Date.parse(existing.checkedAt) : 0;
-    const isFresh = existing?.status === "checked" && checkedAt && now - checkedAt < 30 * 24 * 60 * 60 * 1000;
-    if (isFresh) {
-      existing.projects = mergeProjects(existing.projects, candidate.projects);
-      skippedCached++;
-      continue;
-    }
-    if (checked >= MAX_PROFILES || callBudget < 2) break;
-
+  // The old account-to-membership route is no longer available. Search Communities by
+  // Solana ecosystem terms, then match known project handles against each public roster.
+  const discovered = new Map();
+  const communitySearchQueries = [];
+  for (const query of queries) {
+    if (callBudget < 1) break;
     try {
       callsAttempted++;
       callBudget--;
-      const userPayload = await apiGet("/user/info", { username: candidate.handle });
-      const user = userPayload?.user || userPayload?.data?.user || userPayload?.data || null;
-      if (!user?.id) {
-        previous.accounts[candidate.handle.toLowerCase()] = {
-          handle: candidate.handle,
-          projects: candidate.projects,
-          checkedAt: new Date().toISOString(),
-          status: "profile_not_resolved",
-          communities: [],
-          error: "X profile lookup did not return a numeric user ID."
-        };
-        checked++;
-        continue;
+      const payload = await apiGet("/community/search", { query });
+      for (const community of communitiesFromPayload(payload)) {
+        const id = community?.id == null ? "" : String(community.id);
+        if (id && !discovered.has(id)) discovered.set(id, community);
       }
-
-      let allCommunities = [];
-      let cursor = "";
-      let pageCount = 0;
-      let truncatedBySafetyLimit = false;
-      do {
-        if (callBudget < 1) break;
-        callsAttempted++;
-        callBudget--;
-        const membershipPayload = await apiGet("/community/memberships", {
-          user_id: user.id,
-          count: 100,
-          cursor
-        });
-        const page = membershipsFromPayload(membershipPayload);
-        allCommunities.push(...page);
-        cursor = membershipPayload?.next_cursor || membershipPayload?.data?.next_cursor || "";
-        pageCount++;
-        if (membershipPayload?.has_more === false || page.length === 0) cursor = "";
-        if (pageCount >= 20 && cursor) {
-          console.warn("Pagination safety limit reached for @" + candidate.handle + ".");
-          truncatedBySafetyLimit = true;
-          cursor = "";
-        }
-      } while (cursor);
-
-      const communities = allCommunities
-        .map(item => normaliseCommunity(item, user.id))
-        .filter(Boolean)
-        .filter((item, index, list) => list.findIndex(other => other.id === item.id) === index);
-
-      previous.accounts[candidate.handle.toLowerCase()] = {
-        handle: user.username || candidate.handle,
-        user: {
-          id: String(user.id),
-          username: user.username || candidate.handle,
-          name: user.name || "",
-          followersCount: Number(user.followers_count || 0),
-          profileUrl: "https://x.com/" + (user.username || candidate.handle)
-        },
-        projects: mergeProjects(existing?.projects, candidate.projects),
-        checkedAt: new Date().toISOString(),
-        status: cursor || truncatedBySafetyLimit ? "partial" : "checked",
-        communityPages: pageCount,
-        communities
-      };
-      checked++;
-      console.log("@" + candidate.handle + ": " + communities.length + " Communities found.");
-      await new Promise(resolve => setTimeout(resolve, 180));
+      communitySearchQueries.push(query);
     } catch (error) {
       failed++;
-      console.warn("@" + candidate.handle + ": " + error.message);
+      console.warn("Community search for '" + query + "' failed: " + error.message);
       if (error.status === 401) throw new Error("TwitterAPIs rejected the key. Check the TWITTERAPIS_KEY repository secret.");
-      if (error.status === 402) {
+      if (error.status === 402 || error.status === 429) {
         callBudget = 0;
-        console.warn("Provider reports insufficient credits. Stopping safely.");
+        console.warn("Provider credits or rate limit reached. Stopping safely.");
         break;
       }
-      if (error.status === 429) {
-        callBudget = 0;
-        console.warn("Provider rate limit reached. Stopping safely.");
-        break;
-      }
-      previous.accounts[candidate.handle.toLowerCase()] = {
-        ...(existing || {}),
-        handle: candidate.handle,
-        projects: mergeProjects(existing?.projects, candidate.projects),
-        checkedAt: new Date().toISOString(),
-        status: "lookup_error",
-        communities: existing?.communities || [],
-        error: error.message
-      };
-      if (callBudget < 2) break;
     }
+  }
+
+  const communities = [...discovered.values()];
+  console.log("Community search returned " + communities.length + " unique communities from " + communitySearchQueries.length + " keyword searches.");
+
+  const matched = new Map();
+  const pendingPages = [];
+  for (const community of communities.slice(0, MAX_COMMUNITIES)) {
+    if (callBudget < 1) break;
+    const communityId = String(community.id);
+    try {
+      callsAttempted++;
+      callBudget--;
+      const payload = await apiGet("/community/members", {
+        community_id: communityId,
+        count: 100
+      });
+      const members = membersFromPayload(payload);
+      scannedMemberPages++;
+      scannedCommunities++;
+      for (const member of members) {
+        const user = member?.user || {};
+        const handle = String(user.username || "").toLowerCase();
+        if (!handle || !targets.has(handle)) continue;
+        const target = targets.get(handle);
+        if (!matched.has(handle)) matched.set(handle, { user, communities: [] });
+        const entry = matched.get(handle);
+        if (!entry.communities.some(item => String(item.id) === communityId)) {
+          const normalised = normaliseCommunity(community, member);
+          if (normalised) entry.communities.push(normalised);
+          membershipMatches++;
+        }
+        if (user.id && !entry.user.id) entry.user = user;
+      }
+      const cursor = payload?.next_cursor || payload?.data?.next_cursor || "";
+      if (cursor) pendingPages.push({ community, cursor });
+    } catch (error) {
+      failed++;
+      console.warn("Member roster for community " + communityId + " failed: " + error.message);
+      if (error.status === 401) throw new Error("TwitterAPIs rejected the key. Check the TWITTERAPIS_KEY repository secret.");
+      if (error.status === 402 || error.status === 429) {
+        callBudget = 0;
+        console.warn("Provider credits or rate limit reached. Stopping safely.");
+        break;
+      }
+    }
+  }
+
+  // Use remaining budget to inspect second pages only after giving every selected community
+  // a first-page opportunity. This avoids spending the whole budget deep in one roster.
+  for (const item of pendingPages) {
+    if (callBudget < 1) break;
+    try {
+      callsAttempted++;
+      callBudget--;
+      const payload = await apiGet("/community/members", {
+        community_id: String(item.community.id),
+        count: 100,
+        cursor: item.cursor
+      });
+      scannedMemberPages++;
+      for (const member of membersFromPayload(payload)) {
+        const user = member?.user || {};
+        const handle = String(user.username || "").toLowerCase();
+        if (!handle || !targets.has(handle)) continue;
+        const target = targets.get(handle);
+        if (!matched.has(handle)) matched.set(handle, { user, communities: [] });
+        const entry = matched.get(handle);
+        const communityId = String(item.community.id);
+        if (!entry.communities.some(value => String(value.id) === communityId)) {
+          const normalised = normaliseCommunity(item.community, member);
+          if (normalised) entry.communities.push(normalised);
+          membershipMatches++;
+        }
+        if (user.id && !entry.user.id) entry.user = user;
+      }
+    } catch (error) {
+      failed++;
+      console.warn("Second member page for community " + item.community.id + " failed: " + error.message);
+      if (error.status === 401) throw new Error("TwitterAPIs rejected the key. Check the TWITTERAPIS_KEY repository secret.");
+      if (error.status === 402 || error.status === 429) {
+        callBudget = 0;
+        console.warn("Provider credits or rate limit reached. Stopping safely.");
+        break;
+      }
+    }
+  }
+
+  for (const [handle, result] of matched.entries()) {
+    const existing = previous.accounts[handle] || {};
+    const target = targets.get(handle);
+    const user = result.user || {};
+    const freshCommunities = result.communities;
+    const mergedCommunities = [...(existing.communities || [])];
+    for (const community of freshCommunities) {
+      const index = mergedCommunities.findIndex(item => String(item.id) === String(community.id));
+      if (index >= 0) mergedCommunities[index] = { ...mergedCommunities[index], ...community };
+      else mergedCommunities.push(community);
+    }
+    previous.accounts[handle] = {
+      ...existing,
+      handle: user.username || existing.handle || target.handle,
+      user: {
+        ...(existing.user || {}),
+        id: String(user.id || existing.user?.id || ""),
+        username: user.username || existing.user?.username || target.handle,
+        name: user.name || existing.user?.name || "",
+        followersCount: Number(existing.user?.followersCount || 0),
+        profileUrl: "https://x.com/" + (user.username || existing.user?.username || target.handle)
+      },
+      projects: mergeProjects(existing.projects, target.projects),
+      checkedAt: new Date().toISOString(),
+      status: "matched_via_community_roster",
+      communityPages: Number(existing.communityPages || 0) + 1,
+      communities: mergedCommunities
+    };
   }
 
   previous.version = 1;
   previous.updatedAt = new Date().toISOString();
   previous.lastRun = {
-    discoveredProfiles: candidates.length,
-    newlyCheckedProfiles: checked,
-    cachedProfilesSkipped: skippedCached,
+    discoveredProfiles: targets.size,
+    newlyCheckedProfiles: matched.size,
+    matchedProfiles: matched.size,
+    cachedProfilesSkipped: 0,
     failedProfiles: failed,
     attemptedApiCalls: callsAttempted,
     startingCredits: remainingCredits,
-    spendCeiling: usableBudget
+    spendCeiling: usableBudget,
+    communitySearchQueries: communitySearchQueries.length,
+    scannedCommunities,
+    scannedMemberPages,
+    membershipMatches,
+    matchingCoverage: "Exact X usernames matched against scanned public Community member rosters. Profiles not matched are not confirmed to have zero memberships."
   };
 
   await fs.writeFile(OUTPUT, JSON.stringify(previous, null, 2) + "\n");
   const totalAccounts = Object.keys(previous.accounts).length;
   const totalCommunities = Object.values(previous.accounts).reduce((sum, item) => sum + (item.communities?.length || 0), 0);
-  console.log("Saved " + totalAccounts + " profiles and " + totalCommunities + " Community memberships to " + OUTPUT + ".");
-  console.log("Newly checked: " + checked + "; cached: " + skippedCached + "; errors: " + failed + "; attempted reads: " + callsAttempted + ".");
+  console.log("Saved " + totalAccounts + " matched/previously known profiles and " + totalCommunities + " Community memberships to " + OUTPUT + ".");
+  console.log("New matches: " + matched.size + "; Communities scanned: " + scannedCommunities + "; roster pages: " + scannedMemberPages + "; errors: " + failed + "; attempted reads: " + callsAttempted + ".");
 }
-
 main().catch(error => {
   console.error(error.message || error);
   process.exit(1);
