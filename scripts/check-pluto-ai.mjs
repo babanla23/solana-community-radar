@@ -33,14 +33,13 @@ const required = [
   "community-data.json",
   "function communityUrl",
   "Project-listed X Community",
-  "Communities on linked account",
+  "Communities on linked X accounts",
   'id="paper-performance"',
   'id="perf-win-rate"',
   'id="perf-profit-factor"',
   "Portfolio-level results from closed paper trades",
   "Liquidity unavailable",
   "PLUTO local review prompt triggered at 40+",
-  "getTokenLargestAccounts",
   "liveOriginals",
   "Insider networks · RugCheck data",
   "Holder account:",
@@ -53,6 +52,7 @@ for (const marker of required) {
   assert.ok(html.includes(marker), "Missing required PLUTO AI feature: " + marker);
 }
 
+assert.ok(!html.includes("getTokenLargestAccounts"), "Do not use the disabled public mainnet top-holder RPC method.");
 assert.ok(index.includes("pluto-ai.html"), "Community Radar navigation must link to PLUTO AI.");
 assert.ok(
   !/\b(?:sendTransaction|sendRawTransaction|signTransaction)\s*\(/.test(html),
