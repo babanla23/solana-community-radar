@@ -203,7 +203,7 @@ body{background:radial-gradient(ellipse at 72% 0,#25114a 0,transparent 38%),var(
       <div class="bt-metric"><small>DATA WINDOW · UTC</small><b id="bt-window">—</b></div>
     </div>
     <div class="bt-chart-wrap">
-      <div class="row" style="justify-content:space-between"><b>Historical close price · USD</b><span class="muted">Entry ● · Exit ●</span></div>
+      <div class="row" style="justify-content:space-between"><b>Historical close price · USD</b><div class="row"><span class="muted">Entry ● · Exit ●</span><button id="bt-export" type="button" disabled>Export replay trades CSV</button></div></div>
       <svg id="bt-price-chart" viewBox="0 0 900 230" role="img" aria-label="Historical closing price line with simulated entry and exit markers"></svg>
     </div>
     <h4>Recent simulated trades</h4>
@@ -645,7 +645,7 @@ function chart(candles,trades){
  svg.innerHTML='<line x1="15" y1="195" x2="885" y2="195" stroke="#51466c" stroke-width="1"/><polyline points="'+poly+'" fill="none" stroke="#c5a5ff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>'+marks+'<text x="15" y="16" fill="#aaa0c4" font-size="11">'+escapeHtml(min.toPrecision(5))+'</text><text x="885" y="16" text-anchor="end" fill="#aaa0c4" font-size="11">'+escapeHtml(max.toPrecision(5))+'</text><text x="15" y="222" fill="#aaa0c4" font-size="10">'+escapeHtml(new Date(candles[0].time*1000).toISOString().slice(0,10))+'</text><text x="885" y="222" text-anchor="end" fill="#aaa0c4" font-size="10">'+escapeHtml(new Date(candles[candles.length-1].time*1000).toISOString().slice(0,10))+'</text>';
 }
 function renderResult(candles,parsed,result,timeLabel,pool){
- lastResult={candles:candles,parsed:parsed,result:result,pool:pool,timeLabel:timeLabel};window.plutoBacktestLastRun=lastResult;
+ lastResult={candles:candles,parsed:parsed,result:result,pool:pool,timeLabel:timeLabel,mint:$bt('bt-token-address').value};window.plutoBacktestLastRun=lastResult;$bt('bt-export').disabled=!result.trades.length;
  $bt('bt-result').hidden=false;
  $bt('bt-candle-count').textContent=candles.length.toLocaleString();
  $bt('bt-trade-count').textContent=result.trades.length.toLocaleString();
@@ -690,10 +690,19 @@ async function runBacktest(){
  }catch(error){setStatus('Historical replay unavailable: '+(error&&error.message||'Unknown error')+'. No candles or performance figures were fabricated.','warn')}
  finally{button.disabled=false;button.textContent='Fetch candles & run replay'}
 }
-function clearResults(){lastResult=null;window.plutoBacktestLastRun=null;$bt('bt-result').hidden=true;$bt('bt-price-chart').innerHTML='';$bt('bt-trade-list').innerHTML='';setStatus('Results cleared. No request was sent.')}
+function exportBacktestTrades(){
+ if(!lastResult||!lastResult.result.trades.length){setStatus('There are no completed backtest trades to export yet.','warn');return}
+ var columns=['mint_address','pool_address','timeframe','entry_time_utc','exit_time_utc','entry_price_usd','exit_price_usd','notional_usd','entry_cash_cost_usd','buy_fee_usd','sell_fee_usd','network_cost_total_usd','total_costs_usd','net_pnl_usd','return_pct','signal_candle_index','entry_candle_index','exit_candle_index','exit_reason'];
+ function cell(value){var text=String(value==null?'':value);if(['=','+','-','@','\\t','\\r'].indexOf(text.charAt(0))>=0)text="'"+text;return '"'+text.replace(/"/g,'""')+'"'}
+ var rows=lastResult.result.trades.map(function(t){return [lastResult.mint,lastResult.pool,lastResult.timeLabel,new Date(t.entryTime*1000).toISOString(),new Date(t.exitTime*1000).toISOString(),t.entryPrice,t.exitPrice,t.notional,t.cashCost,t.buyFee,t.sellFee,t.networkFee,t.totalCosts,t.pnl,t.returnPct,t.signalIndex,t.entryIndex,t.exitIndex,t.exitReason].map(cell).join(',')});
+ var csv=[columns.join(',')].concat(rows).join(String.fromCharCode(10)),blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),anchor=document.createElement('a');
+ anchor.href=url;anchor.download='pluto-ai-backtest-trades.csv';document.body.appendChild(anchor);anchor.click();anchor.remove();setTimeout(function(){URL.revokeObjectURL(url)},1000);
+}
+function clearResults(){lastResult=null;window.plutoBacktestLastRun=null;$bt('bt-export').disabled=true;$bt('bt-result').hidden=true;$bt('bt-price-chart').innerHTML='';$bt('bt-trade-list').innerHTML='';setStatus('Results cleared. No request was sent.')}
 $bt('bt-token-select').addEventListener('change',syncToken);
 $bt('bt-token-select').addEventListener('focus',populateTokenOptions);
 $bt('bt-run').addEventListener('click',runBacktest);
+$bt('bt-export').addEventListener('click',exportBacktestTrades);
 $bt('bt-clear').addEventListener('click',clearResults);
 populateTokenOptions();
 var savedRefresh=window.refresh;
