@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2027-01-02T00:04:45.508Z",
+  "updatedAt": "2027-01-02T00:12:35.593Z",
   "accounts": {
     "abhinavxj": {
       "handle": "AbhinavXJ",
@@ -2099,7 +2099,7 @@
           "symbol": "PYTH"
         }
       ],
-      "checkedAt": "2027-01-02T00:04:45.508Z",
+      "checkedAt": "2027-01-02T00:12:35.593Z",
       "status": "matched_via_community_roster",
       "communityPages": 1,
       "communities": [
@@ -2121,18 +2121,21 @@
     }
   },
   "lastRun": {
-    "discoveredProfiles": 154,
+    "discoveredProfiles": 153,
     "newlyCheckedProfiles": 1,
     "matchedProfiles": 1,
     "cachedProfilesSkipped": 0,
-    "failedProfiles": 0,
-    "attemptedApiCalls": 125,
-    "startingCredits": 0.4324,
-    "spendCeiling": 0.1,
-    "communitySearchQueries": 29,
-    "scannedCommunities": 80,
-    "scannedMemberPages": 96,
+    "failedProfiles": 1,
+    "attemptedApiCalls": 187,
+    "startingCredits": 0.3324,
+    "spendCeiling": 0.15,
+    "communitySearchQueries": 28,
+    "communitiesDiscovered": 140,
+    "relevantCommunities": 140,
+    "selectedCommunities": 120,
+    "scannedCommunities": 120,
+    "scannedMemberPages": 158,
     "membershipMatches": 1,
-    "matchingCoverage": "Exact X usernames matched against scanned public Community member rosters. Profiles not matched are not confirmed to have zero memberships."
+    "matchingCoverage": "Exact X usernames matched against relevance-ranked public Community member rosters discovered using Solana and crypto-specific keywords. Profiles not matched are not confirmed to have zero memberships."
   }
 }
