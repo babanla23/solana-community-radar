@@ -462,6 +462,11 @@ await wait(2250);
 assert.equal(runInContext("window.plutoExitObservationState().active", context), true, "Opt-in quote observation should remain active after its first successful sample.");
 assert.equal(runInContext("window.plutoExitObservationState().attempts", context), 1, "Quote observation should count its first sample.");
 assert.ok(element("nx-exit-observe-status").textContent.includes("next sample in 60 seconds"), "Quote observation should schedule the next sample at the conservative interval.");
+assert.equal(element("nx-exit-observe-export").disabled, false, "A valid quote sample should enable observation export.");
+element("nx-exit-observe-export").handlers.click();
+assert.equal(lastDownload.download, "pluto-ai-quote-observations.csv", "Quote observations should export to a dedicated CSV file.");
+const quoteCsv = await downloadedBlobs.get(lastDownload.href).text();
+assert.ok(quoteCsv.includes("sampled_at_utc,mint_address,raw_sell_amount,estimated_usdc_output,price_impact_percent"), "Observation CSV should include timestamp, mint, sell size, output and price impact.");
 element("nx-exit-observe-stop").handlers.click();
 assert.equal(runInContext("window.plutoExitObservationState().active", context), false, "Stop control must immediately stop quote observation.");
 
