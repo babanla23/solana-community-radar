@@ -285,8 +285,8 @@ async function runRiskReport(address){
   else{
    if(Date.now()-lastRiskRequestAt<3000)throw new Error('Please wait a few seconds before requesting another report.');
    lastRiskRequestAt=Date.now();riskPending[addr]=true;
-   var controller=new AbortController(),timeout=setTimeout(function(){controller.abort()},18000),response;
-   try{response=await fetch('https://api.rugcheck.xyz/v1/tokens/'+encodeURIComponent(addr)+'/report',{headers:{accept:'application/json'},signal:controller.signal})}finally{clearTimeout(timeout)}
+   var controller=typeof AbortController!=='undefined'?new AbortController():null,timeout=controller?setTimeout(function(){controller.abort()},18000):null,response;
+   try{response=await fetch('https://api.rugcheck.xyz/v1/tokens/'+encodeURIComponent(addr)+'/report',controller?{headers:{accept:'application/json'},signal:controller.signal}:{headers:{accept:'application/json'}})}finally{if(timeout!==null)clearTimeout(timeout)}
    if(!response.ok)throw new Error('RugCheck returned HTTP '+response.status);
    report=await response.json();
    if(!report||typeof report!=='object'||(!report.token&&!Array.isArray(report.risks)&&report.score_normalised==null))throw new Error('RugCheck returned an unexpected report format.');
