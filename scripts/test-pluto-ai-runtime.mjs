@@ -392,6 +392,28 @@ assert.ok(element("nx-risk-result").innerHTML.includes("Owner group #1 · 35.00%
 assert.ok(element("nx-risk-result").innerHTML.includes("Records without owner key"), "Missing owner-key records must be counted separately.");
 assert.ok(element("nx-risk-dialog").open, "Risk report dialog should open.");
 assert.equal(element("nx-exit-quote").disabled, false, "Trade-size exit impact should be enabled for the selected mint.");
+assert.equal(element("nx-liquidity-check").disabled, false, "Live pool verification should be enabled when the token has a known pool.");
+assert.ok(element("nx-liquidity-check").handlers.click, "Live GeckoTerminal pool verification should be wired.");
+element("nx-liquidity-check").handlers.click();
+await wait(30);
+assert.ok(geckoPoolRequests.length === 1, "Pool verification should make one independent GeckoTerminal request.");
+assert.ok(element("nx-liquidity-result").innerHTML.includes("$50,000.00"), "Pool verification should render the independent reserve snapshot.");
+assert.ok(element("nx-liquidity-result").innerHTML.includes("$1,200.00"), "Pool verification should render one-hour pool volume.");
+assert.ok(element("nx-liquidity-result").innerHTML.includes("3,000,000"), "Pool verification should render the selected mint's side balance when composition is available.");
+assert.ok(element("nx-liquidity-result").innerHTML.includes("$25,000.00"), "Pool verification should render the selected mint's reserve value when composition is available.");
+assert.equal(new URL(geckoPoolRequests[0].url).searchParams.get("include"), "base_token,quote_token,dex", "Pool request should include base/quote and DEX relationships.");
+assert.equal(new URL(geckoPoolRequests[0].url).searchParams.get("include_composition"), "true", "Pool request should request base/quote reserve composition.");
+runInContext("Date.now = () => " + (now + 20000), context);
+runInContext("tokens.filter((t) => t.address === mint).forEach((t) => { t.pairAddress = 'PoolMockWrong'; })", context);
+mockedPoolAddress = "DifferentPool";
+element("nx-liquidity-check").handlers.click();
+await wait(30);
+assert.ok(element("nx-liquidity-status").textContent.includes("different pool"), "GeckoTerminal liquidity data must be rejected when the provider returns a different pool address.");
+mockedPoolAddress = "PoolMock123";
+runInContext("tokens.filter((t) => t.address === mint).forEach((t) => { t.pairAddress = 'PoolMock123'; })", context);
+runInContext("Date.now = () => " + (now + 30000), context);
+
+// Jupiter quote-only exit-impact tests, after GeckoTerminal's monotonic-clock checks.
 assert.ok(element("nx-exit-quote").handlers.click, "Jupiter exit-impact quote button should be wired.");
 element("nx-exit-size").value = "25";
 element("nx-exit-quote").handlers.click();
@@ -417,25 +439,7 @@ element("nx-exit-quote").handlers.click();
 await wait(2250);
 assert.equal(new URL(jupiterRequests[3].url).searchParams.get("amount"), "500000000", "A larger exit size must produce a proportionally larger raw sell amount.");
 assert.equal(new URL(jupiterRequests[3].url).searchParams.has("taker"), false, "Larger quote must remain quote-only without a wallet.");
-assert.equal(element("nx-liquidity-check").disabled, false, "Live pool verification should be enabled when the token has a known pool.");
-assert.ok(element("nx-liquidity-check").handlers.click, "Live GeckoTerminal pool verification should be wired.");
-element("nx-liquidity-check").handlers.click();
-await wait(30);
-assert.ok(geckoPoolRequests.length === 1, "Pool verification should make one independent GeckoTerminal request.");
-assert.ok(element("nx-liquidity-result").innerHTML.includes("$50,000.00"), "Pool verification should render the independent reserve snapshot.");
-assert.ok(element("nx-liquidity-result").innerHTML.includes("$1,200.00"), "Pool verification should render one-hour pool volume.");
-assert.ok(element("nx-liquidity-result").innerHTML.includes("3,000,000"), "Pool verification should render the selected mint's side balance when composition is available.");
-assert.ok(element("nx-liquidity-result").innerHTML.includes("$25,000.00"), "Pool verification should render the selected mint's reserve value when composition is available.");
-assert.equal(new URL(geckoPoolRequests[0].url).searchParams.get("include"), "base_token,quote_token,dex", "Pool request should include base/quote and DEX relationships.");
-assert.equal(new URL(geckoPoolRequests[0].url).searchParams.get("include_composition"), "true", "Pool request should request base/quote reserve composition.");
-runInContext("Date.now = () => " + (now + 20000), context);
-runInContext("tokens.filter((t) => t.address === mint).forEach((t) => { t.pairAddress = 'PoolMockWrong'; })", context);
-mockedPoolAddress = "DifferentPool";
-element("nx-liquidity-check").handlers.click();
-await wait(30);
-assert.ok(element("nx-liquidity-status").textContent.includes("different pool"), "GeckoTerminal liquidity data must be rejected when the provider returns a different pool address.");
-mockedPoolAddress = "PoolMock123";
-runInContext("tokens.filter((t) => t.address === mint).forEach((t) => { t.pairAddress = 'PoolMock123'; })", context);
+
 runInContext("Date.now = () => " + (now + 30000), context);
 
 confirmResult = false;
