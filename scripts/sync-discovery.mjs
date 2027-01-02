@@ -2,6 +2,8 @@ import fs from "node:fs/promises";
 
 const DEX = "https://api.dexscreener.com";
 const GECKO = "https://api.geckoterminal.com/api/v2";
+const DEXPAPRIKA = "https://api.dexpaprika.com";
+const GECKO_MAX_PAGES = 5;
 const OUTPUT = "discovery-data.json";
 const REQUEST_TIMEOUT_MS = 15000;
 const SEARCH_CONCURRENCY = 6;
@@ -207,6 +209,37 @@ function addGeckoPool(map, pool, included = []) {
   map.set(address, current);
 }
 
+function addDexPaprikaPool(map, pool) {
+  if (!pool || String(pool.chain || "").toLowerCase() !== "solana") return;
+  const poolTokens = Array.isArray(pool.tokens) ? pool.tokens : [];
+  if (!poolTokens.length) return;
+
+  // Add every non-quote asset from a pool. This deliberately avoids liquidity,
+  // volume, and age cutoffs so small and newly discovered projects stay visible.
+  const quoteSymbols = new Set(["SOL", "WSOL", "USDC", "USDT", "USDH", "UXD"]);
+  const candidates = poolTokens.filter(token =>
+    token?.address && !quoteSymbols.has(String(token.symbol || "").toUpperCase())
+  );
+  const selected = candidates.length ? candidates : poolTokens.filter(token => token?.address);
+  for (const token of selected) {
+    const address = token.address;
+    const current = map.get(address) || {
+      address, name: "", symbol: "", description: "", icon: "", links: [], url: "",
+      sources: [], volume: 0, liquidity: 0, marketCap: 0, pairCreatedAt: 0,
+      volumeM5: 0, volumeH1: 0, volumeH6: 0,
+      txnsM5: 0, txnsH1: 0, txnsH6: 0,
+      priceChangeM5: 0, priceChangeH1: 0, priceChangeH6: 0, boostsActive: 0
+    };
+    current.name = token.name || current.name;
+    current.symbol = token.symbol || current.symbol;
+    current.sources = [...new Set([...(current.sources || []), "DexPaprika: Newest Solana pools"])];
+    current.liquidity = Math.max(Number(current.liquidity || 0), Number(pool.liquidity_usd || 0));
+    current.volume = Math.max(Number(current.volume || 0), Number(pool.volume_usd_24h || 0));
+    current.pairCreatedAt = Math.max(current.pairCreatedAt || 0, Date.parse(pool.created_at || "") || 0);
+    map.set(address, current);
+  }
+}
+
 function percentileMap(tokens, field) {
   const positive = tokens
     .filter(token => Number(token[field] || 0) > 0)
@@ -339,13 +372,34 @@ async function main() {
 
   let geckoPools = [];
   let geckoIncluded = [];
+  let geckoPagesFetched = 0;
+  for (let page = 1; page <= GECKO_MAX_PAGES; page++) {
+    try {
+      const result = await getJson("/networks/solana/new_pools?include=base_token&page=" + page, GECKO);
+      const pagePools = Array.isArray(result?.data) ? result.data : [];
+      geckoPools.push(...pagePools);
+      geckoIncluded.push(...(Array.isArray(result?.included) ? result.included : []));
+      geckoPagesFetched++;
+      console.log("GeckoTerminal Solana new pools page " + page + ": " + pagePools.length + " entries.");
+      if (pagePools.length < 20) break;
+      // GeckoTerminal's public API is limited to about 10 calls/minute.
+      if (page < GECKO_MAX_PAGES) await new Promise(resolve => setTimeout(resolve, 6200));
+    } catch (error) {
+      console.warn("GeckoTerminal new-pools page " + page + " failed: " + error.message);
+      break;
+    }
+  }
+  console.log("GeckoTerminal Solana new pools total: " + geckoPools.length + " across " + geckoPagesFetched + " pages.");
+
+  let dexPaprikaPools = [];
+  let dexPaprikaSuccess = false;
   try {
-    const result = await getJson("/networks/solana/new_pools?include=base_token", GECKO);
-    geckoPools = Array.isArray(result?.data) ? result.data : [];
-    geckoIncluded = Array.isArray(result?.included) ? result.included : [];
-    console.log("GeckoTerminal latest Solana pools: " + geckoPools.length + " entries.");
+    const result = await getJson("/networks/solana/pools/search?order_by=created_at&sort=desc&limit=100&detailed=true", DEXPAPRIKA);
+    dexPaprikaPools = Array.isArray(result?.results) ? result.results : [];
+    dexPaprikaSuccess = true;
+    console.log("DexPaprika newest Solana pools: " + dexPaprikaPools.length + " entries.");
   } catch (error) {
-    console.warn("GeckoTerminal new-pools feed failed: " + error.message);
+    console.warn("DexPaprika new-pools feed failed: " + error.message);
   }
 
   let completedSearches = 0;
@@ -374,8 +428,7 @@ async function main() {
     for (const item of items) addProfile(tokens, item, feed.label);
   }
   for (const pool of geckoPools) addGeckoPool(tokens, pool, geckoIncluded);
-  // Attach included base-token metadata to the latest-pool records.
-  // (The feed is fetched separately below with its included token resources.)
+  for (const pool of dexPaprikaPools) addDexPaprikaPool(tokens, pool);
   for (const { query, pairs } of searchResults) {
     for (const pair of pairs) addPair(tokens, pair, "Search: " + query);
   }
@@ -420,6 +473,9 @@ async function main() {
     lastRun: {
       profileFeedEntries: feedResults.reduce((sum, item) => sum + item.items.length, 0),
       geckoTerminalNewPools: geckoPools.length,
+      geckoTerminalPagesFetched: geckoPagesFetched,
+      dexPaprikaNewPools: dexPaprikaPools.length,
+      dexPaprikaSuccess,
       successfulFeeds,
       successfulSearches,
       totalSearches: queries.length,
