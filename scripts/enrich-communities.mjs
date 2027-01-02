@@ -261,7 +261,7 @@ async function main() {
     if (delta) return delta;
     return Number(previous.accounts[bKey]?.user?.followersCount || 0) - Number(previous.accounts[aKey]?.user?.followersCount || 0);
   });
-  const targets = new Map(orderedTargets.slice(0, 500));
+  const targets = new Map(orderedTargets.slice(0, 1000));
   console.log("Tracking " + targets.size + " Solana-linked X profiles. Community discovery will now run in reverse: search Communities, then match their public member rosters.");
 
   // The old account-to-membership route is no longer available. Search Communities by
@@ -270,17 +270,29 @@ async function main() {
   const communitySearchQueries = [];
   // Search for Communities around actual newly discovered token names/tickers as well
   // as broad ecosystem terms. Newest pools are prioritised; weak/generic names are skipped.
-  const tokenQueries = [...discoveryTokens]
+  const tokenQueries = [...new Map([...discoveryTokens]
     .filter(token => token?.name && String(token.name).trim().length >= 4)
     .sort((a, b) => Number(b.pairCreatedAt || 0) - Number(a.pairCreatedAt || 0))
     .map(token => {
       const name = String(token.name).trim().replace(/\s+/g, " ").slice(0, 48);
       const symbol = String(token.symbol || "").trim();
-      return symbol && symbol.length >= 3 && symbol.length <= 12 ? name + " " + symbol : name;
-    });
-  const expandedCommunityQueries = [...new Set([...communityQueries, ...tokenQueries])].slice(0, 90);
-  console.log("Community search queue: " + communityQueries.length + " ecosystem queries + " +
-    (expandedCommunityQueries.length - communityQueries.length) + " token-specific queries.");
+      const query = symbol && symbol.length >= 2 && symbol.length <= 14
+        ? name + " " + symbol + " Solana"
+        : name + " Solana";
+      return [query.toLowerCase(), query];
+    }))].map(([, query]) => query);
+  const tokenQueryBatchSize = 40;
+  const tokenQueryCursor = Number(previous.tokenQueryCursor || 0) % Math.max(1, tokenQueries.length);
+  const tokenQueryBatch = tokenQueries.length
+    ? Array.from({ length: Math.min(tokenQueryBatchSize, tokenQueries.length) }, (_, i) =>
+        tokenQueries[(tokenQueryCursor + i) % tokenQueries.length])
+    : [];
+  const broadQueries = communityQueries;
+  const expandedCommunityQueries = [...new Set([...broadQueries, ...tokenQueryBatch])].slice(0, 90);
+  const tokenQuerySet = new Set(tokenQueryBatch);
+  let tokenQueriesCompleted = 0;
+  console.log("Community search queue: " + broadQueries.length + " ecosystem queries + " +
+    tokenQueryBatch.length + " rotating token-specific queries from " + tokenQueries.length + " discovered token names.");
   for (const query of expandedCommunityQueries) {
     if (callBudget < 1) break;
     try {
@@ -292,6 +304,7 @@ async function main() {
         if (id && !discovered.has(id)) discovered.set(id, community);
       }
       communitySearchQueries.push(query);
+      if (tokenQuerySet.has(query)) tokenQueriesCompleted++;
     } catch (error) {
       failed++;
       console.warn("Community search for '" + query + "' failed: " + error.message);
@@ -448,6 +461,9 @@ async function main() {
   }
 
   previous.communityCatalog = Object.fromEntries(discovered);
+  previous.tokenQueryCursor = tokenQueries.length
+    ? (tokenQueryCursor + tokenQueriesCompleted) % tokenQueries.length
+    : 0;
   previous.version = 1;
   previous.updatedAt = new Date().toISOString();
   previous.lastRun = {
@@ -463,6 +479,9 @@ async function main() {
     startingCredits: remainingCredits,
     spendCeiling: usableBudget,
     communitySearchQueries: communitySearchQueries.length,
+    tokenQueriesAvailable: tokenQueries.length,
+    tokenQueriesAttempted: tokenQueriesCompleted,
+    nextTokenQueryCursor: previous.tokenQueryCursor,
     communitiesDiscovered: discovered.size,
     relevantCommunities: communities.length,
     previouslyScannedCommunitiesSkipped: Math.max(0, communities.length - dueCommunities.length),
