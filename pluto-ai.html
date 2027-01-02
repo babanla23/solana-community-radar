@@ -505,7 +505,7 @@ async function runRiskReport(address){
  var dlg=el('nx-risk-dialog'),status=el('nx-risk-status'),result=el('nx-risk-result'),addr=String(address||'').trim();
  if(!validMintAddress(addr)){status.textContent='The selected string does not look like a valid Solana mint address.';return}
  if(riskPending[addr])return;
- activeRiskAddress=addr;activeRiskReport=null;
+ if(exitObservation.active)stopExitObservation('Observation stopped because a different token was selected.');activeRiskAddress=addr;activeRiskReport=null;el('nx-exit-observe-start').disabled=false;el('nx-exit-observe-stop').disabled=true;el('nx-exit-observe-status').textContent='Observation is off. Start it manually to collect one quote per minute while this tab is visible.';
  el('nx-risk-address').textContent=addr;
  el('nx-authority-check').disabled=false;
  el('nx-liquidity-check').disabled=!(tokenForAddress(addr)&&tokenForAddress(addr).pairAddress);el('nx-liquidity-status').textContent='';el('nx-liquidity-result').innerHTML='';el('nx-exit-quote').disabled=false;el('nx-exit-status').textContent='Enter an amount.';el('nx-exit-result').innerHTML='';
@@ -567,7 +567,7 @@ async function verifyAuthorities(){
   record('Solana RPC authority check unavailable: '+addr.slice(0,8),'WARN');
  }finally{button.disabled=false}
 }
-if(el('nx-risk-close'))el('nx-risk-close').addEventListener('click',function(){el('nx-risk-dialog').close()});
+if(el('nx-risk-close'))el('nx-risk-close').addEventListener('click',function(){stopExitObservation('Observation stopped because the research panel was closed.');el('nx-risk-dialog').close()});
 if(el('nx-authority-check'))el('nx-authority-check').addEventListener('click',verifyAuthorities);
 el('nx-liquidity-check').addEventListener('click',verifyPoolLiquidity);
 el('nx-exit-quote').addEventListener('click',estimateExitImpact);
