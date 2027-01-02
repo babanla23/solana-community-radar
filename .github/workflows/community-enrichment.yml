@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       max_communities:
-        description: "Maximum new X profiles to check in this run (free-credit safety cap: 250)"
+        description: "Maximum X Communities to scan (up to 250; credit cap applies)"
         required: true
         default: "80"
       max_spend_usd:
@@ -39,7 +39,7 @@ jobs:
         env:
           TWITTERAPIS_KEY: ${{ secrets.TWITTERAPIS_KEY }}
           MAX_COMMUNITIES: ${{ inputs.max_communities || '80' }}
-          MAX_SPEND_USD: ${{ inputs.max_spend_usd || '0.04' }}
+          MAX_SPEND_USD: ${{ inputs.max_spend_usd || '0.10' }}
         run: node scripts/enrich-communities.mjs
       - name: Save public Community results
         run: |
