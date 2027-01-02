@@ -409,7 +409,9 @@ var exitQuoteBusy=false,lastJupiterRequestAt=0,JUP_USDC_MINT='EPjFWdd5AufqSSqeM2
 async function jupFetch(url){
  var shared=Number(window.__plutoJupiterLastRequestAt)||lastJupiterRequestAt,waitMs=Math.max(0,2100-(Date.now()-shared));if(waitMs>0)await new Promise(function(resolve){setTimeout(resolve,waitMs)});
  lastJupiterRequestAt=Date.now();window.__plutoJupiterLastRequestAt=lastJupiterRequestAt;
- var response=await fetch(url,{headers:{accept:'application/json'},cache:'no-store'});
+ var controller=typeof AbortController!=='undefined'?new AbortController():null,timeout=controller?setTimeout(function(){controller.abort()},15000):null,response;
+ try{response=await fetch(url,{headers:{accept:'application/json'},signal:controller?controller.signal:undefined,cache:'no-store'})}
+ finally{if(timeout!==null)clearTimeout(timeout)}
  if(response.status===429)throw new Error('Jupiter rate limit reached.');if(response.status===401||response.status===403)throw new Error('Jupiter requires an API key. Configure it only server-side.');if(!response.ok)throw new Error('Jupiter HTTP '+response.status);return response.json();
 }
 function usdToRaw(size,price,decimals){
