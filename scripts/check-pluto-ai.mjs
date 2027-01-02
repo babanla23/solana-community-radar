@@ -9,7 +9,7 @@ const inlineScripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
 assert.ok(inlineScripts.length >= 2, "Expected the PLUTO AI inline scripts.");
 
 for (let i = 0; i < inlineScripts.length; i += 1) {
-  new Script(inlineScripts[i][1], { filename: \`pluto-ai-inline-\${i + 1}.js\` });
+  new Script(inlineScripts[i][1], { filename: "pluto-ai-inline-" + (i + 1) + ".js" });
 }
 
 const required = [
@@ -27,7 +27,7 @@ const required = [
 ];
 
 for (const marker of required) {
-  assert.ok(html.includes(marker), \`Missing required PLUTO AI feature: \${marker}\`);
+  assert.ok(html.includes(marker), "Missing required PLUTO AI feature: " + marker);
 }
 
 assert.ok(index.includes("pluto-ai.html"), "Community Radar navigation must link to PLUTO AI.");
@@ -40,4 +40,4 @@ assert.ok(
   "Provider credentials must not be embedded in frontend code.",
 );
 
-console.log(\`PLUTO AI validation passed: \${inlineScripts.length} inline scripts parsed; required features and safety guards found.\`);
+console.log("PLUTO AI validation passed: " + inlineScripts.length + " inline scripts parsed; required features and safety guards found.");
