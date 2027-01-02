@@ -34,6 +34,10 @@ const required = [
   "function communityUrl",
   "Project-listed X Community",
   "Communities on linked account",
+  'id="paper-performance"',
+  'id="perf-win-rate"',
+  'id="perf-profit-factor"',
+  "Portfolio-level results from closed paper trades",
 ];
 
 for (const marker of required) {
