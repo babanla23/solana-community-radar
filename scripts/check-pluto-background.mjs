@@ -27,5 +27,5 @@ assert.match(schema, /CREATE TABLE IF NOT EXISTS pluto_observation_sessions/, "D
 assert.match(schema, /CREATE TABLE IF NOT EXISTS pluto_observations/, "D1 observations table must exist");
 assert.match(config, /crons = \["\* \* \* \* \*"\]/, "Cron must run every minute");
 assert.match(config, /binding = "PLUTO_DB"/, "D1 binding must be configured");
-assert.match(guide, /does not.*yet run the automated paper strategy/, "Documentation must distinguish observation from paper trading");
+assert.match(guide, /does \\*\\*not\\*\\* yet run the automated paper strategy/, "Documentation must distinguish observation from paper trading");
 console.log("PLUTO background worker safety/configuration checks passed.");
