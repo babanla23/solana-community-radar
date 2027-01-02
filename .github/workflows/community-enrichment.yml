@@ -8,7 +8,7 @@ on:
         required: true
         default: "120"
       max_spend_usd:
-        description: "Maximum credits to spend in USD (default $0.15; hard cap $0.40; preserves at least $0.10)"
+        description: "Maximum credits to spend in USD (default $0.15; hard cap $0.40; preserves at least $0.02)"
         required: true
         default: "0.15"
 
