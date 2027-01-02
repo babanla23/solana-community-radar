@@ -49,6 +49,7 @@ const required = [
   "grossExitProceeds:gross,netExitProceeds:net",
   "window.plutoBacktestLastRun=lastResult",
   "pluto-ai-backtest-trades.csv",
+  "lastResult=null;window.plutoBacktestLastRun=null;$bt('bt-result').hidden=true",
   "lastRequestAt<7500",
   'id="bt-price-chart"',
   'id="bt-run"',
