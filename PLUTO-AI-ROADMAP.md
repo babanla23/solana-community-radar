@@ -80,6 +80,15 @@ The official GMGN documentation describes agent query access that can expose tok
 - Block paper entries when the published snapshot is stale, except for a token with a recent validated live lookup. Add runtime coverage for both paths and for failed-refresh recovery.
 - Neutralize formula-leading CSV strings before export and delay revocation of temporary download URLs.
 
+## Stage 6 — Historical replay and strategy backtesting
+
+- Add an on-demand GeckoTerminal Public API v2 Solana pool OHLCV adapter. No API key is placed in browser code. The adapter sends the chosen token mint in the `token` parameter and verifies the returned pool metadata contains that mint before accepting candles.
+- Request UTC timestamped OHLCV with explicit empty intervals, validate and deduplicate rows, and sort them chronologically. Respect the public endpoint's approximate 10-calls-per-minute limit with a client cooldown and a short in-memory cache.
+- Start with a transparent 9/21 simple-moving-average crossover replay. Signals form only after a candle closes; fills are modelled at the next candle open. Apply the currently selected DEX fee, slippage and per-side network-cost assumptions to both entry and exit.
+- Report candle range/count, trade count, win rate, profit factor, maximum drawdown, net simulated P/L, total assumed costs, and a buy-and-hold baseline. Chart historical close prices and mark simulated entries/exits.
+- Clearly state limitations: a keyless public endpoint, pool-specific coverage, at most 1,000 candles per request, public recent-history window, no partial fills/MEV/latency/market impact modelling, and backtest results are not predictive.
+- Add runtime tests for candle normalization, selected-mint validation, next-candle execution (no look-ahead), risk-cost accounting and historical replay output.
+
 ## Next stages
 
 1. **Independent liquidity and holder research:** select an RPC/data provider that supports top-account and token distribution queries, then clearly distinguish token accounts, beneficial owners and pool addresses. Add sellability/exit-liquidity research and transaction-level evidence.
