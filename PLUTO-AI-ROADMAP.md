@@ -45,6 +45,7 @@ The NEXUS repository's market search, token-profile/boost discovery, Solana filt
 - Compare the authority fields returned by RugCheck and Solana RPC when both sources provide them. Display mismatches and unavailable data explicitly; never translate missing data into a pass.
 - Do not call `getTokenLargestAccounts` from the default public mainnet RPC: Solana's current documentation says that method is disabled on the public mainnet endpoint and returns HTTP 429. RugCheck's top-holder data is shown as provider-sourced information only; independent holder concentration requires a supported RPC provider or another documented source.
 - Keep all checks on-demand to avoid flooding free public endpoints. This is informational research, not a security audit or a guarantee against loss.
+- When a fresh local RugCheck result contains named risks or a normalized score above 40, require an explicit confirmation before opening the paper position. Cancelling the prompt cancels the simulated entry; this is not a real trading block.
 
 ## GMGN integration decision
 
