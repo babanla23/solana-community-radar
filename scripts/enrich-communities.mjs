@@ -431,6 +431,8 @@ async function main() {
     cachedProfilesSkipped: Math.max(0, communities.length - dueCommunities.length),
     failedProfiles: failed,
     attemptedApiCalls: callsAttempted,
+    estimatedSpendUsd: Number((callsAttempted * READ_PRICE).toFixed(4)),
+    estimatedRemainingCredits: Number(Math.max(0, remainingCredits - callsAttempted * READ_PRICE).toFixed(4)),
     startingCredits: remainingCredits,
     spendCeiling: usableBudget,
     communitySearchQueries: communitySearchQueries.length,
