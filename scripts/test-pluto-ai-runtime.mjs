@@ -134,6 +134,8 @@ function element(id) {
       textContent: "",
       innerHTML: "",
       className: "",
+      style: {},
+      hidden: false,
       disabled: false,
       open: false,
       handlers: {},
