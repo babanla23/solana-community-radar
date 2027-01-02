@@ -75,6 +75,11 @@ The official GMGN documentation describes agent query access that can expose tok
 
 - Use one shared throttle timestamp for user-triggered DexScreener searches so the search guard cannot run with an undeclared state variable.
 
+- Clone token records on each successful snapshot refresh so live NEXUS overlays cannot mutate a reusable source object. Clear overlay backups only after a successful refresh; if refresh fails, expired live data restores the saved snapshot.
+- Keep the discovery feed, research queue and paper execution on the same canonical per-mint record (fresh live lookup first, otherwise highest-liquidity pair); the quality panel evaluates base snapshot values rather than temporary overlays.
+- Block paper entries when the published snapshot is stale, except for a token with a recent validated live lookup. Add runtime coverage for both paths and for failed-refresh recovery.
+- Neutralize formula-leading CSV strings before export and delay revocation of temporary download URLs.
+
 ## Next stages
 
 1. **Independent liquidity and holder research:** select an RPC/data provider that supports top-account and token distribution queries, then clearly distinguish token accounts, beneficial owners and pool addresses. Add sellability/exit-liquidity research and transaction-level evidence.
