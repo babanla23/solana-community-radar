@@ -60,6 +60,7 @@ const required = [
   "function startExitObservation()",
   "function exportExitObservation()",
   "pluto-ai-quote-observations.csv",
+  "stopExitObservation('Observation stopped because the research panel was closed.')",
   "setTimeout(runExitObservation,60000)",
   "exitObservation.attempts>=20",
   "20*60*1000",
