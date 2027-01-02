@@ -24,6 +24,12 @@ const required = [
   "Recent RugCheck report:",
   "Paper entry blocked: the Community Radar snapshot is stale",
   "function researchScore",
+  'id="fee-pct"',
+  'id="slippage-pct"',
+  'id="realized"',
+  'id="history"',
+  "function positionMark",
+  "pluto-ai-paper-trades.csv",
 ];
 
 for (const marker of required) {
