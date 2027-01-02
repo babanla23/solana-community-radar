@@ -1,4 +1,4 @@
-name: PLUTO AI validation
+name: PLUTO AI validation\n# CI includes browser tests and background Worker safety checks.
 
 on:
   push:
