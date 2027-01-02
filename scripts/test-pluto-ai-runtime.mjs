@@ -400,7 +400,7 @@ if (!element("bt-price-chart").innerHTML.includes("<polyline")) {
 }
 assert.ok(element("bt-price-chart").innerHTML.includes("<polyline"), "Backtest should render the historical close-price chart.");
 assert.ok(element("bt-trade-list").innerHTML.includes("Entry"), "Backtest trade list should show entry and exit information.");
-const replayTradeSignals = runInContext("lastResult.result.trades", context);
+const replayTradeSignals = runInContext("window.plutoBacktestLastRun.result.trades", context);
 assert.ok(replayTradeSignals.every((trade) => trade.entryIndex > trade.signalIndex), "Every simulated entry must occur after its signal candle closes to prevent look-ahead bias.");
 
 const priorMint = geckoPayload.meta.base.address;
