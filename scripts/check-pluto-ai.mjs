@@ -1,0 +1,43 @@
+import { readFileSync } from "node:fs";
+import { Script } from "node:vm";
+import assert from "node:assert/strict";
+
+const html = readFileSync(new URL("../pluto-ai.html", import.meta.url), "utf8");
+const index = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+
+const inlineScripts = [...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)];
+assert.ok(inlineScripts.length >= 2, "Expected the PLUTO AI inline scripts.");
+
+for (let i = 0; i < inlineScripts.length; i += 1) {
+  new Script(inlineScripts[i][1], { filename: `pluto-ai-inline-${i + 1}.js` });
+}
+
+const required = [
+  'id="nx-live-search"',
+  'id="nx-signal-list"',
+  'id="nx-quality-grid"',
+  'id="nx-risk-dialog"',
+  'id="nx-authority-check"',
+  "api.rugcheck.xyz/v1/tokens/",
+  "api.mainnet-beta.solana.com",
+  "getAccountInfo",
+  "Recent RugCheck report:",
+  "Paper entry blocked: the Community Radar snapshot is stale",
+  "function researchScore",
+];
+
+for (const marker of required) {
+  assert.ok(html.includes(marker), `Missing required PLUTO AI feature: ${marker}`);
+}
+
+assert.ok(index.includes("pluto-ai.html"), "Community Radar navigation must link to PLUTO AI.");
+assert.ok(
+  !/\\b(?:sendTransaction|sendRawTransaction|signTransaction)\\s*\\(/.test(html),
+  "PLUTO AI must not add transaction signing or broadcasting.",
+);
+assert.ok(
+  !/\\b(?:GMGN_API_KEY|GMGN_PRIVATE_KEY|HELIUS_API_KEY|X-API-KEY)\\b/.test(html),
+  "Provider credentials must not be embedded in frontend code.",
+);
+
+console.log(`PLUTO AI validation passed: ${inlineScripts.length} inline scripts parsed; required features and safety guards found.`);
