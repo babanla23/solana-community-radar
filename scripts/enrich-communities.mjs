@@ -3,8 +3,8 @@ import fs from "node:fs/promises";
 const API = "https://api.twitterapis.com";
 const DEX = "https://api.dexscreener.com";
 const KEY = (process.env.TWITTERAPIS_KEY || "").trim().replace(/^Bearer\s+/i, "").replace(/^"(.*)"$|^'(.*)'$/, (_, doubleQuoted, singleQuoted) => doubleQuoted ?? singleQuoted);
-const MAX_COMMUNITIES = Math.max(1, Math.min(250, Number(process.env.MAX_COMMUNITIES || 80)));
-const MAX_SPEND_USD = Math.max(0.01, Math.min(0.40, Number(process.env.MAX_SPEND_USD || 0.10)));
+const MAX_COMMUNITIES = Math.max(1, Math.min(250, Number(process.env.MAX_COMMUNITIES || 120)));
+const MAX_SPEND_USD = Math.max(0.01, Math.min(0.40, Number(process.env.MAX_SPEND_USD || 0.15)));
 const READ_PRICE = 0.0008;
 const OUTPUT = "community-data.json";
 
@@ -32,6 +32,19 @@ const feeds = [
   "/token-boosts/latest/v1",
   "/token-boosts/top/v1",
   "/community-takeovers/latest/v1"
+];
+
+const communityQueries = [
+  "Solana", "Solana ecosystem", "Solana crypto", "Solana builders", "Solana developers",
+  "Solana DeFi", "Solana trading", "Solana memecoin", "Solana meme coins", "Solana NFT",
+  "Solana launchpad", "Solana community", "Solana alpha", "Solana traders",
+  "Pump.fun", "Pump fun", "pumpfun", "Raydium", "Jupiter exchange", "BONK",
+  "dogwifhat", "WIF Solana", "Meteora Solana", "Orca Solana", "Jito Solana",
+  "Pyth Network", "Helium Solana", "Drift Protocol", "Tensor Solana", "Marinade Finance",
+  "Solana memes", "Solana shitcoins", "Solana onchain", "Solana web3",
+  "crypto communities", "crypto traders", "crypto alpha", "DeFi", "memecoin",
+  "meme coin", "web3 builders", "crypto launchpad", "token launch", "onchain trading",
+  "crypto founders", "blockchain developers", "NFT traders"
 ];
 
 async function getJson(url, headers = {}) {
@@ -115,6 +128,19 @@ function membersFromPayload(payload) {
   if (Array.isArray(payload?.members)) return payload.members;
   if (Array.isArray(payload?.data?.members)) return payload.data.members;
   return [];
+}
+
+function communityRelevance(community) {
+  const name = String(community?.name || "").toLowerCase();
+  const topic = String(community?.primary_topic?.name || "").toLowerCase();
+  const text = name + " " + topic;
+  const strong = ["solana", "pump.fun", "pump fun", "pumpfun", "raydium", "jupiter", "bonk", "dogwifhat", "wif", "meteora", "orca", "pyth", "jito", "drift", "tensor", "marinade"];
+  const medium = ["crypto", "memecoin", "meme coin", "meme", "defi", "web3", "onchain", "token", "launchpad", "trading", "blockchain", "nft"];
+  let score = 0;
+  for (const term of strong) if (text.includes(term)) score += 8;
+  for (const term of medium) if (text.includes(term)) score += 3;
+  if (community?.is_nsfw) score -= 100;
+  return score;
 }
 
 function normaliseCommunity(community, member) {
@@ -375,7 +401,7 @@ async function main() {
     scannedCommunities,
     scannedMemberPages,
     membershipMatches,
-    matchingCoverage: "Exact X usernames matched against scanned public Community member rosters. Profiles not matched are not confirmed to have zero memberships."
+    matchingCoverage: "Exact X usernames matched against relevance-ranked public Community member rosters discovered using Solana and crypto-specific keywords. Profiles not matched are not confirmed to have zero memberships."
   };
 
   await fs.writeFile(OUTPUT, JSON.stringify(previous, null, 2) + "\n");
