@@ -128,6 +128,7 @@ The official GMGN documentation describes agent query access that can expose tok
 - Stop the observation if the selected mint or USD exit size changes. Keep no more than 20 samples in memory; do not persist or upload the observations.
 - Count failed requests as attempts, retain the last valid quote/drift display only with explicit timestamps, and keep errors visible. Observation never creates a swap order with a taker, transaction, wallet or signature.
 - Add automated checks for opt-in default-off state, explicit controls, 60-second spacing, duration/sample caps and the existing quote-drift arithmetic.
+- Add a formula-safe CSV export of timestamped quote samples (mint, exact raw sell size, estimated USDC output and price impact) so observations can be analysed outside the browser. Keep raw samples in memory only; export is an explicit user action.
 
 ## Next stages
 
