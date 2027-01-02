@@ -1,6 +1,11 @@
 name: Discover X profile communities
 
 on:
+  push:
+    paths:
+      - 'scripts/enrich-communities.mjs'
+      - '.github/workflows/community-enrichment.yml'
+      - 'discovery-data.json'
   workflow_dispatch:
     inputs:
       max_communities:
