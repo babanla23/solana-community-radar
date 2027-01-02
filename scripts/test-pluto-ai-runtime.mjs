@@ -411,6 +411,7 @@ assert.ok(element("nx-exit-result").innerHTML.includes("$24.73"), "Net exit esti
 assert.ok(element("nx-exit-result").innerHTML.includes("Raydium CPMM"), "Trade-size estimator should disclose the selected route.");
 assert.ok(element("nx-exit-status").textContent.includes("No transaction"), "Quote flow must explicitly confirm that no transaction was requested.");
 assert.ok(jupiterRequests[1].at - jupiterRequests[0].at >= 2000, "Jupiter public keyless calls must respect the 0.5 requests-per-second ceiling.");
+runInContext("Date.now = () => " + (now + 60000), context);
 element("nx-exit-size").value = "50";
 element("nx-exit-quote").handlers.click();
 await wait(2250);
