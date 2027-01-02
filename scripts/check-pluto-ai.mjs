@@ -46,6 +46,7 @@ const required = [
   "GeckoTerminal Public API v2",
   "networkFee",
   "signal_candle_index",
+  "grossExitProceeds:gross,netExitProceeds:net",
   "window.plutoBacktestLastRun=lastResult",
   "pluto-ai-backtest-trades.csv",
   "lastRequestAt<7500",
