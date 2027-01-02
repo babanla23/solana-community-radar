@@ -212,7 +212,7 @@ el('scan').onclick=scan;el('q').oninput=draw;el('sort').onchange=draw;el('age').
   const response=await fetch('./community-data.json?cache='+Date.now(),{cache:'no-store'});
   if(!response.ok)throw new Error('Community data not published yet');
   const data=await response.json();
-  if(data&&data.accounts){communityData=data;draw();const count=Object.values(data.accounts).reduce((n,a)=>n+(a.communities?.length||0),0);if(data.updatedAt)el('notice').textContent='Deep X lookup data updated '+new Date(data.updatedAt).toLocaleString()+': '+Object.keys(data.accounts).length+' X profiles checked and '+count+' Community memberships found. '+(data.lastRun?.newlyCheckedProfiles||0)+' profiles checked in the latest run.'}
+  if(data&&data.accounts){communityData=data;draw();const count=Object.values(data.accounts).reduce((n,a)=>n+(a.communities?.length||0),0);if(data.updatedAt)el('notice').textContent='Community roster scan updated '+new Date(data.updatedAt).toLocaleString()+': '+count+' stored Community matches across '+Object.keys(data.accounts).length+' known X profiles. Latest scan matched '+(data.lastRun?.matchedProfiles||0)+' profiles across '+(data.lastRun?.scannedCommunities||0)+' communities ('+(data.lastRun?.communitySearchQueries||0)+' keyword searches). Profiles not matched in scanned rosters are not confirmed to have zero memberships.'}
  }catch{el('notice').textContent='DexScreener discovery is active. Deep X Community lookups will appear here after the secure GitHub lookup workflow has run.'}
 }
 restoreCache();draw();loadCommunityData();scan();setInterval(scan,300000);
