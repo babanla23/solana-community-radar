@@ -58,6 +58,31 @@ body{background:radial-gradient(ellipse at 72% 0,#25114a 0,transparent 38%),var(
 @media(max-width:760px){.nx-two{grid-template-columns:1fr}.nx-grid{grid-template-columns:repeat(2,1fr)}.nx-live-results{grid-template-columns:1fr}.nx-signal{grid-template-columns:minmax(0,1fr) auto}.nx-signal-meta{grid-column:1/-1}.nx-signal button{grid-column:2;grid-row:1}.nx-strategies{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:420px){.nx-controls-form{grid-template-columns:1fr}.nx-signal{gap:7px}.nx-score{font-size:15px;min-width:40px}}
 
+
+.nx-dialog{width:min(760px,calc(100% - 20px));max-height:88vh;overflow:auto;background:#0b0b1d;color:var(--text);border:1px solid #51328a;border-radius:18px;padding:20px;box-shadow:0 24px 100px #000b}
+.nx-dialog::backdrop{background:#02020bd9;backdrop-filter:blur(5px)}
+.nx-dialog-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.nx-dialog-top h2{font-size:20px;margin:3px 0}
+.nx-report-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:13px 0}
+.nx-report-stat{border:1px solid #2d2449;border-radius:11px;background:#111027;padding:11px;min-width:0}
+.nx-report-stat small{display:block;color:var(--muted);font-size:9px;letter-spacing:.4px}
+.nx-report-stat b{display:block;margin-top:4px;font-size:16px;overflow-wrap:anywhere}
+.nx-report-section{border-top:1px solid #29213f;padding-top:12px;margin-top:12px}
+.nx-report-section h4{margin:0 0 9px;font-size:13px}
+.nx-report-row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #211b36;font-size:11px}
+.nx-report-row span{color:var(--muted)}
+.nx-risk-item{border:1px solid #5c3d2d;border-left:3px solid #f1b85f;background:#211a19;border-radius:8px;padding:9px;margin:7px 0;font-size:11px}
+.nx-risk-item.danger{border-color:#75404d;border-left-color:#ff587e;background:#24131b}
+.nx-risk-item b{display:block;margin-bottom:3px}
+.nx-risk-item p{margin:0;color:#c7bdd0;line-height:1.45}
+.nx-report-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.nx-report-actions button{background:#261447;border-color:#6134a4}
+.nx-report-actions .primary{background:linear-gradient(100deg,#742cff,#a45cff)}
+.nx-report-foot{font-size:10px;color:var(--muted);line-height:1.6;margin-top:10px}
+.nx-authority-ok{color:var(--green)!important}.nx-authority-warn{color:var(--amber)!important}.nx-authority-danger{color:var(--red)!important}
+.nx-actions{display:grid;gap:6px;min-width:85px}.nx-actions button{white-space:nowrap}
+@media(max-width:560px){.nx-report-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.nx-dialog{padding:14px}.nx-report-row{font-size:10px}}
+
 </style></head><body><main class="wrap">
 <header class="top"><div class="brand"><div class="logo">◎</div><div><div class="eyebrow">FROM PLUTO · SOLANA INTELLIGENCE</div><h1>PLUTO AI</h1><div class="signature">PAPER TRADING LAB</div></div></div><div class="row" style="flex:0"><a class="link" href="./index.html">← Community Radar</a><button id="refresh" class="primary">↻ Refresh data</button></div></header>
 <section class="hero"><h2>Research first. Risk second. Execute last.</h2><p>Explore the latest Community Radar discovery snapshot, inspect transparent market-risk indicators and test hypothetical positions. This lab never signs or broadcasts transactions.</p></section>
@@ -110,7 +135,17 @@ body{background:radial-gradient(ellipse at 72% 0,#25114a 0,transparent 38%),var(
   <p class="nx-note">The original NEXUS repository described these strategies as in development. They are still not autonomous strategies, do not generate orders and have no verified performance history.</p>
 </section>
 
-<footer class="foot">PLUTO AI · Stage 1: discovery integration + local paper ledger. Market data is informational only. Never enter seed phrases or private keys.</footer>
+
+<dialog id="nx-risk-dialog" class="nx-dialog" aria-labelledby="nx-risk-title">
+  <div class="nx-dialog-top"><div><p class="nx-kicker">INDEPENDENT TOKEN RESEARCH</p><h2 id="nx-risk-title">Token risk report</h2><p class="muted" id="nx-risk-address">Select a token to begin.</p></div><button type="button" id="nx-risk-close" aria-label="Close risk report">✕ Close</button></div>
+  <p id="nx-risk-status" class="nx-note">Risk checks have not run yet.</p>
+  <div id="nx-risk-result"></div>
+  <div class="nx-report-actions"><button type="button" id="nx-authority-check" class="primary" disabled>Verify mint & freeze authority on Solana RPC</button><span id="nx-authority-status" class="nx-note"></span></div>
+  <div id="nx-authority-result"></div>
+  <p class="nx-report-foot">RugCheck reports are provider-generated and may be cached. Solana RPC checks confirm mint-account authority fields only; neither source can guarantee that a token is safe, liquid or sellable. This research panel never signs or submits transactions.</p>
+</dialog>
+
+<footer class="foot">PLUTO AI · Paper trading + NEXUS research + independent risk checks. Market data is informational only. Never enter seed phrases or private keys.</footer>
 </main><script>
 const DATA='https://raw.githubusercontent.com/babanla23/solana-community-radar/main/discovery-data.json',KEY='pluto-ai-paper-v1';let tokens=[],book=loadBook(),lastUpdated=null;const $=id=>document.getElementById(id),money=n=>'$'+Number(n||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}),short=n=>!n?'—':n>=1e6?'$'+(n/1e6).toFixed(2)+'M':n>=1e3?'$'+(n/1e3).toFixed(1)+'K':'$'+Number(n).toFixed(2),safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),validUrl=s=>{try{let u=new URL(s);return ['http:','https:'].includes(u.protocol)?u.href:''}catch{return ''}};
 function loadBook(){try{return JSON.parse(localStorage.getItem(KEY))||{cash:10000,initial:10000,positions:[]}}catch{return {cash:10000,initial:10000,positions:[]}}}function save(){localStorage.setItem(KEY,JSON.stringify(book))}
@@ -206,10 +241,90 @@ function renderResearch(){
  box.innerHTML=rows.slice(0,50).map(function(x){
   var t=x.t,tagHtml=x.tags.length?x.tags.map(function(a){return '<span class="nx-tag">'+escNx(a)+'</span>'}).join(''):'<span class="nx-tag">General research</span>';
   var flagHtml=x.flags.length?x.flags.map(function(a){return '<span class="nx-tag warn">'+escNx(a)+'</span>'}).join(''):'<span class="nx-tag">No basic flags</span>';
-  return '<article class="nx-signal"><div class="nx-signal-main"><b>'+escNx(t.name||'Unknown token')+' ('+escNx(t.symbol||'—')+')</b><small>'+escNx(String(t.address).slice(0,7)+'…'+String(t.address).slice(-5))+' · '+escNx(t.priceUsd||'—')+'</small></div><div class="nx-score">'+x.score+'</div><div class="nx-signal-meta">'+tagHtml+'<br>'+flagHtml+'<br>Liq '+escNx(short(t.liquidity))+' · 1H vol '+escNx(short(t.volumeH1))+'</div><button type="button" data-nx-add="'+escNx(t.address)+'">Paper test</button></article>';
+  return '<article class="nx-signal"><div class="nx-signal-main"><b>'+escNx(t.name||'Unknown token')+' ('+escNx(t.symbol||'—')+')</b><small>'+escNx(String(t.address).slice(0,7)+'…'+String(t.address).slice(-5))+' · '+escNx(t.priceUsd||'—')+'</small></div><div class="nx-score">'+x.score+'</div><div class="nx-signal-meta">'+tagHtml+'<br>'+flagHtml+'<br>Liq '+escNx(short(t.liquidity))+' · 1H vol '+escNx(short(t.volumeH1))+'</div><div class="nx-actions"><button type="button" data-nx-add="'+escNx(t.address)+'">Paper test</button><button type="button" data-nx-risk="'+escNx(t.address)+'">Risk report</button></div></article>';
  }).join('')||'<div class="empty">No matching candidates in the current feed. Run a Community Radar refresh or use NEXUS live lookup above.</div>';
  box.querySelectorAll('[data-nx-add]').forEach(function(b){b.onclick=function(){window.openPosition(b.getAttribute('data-nx-add'))}});
+ box.querySelectorAll('[data-nx-risk]').forEach(function(b){b.onclick=function(){runRiskReport(b.getAttribute('data-nx-risk'))}});
 }
+
+var riskCache={},activeRiskAddress='',activeRiskReport=null;
+function validMintAddress(s){return /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(String(s||''))}
+function authorityValue(obj,key){if(!obj||!Object.prototype.hasOwnProperty.call(obj,key))return {known:false,value:null};return {known:true,value:obj[key]}}
+function showAuthority(value){if(!value.known)return '<span class="nx-authority-warn">Not returned</span>';if(value.value===null)return '<span class="nx-authority-ok">None / revoked</span>';return '<span class="nx-authority-danger">Active: '+escNx(String(value.value).slice(0,12))+'…</span>'}
+function reportText(r){
+ var token=r&&r.token||{},risks=Array.isArray(r&&r.risks)?r.risks:[],holders=Array.isArray(r&&r.topHolders)?r.topHolders:[],markets=Array.isArray(r&&r.markets)?r.markets:[],ext=token.token_extensions||r.token_extensions||{},extensionNames=Object.keys(ext).filter(function(k){return ext[k]!==false&&ext[k]!==null});
+ var raw=Number(r&&r.score),norm=Number(r&&r.score_normalised),scoreLabel=Number.isFinite(norm)?norm+'/100':Number.isFinite(raw)?raw.toLocaleString()+' raw points':'Not provided',band=Number.isFinite(norm)?(norm>40?'Higher reported risk':norm>=21?'Elevated reported risk':'Lower reported risk indication'):'Risk score unavailable';
+ var topShare=holders.slice(0,10).reduce(function(sum,h){return sum+(Number(h&&h.pct)||0)},0),holderShare=holders.some(function(h){return Number.isFinite(Number(h&&h.pct))})?topShare.toFixed(2)+'% of supply listed in top 10':'Not available';
+ var lp=markets.slice(0,5).map(function(m){var v=m&&m.lp&&m.lp.lpLockedPct;return '<div class="nx-report-row"><span>'+escNx(m.marketType||'Market')+'</span><b>'+(Number.isFinite(Number(v))?Number(v).toFixed(2)+'%':'Not reported')+'</b></div>'}).join('')||'<p class="nx-note">No market-level LP lock percentages were supplied in this report.</p>';
+ var riskHtml=risks.length?risks.slice(0,20).map(function(x){return '<div class="nx-risk-item '+(String(x.level||'').toLowerCase()==='danger'?'danger':'')+'"><b>'+escNx(x.name||'Detected risk')+' · '+escNx(x.level||'Unclassified')+'</b><p>'+escNx(x.description||'No description returned.')+(x.value?' Value: '+escNx(x.value):'')+'</p></div>'}).join(''):'<p class="nx-note">No named risks were returned by RugCheck in this report. This is not proof that the token is safe.</p>';
+ var mint=authorityValue(token,'mintAuthority'),freeze=authorityValue(token,'freezeAuthority');
+ var retrieved=new Date().toLocaleString();
+ return '<div class="nx-report-grid"><div class="nx-report-stat"><small>RUGCHECK NORMALISED SCORE</small><b>'+escNx(scoreLabel)+'</b></div><div class="nx-report-stat"><small>PROVIDER INTERPRETATION</small><b>'+escNx(band)+'</b></div><div class="nx-report-stat"><small>DETECTED RISK ITEMS</small><b>'+risks.length+'</b></div><div class="nx-report-stat"><small>TOTAL MARKET LIQUIDITY</small><b>'+escNx(r.totalMarketLiquidity==null?'Not reported':money(r.totalMarketLiquidity))+'</b></div><div class="nx-report-stat"><small>TOTAL HOLDERS</small><b>'+escNx(r.totalHolders==null?'Not reported':Number(r.totalHolders).toLocaleString())+'</b></div><div class="nx-report-stat"><small>ACTIVE INSIDERS DETECTED</small><b>'+escNx(r.graphInsidersDetected==null?'Not reported':Number(r.graphInsidersDetected).toLocaleString())+'</b></div></div>'+
+ '<div class="nx-report-section"><h4>Mint and freeze authority · RugCheck</h4><div class="nx-report-row"><span>Mint authority</span><b>'+showAuthority(mint)+'</b></div><div class="nx-report-row"><span>Freeze authority</span><b>'+showAuthority(freeze)+'</b></div><div class="nx-report-row"><span>Token program</span><b>'+escNx(r.tokenProgram||'Not reported')+'</b></div><div class="nx-report-row"><span>Metadata mutable</span><b>'+escNx(r.tokenMeta&&typeof r.tokenMeta.mutable==='boolean'?(r.tokenMeta.mutable?'Yes':'No'):'Not reported')+'</b></div></div>'+
+ '<div class="nx-report-section"><h4>Holder concentration and insider signals</h4><div class="nx-report-row"><span>Top 10 listed holders combined</span><b>'+escNx(holderShare)+'</b></div><div class="nx-report-row"><span>Holder records returned</span><b>'+holders.length+'</b></div><div class="nx-report-row"><span>Insider networks returned</span><b>'+((r.insiderNetworks||[]).length)+'</b></div></div>'+
+ '<div class="nx-report-section"><h4>Liquidity lock information by market</h4>'+lp+'</div>'+
+ (extensionNames.length?'<div class="nx-report-section"><h4>Token extensions reported</h4><p class="nx-note">'+extensionNames.map(escNx).join(' · ')+'</p></div>':'')+
+ '<div class="nx-report-section"><h4>Detected risks from RugCheck</h4>'+riskHtml+'</div>'+
+ '<p class="nx-report-foot">Retrieved in this browser: '+escNx(retrieved)+'. Provider reports can be cached for up to 10 minutes. RugCheck excludes pools with less than $1,000 liquidity from its analysis, so some pools or locked liquidity may not appear. The score is the provider’s output, not PLUTO’s own probability estimate.</p>';
+}
+async function runRiskReport(address){
+ var dlg=el('nx-risk-dialog'),status=el('nx-risk-status'),result=el('nx-risk-result'),addr=String(address||'').trim();
+ if(!validMintAddress(addr)){status.textContent='The selected string does not look like a valid Solana mint address.';return}
+ activeRiskAddress=addr;activeRiskReport=null;
+ el('nx-risk-address').textContent=addr;
+ el('authority-check').disabled=false;
+ el('nx-authority-status').textContent='';
+ el('nx-authority-result').innerHTML='';
+ status.textContent='Requesting a token report from RugCheck…';
+ result.innerHTML='<div class="empty">Loading independent risk information…</div>';
+ if(dlg&&!dlg.open)dlg.showModal();
+ try{
+  var cached=riskCache[addr],report;
+  if(cached&&Date.now()-cached.at<9*60*1000){report=cached.data;status.textContent='Showing this browser’s cached report. Retrieved '+new Date(cached.at).toLocaleTimeString()+'.'}
+  else{
+   var controller=new AbortController(),timeout=setTimeout(function(){controller.abort()},18000),response;
+   try{response=await fetch('https://api.rugcheck.xyz/v1/tokens/'+encodeURIComponent(addr)+'/report',{headers:{accept:'application/json'},signal:controller.signal})}finally{clearTimeout(timeout)}
+   if(!response.ok)throw new Error('RugCheck returned HTTP '+response.status);
+   report=await response.json();
+   if(!report||typeof report!=='object'||(!report.token&&!Array.isArray(report.risks)&&report.score_normalised==null))throw new Error('RugCheck returned an unexpected report format.');
+   riskCache[addr]={data:report,at:Date.now()};
+   status.textContent='RugCheck report retrieved '+new Date().toLocaleTimeString()+'. The provider may have generated or cached the underlying report.';
+   record('RugCheck report retrieved: '+addr.slice(0,8),'RISK');
+  }
+  activeRiskReport=report;result.innerHTML=reportText(report);
+ }catch(error){
+  status.textContent=(error.name==='AbortError'?'RugCheck request timed out. ':'RugCheck report unavailable: ')+error.message+'. No risk score has been assumed.';
+  result.innerHTML='<div class="empty">No verified RugCheck report is available for this mint right now. Check the token on the provider website or retry later.</div>';
+  record('RugCheck report unavailable: '+addr.slice(0,8),'WARN');
+ }
+}
+async function verifyAuthorities(){
+ var addr=activeRiskAddress,status=el('nx-authority-status'),result=el('nx-authority-result'),button=el('nx-authority-check');
+ if(!validMintAddress(addr))return;
+ button.disabled=true;status.textContent='Querying Solana mainnet RPC…';result.innerHTML='';
+ try{
+  var response=await fetch('https://api.mainnet-beta.solana.com',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'getAccountInfo',params:[addr,{encoding:'jsonParsed',commitment:'confirmed'}]})});
+  if(!response.ok)throw new Error('Solana RPC returned HTTP '+response.status);
+  var payload=await response.json();if(payload.error)throw new Error(payload.error.message||'RPC error');
+  var value=payload.result&&payload.result.value;if(!value)throw new Error('The supplied address is not an existing account on Solana mainnet.');
+  var parsed=value.data&&value.data.parsed,info=parsed&&parsed.info;
+  if(!info||parsed.type!=='mint')throw new Error('The account was found, but the RPC did not return parsed mint-account data. It may not be a supported token mint.');
+  var mint=Object.prototype.hasOwnProperty.call(info,'mintAuthority')?{known:true,value:info.mintAuthority}:{known:false},freeze=Object.prototype.hasOwnProperty.call(info,'freezeAuthority')?{known:true,value:info.freezeAuthority}:{known:false};
+  var reportMint=activeRiskReport&&activeRiskReport.token?authorityValue(activeRiskReport.token,'mintAuthority'):{known:false},reportFreeze=activeRiskReport&&activeRiskReport.token?authorityValue(activeRiskReport.token,'freezeAuthority'):{known:false};
+  function agree(a,b){return a.known&&b.known&&String(a.value)===String(b.value)}
+  var compare=(reportMint.known&&reportFreeze.known)?'<div class="nx-report-row"><span>RugCheck vs RPC comparison</span><b class="'+(agree(mint,reportMint)&&agree(freeze,reportFreeze)?'nx-authority-ok':'nx-authority-warn')+'">'+(agree(mint,reportMint)&&agree(freeze,reportFreeze)?'Both authority fields match':'One or more fields differ')+'</b></div>':'';
+  result.innerHTML='<div class="nx-report-section"><h4>Independent Solana RPC result · confirmed commitment</h4><div class="nx-report-row"><span>Mint authority</span><b>'+showAuthority(mint)+'</b></div><div class="nx-report-row"><span>Freeze authority</span><b>'+showAuthority(freeze)+'</b></div><div class="nx-report-row"><span>Token program owner</span><b>'+escNx(value.owner||'Not reported')+'</b></div><div class="nx-report-row"><span>Decimals</span><b>'+escNx(info.decimals==null?'Not reported':info.decimals)+'</b></div>'+compare+'</div>';
+  status.textContent='Read-only RPC check completed '+new Date().toLocaleTimeString()+'. No transaction was submitted.';
+  record('Independent mint authority check completed: '+addr.slice(0,8),'RISK');
+ }catch(error){
+  status.textContent='Independent RPC check unavailable: '+error.message+'. RugCheck and RPC sources remain separate.';
+  result.innerHTML='<p class="nx-note">Could not independently verify the authority fields. This may be a temporary RPC or browser cross-origin limitation. Do not treat unavailable data as revoked authority.</p>';
+  record('Solana RPC authority check unavailable: '+addr.slice(0,8),'WARN');
+ }finally{button.disabled=false}
+}
+if(el('nx-risk-close'))el('nx-risk-close').addEventListener('click',function(){el('nx-risk-dialog').close()});
+if(el('nx-authority-check'))el('nx-authority-check').addEventListener('click',verifyAuthorities);
+
 function renderAll(){renderQuality();renderResearch();renderEvents()}
 function keepLiveTokens(){
  liveCache=liveCache.filter(function(t){return Date.now()-t._nexusLiveAt<30*60*1000});
