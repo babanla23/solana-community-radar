@@ -4,11 +4,23 @@ import assert from "node:assert/strict";
 
 const html = readFileSync(new URL("../pluto-ai.html", import.meta.url), "utf8");
 const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((match) => match[1]);
-assert.equal(scripts.length, 2, "Expected two inline PLUTO AI scripts.");
+assert.equal(scripts.length, 3, "Expected three inline PLUTO AI scripts including historical replay.");
 
 const mint = "So11111111111111111111111111111111111111112";
 const liveMint = "EPjFWdd5AufqSSqeM2qfN1xzybapC8G4wEGGkZwyTDt1";
 const now = Date.now();
+const geckoRows = Array.from({ length: 120 }, (_, index) => {
+  const close = 100 + 8 * Math.sin(index * 0.31) + index * 0.025;
+  const timestamp = Math.floor(now / 1000) - (120 - index) * 3600;
+  return [timestamp, close, close * 1.02, close * 0.98, close, 2500 + index];
+}).reverse();
+const geckoPayload = {
+  data: { id: "mock-request", type: "ohlcv_request_response", attributes: { ohlcv_list: geckoRows } },
+  meta: {
+    base: { name: "Solana", symbol: "SOL", address: mint },
+    quote: { name: "USD Coin", symbol: "USDC", address: "MockUSDC111111111111111111111111111111111" },
+  },
+};
 const snapshot = {
   updatedAt: new Date(now).toISOString(),
   tokens: [{
@@ -26,6 +38,7 @@ const snapshot = {
     address: mint,
     name: "Solana deeper liquidity pair",
     symbol: "SOL",
+    pairAddress: "PoolMock123",
     priceUsd: "100",
     liquidity: 2_000_000,
     volumeH1: 60_000,
@@ -86,6 +99,7 @@ let failSnapshotFetch = false;
 const confirmMessages = [];
 const alertMessages = [];
 const requestLog = [];
+const geckoRequests = [];
 const downloadedBlobs = new Map();
 const revokedObjectUrls = [];
 let downloadSequence = 0;
@@ -198,6 +212,10 @@ const fetchMock = async (url, options = {}) => {
       },
     };
   }
+  if (address.includes("api.geckoterminal.com")) {
+    geckoRequests.push({ url: address, options });
+    return { ok: true, status: 200, async json() { return geckoPayload; } };
+  }
   if (address.includes("api.dexscreener.com")) {
     return {
       ok: true,
@@ -254,6 +272,7 @@ const sandbox = {
   clearTimeout,
   AbortController,
   URL: TestURL,
+  URLSearchParams,
   Blob,
   console,
   Math,
@@ -346,6 +365,37 @@ const exportedCsv = await downloadedBlobs.get(lastDownload.href).text();
 assert.ok(exportedCsv.includes("\"'=HYPERLINK("), "CSV export must neutralize spreadsheet formula injection.");
 assert.ok(exportedCsv.includes("networkFeeTotal"), "CSV export must include network cost accounting.");
 assert.equal(element("perf-win-rate").textContent, "0.0%", "Performance widget should calculate the losing trade win rate.");
+
+// Historical candle replay: provider rows are newest-first; the engine must sort and validate them.
+element("bt-token-select").value = mint;
+element("bt-token-address").value = mint;
+element("bt-pool-address").value = "PoolMock123";
+assert.ok(element("bt-run").handlers.click, "Historical replay button should be wired.");
+element("bt-run").handlers.click();
+await wait(40);
+assert.equal(element("bt-result").hidden, false, "Valid GeckoTerminal candles should render replay results.");
+assert.equal(Number(element("bt-candle-count").textContent), 120, "Replay should use the provider's validated candle count.");
+assert.equal(geckoRequests.length, 1, "One replay should make one public OHLCV request.");
+const replayUrl = new URL(geckoRequests[0].url);
+assert.equal(replayUrl.searchParams.get("token"), mint, "Historical chart must request the chosen mint.");
+assert.equal(replayUrl.searchParams.get("include_empty_intervals"), "true", "Replay should request explicit empty candle intervals.");
+assert.equal(geckoRequests[0].options.headers.accept, "application/json;version=20230203", "Replay should set the documented GeckoTerminal API version header.");
+assert.ok(Number(element("bt-trade-count").textContent) > 0, "Oscillating price fixture should produce completed crossover trades.");
+assert.ok(Number.isFinite(Number(element("bt-max-dd").textContent.replace("%", ""))), "Backtest should calculate maximum drawdown.");
+assert.ok(element("bt-price-chart").innerHTML.includes("<polyline"), "Backtest should render the historical close-price chart.");
+assert.ok(element("bt-trade-list").innerHTML.includes("Entry"), "Backtest trade list should show entry and exit information.");
+const replayTradeSignals = runInContext("lastResult.result.trades", context);
+assert.ok(replayTradeSignals.every((trade) => trade.entryIndex > trade.signalIndex), "Every simulated entry must occur after its signal candle closes to prevent look-ahead bias.");
+
+const priorMint = geckoPayload.meta.base.address;
+geckoPayload.meta.base.address = "DifferentMint111111111111111111111111111111";
+element("bt-pool-address").value = "PoolMockWrong";
+runInContext("Date.now = () => " + (now + 10000), context);
+element("bt-run").handlers.click();
+await wait(35);
+assert.ok(element("bt-status").textContent.includes("not the base or quote token"), "Backtest must reject a pool that does not contain the selected mint.");
+geckoPayload.meta.base.address = priorMint;
+runInContext("Date.now = () => " + (now + 11000), context);
 
 runInContext("lastUpdated = new Date(Date.now() - 60 * 60 * 1000).toISOString()", context);
 const beforeStaleEntry = vmBookLength(context);
