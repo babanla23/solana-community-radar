@@ -170,6 +170,7 @@ body{background:radial-gradient(ellipse at 72% 0,#25114a 0,transparent 38%),var(
   <div id="nx-authority-result"></div>
   <div class="nx-report-actions"><button type="button" id="nx-liquidity-check" disabled>Refresh pool liquidity & activity · GeckoTerminal</button><span id="nx-liquidity-status" class="nx-note"></span></div>
   <div id="nx-liquidity-result"></div>
+  <div class="nx-report-section"><h4>Trade-size exit impact · Jupiter route quote</h4><p class="nx-note">Estimate a sale into USDC for a specific position size. PLUTO requests current token pricing and an exact-size route quote. It does not sign or submit transactions.</p><div class="row" style="align-items:end;gap:8px"><div class="field" style="flex:1;min-width:130px"><label for="nx-exit-size">Position value to exit · USD</label><input id="nx-exit-size" type="number" min="1" max="100000" step="0.01" value="25"></div><button type="button" id="nx-exit-quote" class="primary" disabled>Estimate exit impact</button></div><p id="nx-exit-status" class="nx-note">Select a token and load its risk report to enable the quote.</p><div id="nx-exit-result"></div></div>
   <p class="nx-report-foot">RugCheck reports are provider-generated and may be cached. Solana RPC checks confirm mint-account authority fields only; neither source can guarantee that a token is safe, liquid or sellable. This research panel never signs or submits transactions.</p>
 </dialog>
 
@@ -403,6 +404,38 @@ function reportText(r){
  '<p class="nx-report-foot">Retrieved in this browser: '+escNx(retrieved)+'. Provider reports can be cached for up to 10 minutes. RugCheck excludes pools with less than $1,000 liquidity from its analysis, so some pools or locked liquidity may not appear. The normalized score is on a 0–100 scale; higher means more risk. <a href="https://fluxrpc.com/docs/rugcheck/getTokenReport" target="_blank" rel="noreferrer">RugCheck report documentation ↗</a></p>';
 }
 
+
+var exitQuoteBusy=false,lastJupiterRequestAt=0,JUP_USDC_MINT='EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v';
+async function jupFetch(url){
+ var shared=Number(window.__plutoJupiterLastRequestAt)||lastJupiterRequestAt,waitMs=Math.max(0,2100-(Date.now()-shared));if(waitMs>0)await new Promise(function(resolve){setTimeout(resolve,waitMs)});
+ lastJupiterRequestAt=Date.now();window.__plutoJupiterLastRequestAt=lastJupiterRequestAt;
+ var response=await fetch(url,{headers:{accept:'application/json'},cache:'no-store'});
+ if(response.status===429)throw new Error('Jupiter rate limit reached.');if(response.status===401||response.status===403)throw new Error('Jupiter requires an API key. Configure it only server-side.');if(!response.ok)throw new Error('Jupiter HTTP '+response.status);return response.json();
+}
+function usdToRaw(size,price,decimals){
+ var p=String(price).toLowerCase().split('e'),m=p[0].split('.'),digits=(m[0]||'0')+(m[1]||''),scale=(m[1]||'').length-(p.length>1?Number(p[1]):0),numerator=BigInt(digits);if(scale<0){numerator*=10n**BigInt(-scale);scale=0}
+ var denominator=10n**BigInt(scale),s=String(size).split('.'),c=BigInt(s[0]||'0')*100n+BigInt(((s[1]||'')+'00').slice(0,2)),raw=c*(10n**BigInt(decimals))*denominator/(100n*numerator);
+ if(raw<=0n||raw>18446744073709551615n)throw new Error('Invalid or unsupported token amount.');return raw.toString();
+}
+function formatRawExit(raw,decimals){var s=String(raw).padStart(decimals+1,'0'),w=decimals?s.slice(0,-decimals):s,f=decimals?s.slice(-decimals):'';f=f.slice(0,12).replace(/0+$/,'');return w.replace(/\B(?=(\d{3})+(?!\d))/g,',')+(f?'.'+f:'')}
+function renderJupiterExit(size,decimals,raw,quote){
+ var impact=Number(quote.priceImpact),out=Number(quote.outUsdValue),net=Number.isFinite(out)?out-Number((el('network-cost')&&el('network-cost').value)||0):null,band=!Number.isFinite(impact)?'Not reported':Math.abs(impact)>=5?'High · PLUTO local review':Math.abs(impact)>=2?'Elevated · PLUTO local review':'Lower · PLUTO local review',routes=(quote.routePlan||[]).map(function(r){return r.swapInfo&&r.swapInfo.label||'DEX'}).join(' → ');
+ return '<div class="nx-report-grid"><div class="nx-report-stat"><small>SELL INPUT · TOKEN</small><b>'+escNx(formatRawExit(raw,decimals))+'</b></div><div class="nx-report-stat"><small>INPUT VALUE · USD</small><b>'+escNx(Number.isFinite(Number(quote.inUsdValue))?money(quote.inUsdValue):money(size))+'</b></div><div class="nx-report-stat"><small>ESTIMATED USDC OUTPUT</small><b>'+escNx(Number.isFinite(out)?money(out):'Not reported')+'</b></div><div class="nx-report-stat"><small>PRICE IMPACT</small><b>'+escNx(Number.isFinite(impact)?impact.toFixed(3)+'%':'Not reported')+'</b></div><div class="nx-report-stat"><small>PLUTO IMPACT REVIEW</small><b>'+escNx(band)+'</b></div><div class="nx-report-stat"><small>NET AFTER NETWORK COST</small><b>'+escNx(net===null?'Not reported':money(net))+'</b></div></div><p class="nx-note">Router: '+escNx(quote.router||'Not reported')+' · Route: '+escNx(routes||'Not reported')+'. This is a live indicative quote, not a guaranteed fill. No taker wallet was supplied and no transaction is created.</p>';
+}
+async function estimateExitImpact(){
+ var address=activeRiskAddress,status=el('nx-exit-status'),result=el('nx-exit-result'),button=el('nx-exit-quote'),sizeText=String(el('nx-exit-size').value||'').trim(),size=Number(sizeText);
+ if(!validMintAddress(address))return;if(!Number.isFinite(size)||size<1||size>100000){status.textContent='Enter a size between $1 and $100,000.';return}if(exitQuoteBusy)return;
+ exitQuoteBusy=true;button.disabled=true;status.textContent='Fetching price and mint decimals from Jupiter…';result.innerHTML='';
+ try{
+  var priceData=await jupFetch('https://api.jup.ag/price/v3?ids='+encodeURIComponent(address)),meta=priceData&&priceData[address],price=meta&&meta.usdPrice,decimals=Number(meta&&meta.decimals);
+  if(!meta||!Number.isInteger(decimals)||decimals<0||decimals>18||!(Number(price)>0))throw new Error('Jupiter did not return reliable price and mint decimals.');
+  var amount=usdToRaw(sizeText,price,decimals),params=new URLSearchParams({inputMint:address,outputMint:JUP_USDC_MINT,amount:amount,slippageBps:'50',swapMode:'ExactIn',maxSupportedTransactionVersion:'0'}),quote=await jupFetch('https://api.jup.ag/swap/v2/order?'+params.toString());
+  if(quote&&quote.error)throw new Error(String(quote.errorMessage||quote.error));if(quote.inputMint!==address||quote.outputMint!==JUP_USDC_MINT||String(quote.inAmount)!==amount||!quote.outAmount||!Array.isArray(quote.routePlan)||!quote.routePlan.length)throw new Error('Jupiter returned no valid matching sell route for this size.');
+  if(activeRiskAddress!==address)return;result.innerHTML=renderJupiterExit(size,decimals,amount,quote);status.textContent='Jupiter route quote refreshed. No transaction was requested.';
+ }catch(error){if(activeRiskAddress===address)status.textContent='Exit estimate unavailable: '+error.message}
+ finally{exitQuoteBusy=false;button.disabled=!validMintAddress(activeRiskAddress)}
+}
+
 var geckoPoolCache=Object.create(null),lastGeckoPoolRequestAt=0;
 function poolLiquidityHtml(poolData,mint,poolAddress){
  var data=poolData&&poolData.data,attrs=data&&data.attributes||{},rels=data&&data.relationships||{},base=rels.base_token&&rels.base_token.data&&rels.base_token.data.id||'',quote=rels.quote_token&&rels.quote_token.data&&rels.quote_token.data.id||'';
@@ -465,7 +498,7 @@ async function runRiskReport(address){
  activeRiskAddress=addr;activeRiskReport=null;
  el('nx-risk-address').textContent=addr;
  el('nx-authority-check').disabled=false;
- el('nx-liquidity-check').disabled=!(tokenForAddress(addr)&&tokenForAddress(addr).pairAddress);el('nx-liquidity-status').textContent='';el('nx-liquidity-result').innerHTML='';
+ el('nx-liquidity-check').disabled=!(tokenForAddress(addr)&&tokenForAddress(addr).pairAddress);el('nx-liquidity-status').textContent='';el('nx-liquidity-result').innerHTML='';el('nx-exit-quote').disabled=false;el('nx-exit-status').textContent='Enter an amount.';el('nx-exit-result').innerHTML='';
  el('nx-authority-status').textContent='';
  el('nx-authority-result').innerHTML='';
  status.textContent='Requesting a token report from RugCheck…';
@@ -527,6 +560,7 @@ async function verifyAuthorities(){
 if(el('nx-risk-close'))el('nx-risk-close').addEventListener('click',function(){el('nx-risk-dialog').close()});
 if(el('nx-authority-check'))el('nx-authority-check').addEventListener('click',verifyAuthorities);
 el('nx-liquidity-check').addEventListener('click',verifyPoolLiquidity);
+el('nx-exit-quote').addEventListener('click',estimateExitImpact);
 
 function renderAll(){renderQuality();renderResearch();renderEvents()}
 function keepLiveTokens(){
