@@ -1,0 +1,827 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PLUTO AI | Paper Intelligence</title>
+<style>
+:root{color-scheme:dark;--bg:#080d14;--panel:#111a26;--line:#28394c;--muted:#91a4b9;--green:#9af0bf;--amber:#ffd58a;--red:#ff9292}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0,#18374a,transparent 38%),var(--bg);color:#eef5ff;font:14px/1.5 system-ui,sans-serif}.wrap{max-width:1120px;margin:auto;padding:22px 16px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.brand{display:flex;gap:11px;align-items:center}.logo{background:var(--green);color:#07140d;border-radius:12px;padding:7px 12px;font-size:22px;font-weight:900}.eyebrow{font-size:10px;letter-spacing:2px;color:var(--green)}h1{font-size:21px;margin:0}.signature{font-size:9px;letter-spacing:2px;color:var(--green);font-weight:800}.link,button,select,input{border:1px solid var(--line);border-radius:9px;padding:10px 12px;background:#0b1420;color:#eef5ff}button{cursor:pointer}.primary{background:var(--green);color:#07140d;border:0;font-weight:850}.hero{margin:22px 0;padding:24px;border:1px solid #294b56;border-radius:16px;background:linear-gradient(120deg,#153244,#111a26)}.hero h2{font-size:clamp(25px,4vw,36px);margin:0 0 7px}.hero p,.muted{color:var(--muted)}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.stat,.panel,.token{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:13px}.stat small{display:block;color:var(--muted)}.stat b{font-size:22px}.layout{display:grid;grid-template-columns:1.1fr .9fr;gap:12px;margin-top:14px}.panel h3{margin:0 0 10px;font-size:15px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1;min-width:130px}.field{display:grid;gap:5px;margin:10px 0}.field label{font-size:11px;color:var(--muted)}input,select{width:100%}.tokenlist{display:grid;gap:8px;max-height:590px;overflow:auto}.token{display:flex;gap:10px;align-items:center;padding:10px}.token img{width:36px;height:36px;border-radius:9px;object-fit:cover;background:#26384b}.tokenmain{min-width:0;flex:1}.tokenmain b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tokenmain small{color:var(--muted)}.token button{padding:7px 9px;font-size:11px}.tag{font-size:10px;padding:3px 7px;border:1px solid var(--line);border-radius:20px;color:var(--muted)}.tag.good{color:var(--green);border-color:#356e51}.tag.warn{color:var(--amber);border-color:#735a32}.tag.bad{color:var(--red);border-color:#704040}.position{border-top:1px solid var(--line);padding:10px 0;display:grid;grid-template-columns:1fr auto;gap:8px}.position b{display:block}.position small{color:var(--muted)}.positive{color:var(--green)}.negative{color:var(--red)}.notice{padding:11px;border:1px solid #735a32;background:#2a2113;border-radius:10px;color:#ffe0a5;font-size:12px;margin:12px 0}.empty{padding:25px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:10px}.foot{text-align:center;color:#718096;font-size:11px;margin:24px 0}@media(max-width:760px){.layout{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.wrap{padding:15px 11px}}
+
+:root{--purple:#742cff;--violet:#a45cff;--cyan:#11d8c2}
+body{background:radial-gradient(ellipse at 72% 0,#25114a 0,transparent 38%),var(--bg)}
+.logo{background:linear-gradient(135deg,#742cff,#a45cff);color:#fff;box-shadow:0 0 22px #742cff55}
+.hero{border-color:#4b2a83;background:linear-gradient(115deg,#1b1240,#111a26)}
+.eyebrow,.signature{color:#b78aff}
+.primary{background:linear-gradient(100deg,#742cff,#a45cff);color:#fff}
+.nx-panel{margin-top:14px}
+.nx-kicker{font-size:9px;letter-spacing:1.7px;color:#b78aff;font-weight:800;margin:0 0 5px}
+.nx-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.nx-heading h3{margin:0 0 5px}
+.nx-heading p{margin:0}
+.nx-live-search{display:grid;grid-template-columns:minmax(160px,1fr) auto;gap:8px;margin:12px 0}
+.nx-live-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.nx-live-result{background:#101027;border:1px solid #302453;border-radius:11px;padding:10px;display:flex;align-items:center;gap:9px;min-width:0}
+.nx-live-result-main{flex:1;min-width:0}
+.nx-live-result b,.nx-live-result small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nx-live-result small{color:var(--muted);font-size:10px;margin-top:3px}
+.nx-live-result button,.nx-signal button{padding:7px 10px;font-size:10px;background:#241447;border-color:#6134a4;white-space:nowrap}
+.nx-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
+.nx-metric{background:#0c0c20;border:1px solid #292044;border-radius:10px;padding:10px;min-width:0}
+.nx-metric small{display:block;color:var(--muted);font-size:9px}
+.nx-metric b{font-size:18px;display:block;margin-top:3px}
+.nx-controls{margin:12px 0}
+.nx-controls>*{min-width:145px}
+.nx-signal-list{display:grid;gap:8px;max-height:590px;overflow:auto}
+.nx-signal{display:grid;grid-template-columns:minmax(0,1.3fr) auto minmax(130px,.9fr) auto;gap:10px;align-items:center;background:#101027;border:1px solid #292044;border-radius:11px;padding:10px}
+.nx-signal-main{min-width:0}
+.nx-signal-main b,.nx-signal-main small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nx-signal-main small{font-size:10px;color:var(--muted);margin-top:3px}
+.nx-score{font-size:18px;font-weight:900;color:#d6b9ff;background:#26164a;border:1px solid #52318a;border-radius:9px;padding:7px 9px;min-width:46px;text-align:center}
+.nx-signal-meta{font-size:10px;color:var(--muted);line-height:1.6}
+.nx-tag{display:inline-block;margin:2px 3px 2px 0;padding:2px 6px;border:1px solid #4b3674;border-radius:20px;color:#d8c8ff;font-size:9px}
+.nx-tag.warn{border-color:#76552a;color:var(--amber)}
+.nx-two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.nx-quality-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.nx-quality-item{border-bottom:1px solid #282044;padding:8px 2px;display:flex;justify-content:space-between;gap:8px;font-size:11px}
+.nx-quality-item span{color:var(--muted)}
+.nx-quality-item b{font-variant-numeric:tabular-nums}
+.nx-state{font-size:10px;border-radius:20px;padding:5px 9px;border:1px solid #385b52;color:var(--green);white-space:nowrap}
+.nx-state.warn{border-color:#76552a;color:var(--amber)}
+.nx-state.bad{border-color:#754047;color:var(--red)}
+.nx-controls-form{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.nx-controls-form .field{margin:4px 0}
+.nx-activity{display:grid;gap:7px;margin-top:10px;max-height:190px;overflow:auto}
+.nx-event{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #26213f;padding:6px 0;font-size:10px}
+.nx-event span{color:var(--muted)}
+.nx-strategies{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.nx-strategy{background:#101027;border:1px solid #292044;border-radius:11px;padding:12px}
+.nx-strategy b{display:block;font-size:12px}
+.nx-strategy p{font-size:10px;color:var(--muted);min-height:42px;margin:6px 0}
+.nx-strategy span{font-size:9px;color:#c6a4ff;border:1px solid #4b3674;border-radius:20px;padding:3px 7px}
+.nx-note{font-size:10px;color:var(--muted);line-height:1.6;margin-top:10px}
+@media(max-width:760px){.nx-two{grid-template-columns:1fr}.nx-grid{grid-template-columns:repeat(2,1fr)}.nx-live-results{grid-template-columns:1fr}.nx-signal{grid-template-columns:minmax(0,1fr) auto}.nx-signal-meta{grid-column:1/-1}.nx-signal button{grid-column:2;grid-row:1}.nx-strategies{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.nx-controls-form{grid-template-columns:1fr}.nx-signal{gap:7px}.nx-score{font-size:15px;min-width:40px}}
+
+
+.nx-dialog{width:min(760px,calc(100% - 20px));max-height:88vh;overflow:auto;background:#0b0b1d;color:var(--text);border:1px solid #51328a;border-radius:18px;padding:20px;box-shadow:0 24px 100px #000b}
+.nx-dialog::backdrop{background:#02020bd9;backdrop-filter:blur(5px)}
+.nx-dialog-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.nx-dialog-top h2{font-size:20px;margin:3px 0}
+.nx-report-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:13px 0}
+.nx-report-stat{border:1px solid #2d2449;border-radius:11px;background:#111027;padding:11px;min-width:0}
+.nx-report-stat small{display:block;color:var(--muted);font-size:9px;letter-spacing:.4px}
+.nx-report-stat b{display:block;margin-top:4px;font-size:16px;overflow-wrap:anywhere}
+.nx-report-section{border-top:1px solid #29213f;padding-top:12px;margin-top:12px}
+.nx-report-section h4{margin:0 0 9px;font-size:13px}
+.nx-report-row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #211b36;font-size:11px}
+.nx-report-row span{color:var(--muted)}
+.nx-risk-item{border:1px solid #5c3d2d;border-left:3px solid #f1b85f;background:#211a19;border-radius:8px;padding:9px;margin:7px 0;font-size:11px}
+.nx-risk-item.danger{border-color:#75404d;border-left-color:#ff587e;background:#24131b}
+.nx-risk-item b{display:block;margin-bottom:3px}
+.nx-risk-item p{margin:0;color:#c7bdd0;line-height:1.45}
+.nx-report-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.nx-report-actions button{background:#261447;border-color:#6134a4}
+.nx-report-actions .primary{background:linear-gradient(100deg,#742cff,#a45cff)}
+.nx-report-foot{font-size:10px;color:var(--muted);line-height:1.6;margin-top:10px}
+.nx-authority-ok{color:var(--green)!important}.nx-authority-warn{color:var(--amber)!important}.nx-authority-danger{color:var(--red)!important}
+.nx-actions{display:grid;gap:6px;min-width:85px}.nx-actions button{white-space:nowrap}
+@media(max-width:560px){.nx-report-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.nx-dialog{padding:14px}.nx-report-row{font-size:10px}}
+
+.history-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid #29213f;font-size:11px}.history-item b,.history-item small{display:block}.history-item small{color:var(--muted);font-size:10px;margin-top:3px}.history-item .positive,.history-item .negative{font-weight:800;white-space:nowrap}#export-history{background:#201441;border-color:#5f36a4}
+.stats{grid-template-columns:repeat(5,minmax(0,1fr))}@media(max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.nx-community-link{color:#d7c0ff;text-decoration:none;font-size:10px}.nx-community-link:hover{text-decoration:underline}.nx-community-label{color:var(--muted);font-size:10px}
+.nx-holder-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(120px,auto);gap:10px;padding:8px 0;border-bottom:1px solid #211b36;font-size:10px}.nx-holder-row b,.nx-holder-row small{display:block;overflow-wrap:anywhere}.nx-holder-row small{color:var(--muted);margin-top:3px}.nx-report-section .nx-report-foot{margin-top:8px}
+
+.bt-panel{margin-top:14px}
+.bt-controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:12px 0}
+.bt-controls .field{min-width:0}
+.bt-controls input,.bt-controls select{width:100%;min-width:0}
+.bt-status{padding:9px 11px;border:1px solid #30264d;border-radius:9px;background:#0d0c1b;color:var(--muted);font-size:11px;line-height:1.55;margin:10px 0}
+.bt-status.good{border-color:#385b52;color:var(--green)}
+.bt-status.warn{border-color:#76552a;color:var(--amber)}
+.bt-metrics{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:12px 0}
+.bt-metric{background:#0c0c20;border:1px solid #292044;border-radius:10px;padding:10px;min-width:0}
+.bt-metric small{display:block;color:var(--muted);font-size:9px;line-height:1.35}
+.bt-metric b{display:block;font-size:16px;overflow-wrap:anywhere;margin-top:4px}
+.bt-chart-wrap{border:1px solid #292044;border-radius:12px;background:#0a0a19;padding:10px;margin:12px 0}
+.bt-chart-wrap svg{width:100%;height:auto;display:block}
+.bt-trades{display:grid;gap:6px;margin-top:10px}
+.bt-trade{display:grid;grid-template-columns:minmax(0,1.2fr) repeat(2,minmax(0,.8fr)) auto;gap:8px;align-items:center;border-bottom:1px solid #27203c;padding:8px 2px;font-size:10px}
+.bt-trade small{display:block;color:var(--muted);margin-top:3px;overflow-wrap:anywhere}
+.bt-trade strong{font-variant-numeric:tabular-nums}
+.bt-footnote{font-size:10px;color:var(--muted);line-height:1.65;margin:10px 0}
+@media(max-width:760px){.bt-controls{grid-template-columns:1fr 1fr}.bt-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.bt-trade{grid-template-columns:1fr 1fr}.bt-trade strong{text-align:right}}
+@media(max-width:430px){.bt-controls{grid-template-columns:1fr}.bt-metrics{grid-template-columns:1fr 1fr}}
+
+</style></head><body><main class="wrap">
+<header class="top"><div class="brand"><div class="logo">◎</div><div><div class="eyebrow">FROM PLUTO · SOLANA INTELLIGENCE</div><h1>PLUTO AI</h1><div class="signature">PAPER TRADING LAB</div></div></div><div class="row" style="flex:0"><a class="link" href="./index.html">← Community Radar</a><button id="refresh" class="primary">↻ Refresh data</button></div></header>
+<section class="hero"><h2>Research first. Risk second. Execute last.</h2><p>Explore the latest Community Radar discovery snapshot, inspect transparent market-risk indicators and test hypothetical positions. This lab never signs or broadcasts transactions.</p></section>
+<section class="stats"><div class="stat"><small>Tokens available in lab</small><b id="count">—</b></div><div class="stat"><small>Paper positions</small><b id="positions">0</b></div><div class="stat"><small>Virtual cash</small><b id="cash">$10,000</b></div><div class="stat"><small>Open P/L · after costs</small><b id="pnl">$0</b></div><div class="stat"><small>Realized P/L</small><b id="realized">$0</b></div></section>
+<div class="notice"><b>Paper mode only.</b> Prices come from a periodically refreshed public discovery snapshot and may be stale. Risk flags below are simple heuristics, not a security audit or a guarantee against rugs. No wallet connection, private key, API key or real-money execution is used.</div>
+<div class="layout"><section class="panel"><h3>Discovery feed</h3><div class="row"><input id="search" placeholder="Search token, ticker or address"><select id="sort"><option value="priorityScore">Radar priority</option><option value="volumeH1">1H volume</option><option value="liquidity">Liquidity</option><option value="priceChangeH1">1H change</option></select></div><p class="muted" id="feedstatus">Loading Community Radar snapshot…</p><div class="tokenlist" id="feed"><div class="empty">Loading tokens…</div></div></section>
+<section class="panel"><h3>Paper portfolio</h3><div class="row"><div class="field"><label>Starting virtual balance (USD)</label><input id="starting" type="number" min="100" step="100" value="10000"></div><div class="field"><label>Default test size (USD)</label><input id="size" type="number" min="1" step="1" value="25"></div></div><div class="row"><div class="field"><label>Assumed DEX fee (% per side)</label><input id="fee-pct" type="number" min="0" max="5" step="0.05" value="0.30"></div><div class="field"><label>Assumed slippage (% per side)</label><input id="slippage-pct" type="number" min="0" max="10" step="0.05" value="0.50"></div></div><div class="field"><label>Estimated network / priority cost (USD per side)</label><input id="network-cost" type="number" min="0" max="5" step="0.001" value="0.00"></div><p class="muted">Editable paper assumptions, not guaranteed live execution costs. Network cost is a USD estimate for each side. Each position stores the assumptions used when it was opened; old positions are not retroactively changed.</p><div class="row"><button id="reset" type="button">Reset paper portfolio</button><button id="export-history" type="button">Export closed trades CSV</button></div><p class="muted">Positions, assumptions and history are stored only in this browser on this device.</p><div id="ledger"><div class="empty">No paper positions yet. Select a token and open a simulated position.</div></div><h3 style="margin-top:16px">Recent closed trades</h3><div id="history"><div class="empty">Closed paper trades will appear here.</div></div><h3 style="margin-top:16px">Paper performance summary</h3><div id="paper-performance" class="nx-grid"><div class="nx-metric"><small>Closed tests</small><b id="perf-closed">0</b></div><div class="nx-metric"><small>Win rate</small><b id="perf-win-rate">—</b></div><div class="nx-metric"><small>Profit factor</small><b id="perf-profit-factor">—</b></div><div class="nx-metric"><small>Average net P/L per close</small><b id="perf-average">—</b></div></div><p class="nx-note">Portfolio-level results from closed paper trades recorded in this browser only. These metrics are not a backtest, forecast or strategy-specific performance record.</p></section></div>
+
+<section class="panel nx-panel" id="nexus-live-panel">
+  <div class="nx-heading"><div><p class="nx-kicker">NEXUS MERGE · STAGE 2</p><h3>NEXUS live market lookup</h3><p class="muted">Search Solana pairs directly through the same public DexScreener endpoint used by the original NEXUS scanner. Search results are separate from the Community Radar discovery snapshot.</p></div><span class="tag">LIVE LOOKUP</span></div>
+  <div class="nx-live-search"><input id="nx-live-query" placeholder="Search token, ticker or Solana contract address"><button id="nx-live-search" class="primary" type="button">Search DexScreener</button></div>
+  <p class="muted" id="nx-live-status">Optional secondary lookup. It does not replace the Community Radar discovery feed.</p>
+  <div class="nx-live-results" id="nx-live-results"></div>
+</section>
+<section class="panel nx-panel" id="nexus-signal-panel">
+  <div class="nx-heading"><div><p class="nx-kicker">NEXUS INTELLIGENCE ENGINE</p><h3>Research queue</h3><p class="muted">Adapted from the working NEXUS research-score function, using the Community Radar snapshot's 1-hour metrics.</p></div><span id="nx-feed-state" class="nx-state">Checking feed</span><span id="nx-community-state" class="nx-state warn">Loading X Community roster</span></div>
+  <div class="nx-grid" id="nx-metrics"></div>
+  <div class="row nx-controls">
+    <select id="nx-strategy"><option value="all">All candidates</option><option value="Momentum">Momentum</option><option value="Breakout">Breakout Hunter</option><option value="Trend">Trend Follower</option><option value="New pair watch">Degen Finder · new pairs</option></select>
+    <select id="nx-sort"><option value="score">NEXUS research score</option><option value="priority">Community Radar priority</option><option value="liquidity">Liquidity</option><option value="volume">1H volume</option></select>
+    <input id="nx-filter" placeholder="Filter by name, ticker or address">
+  </div>
+  <div id="nx-signal-list" class="nx-signal-list"><div class="empty">Waiting for the first market snapshot…</div></div>
+  <p class="nx-note">Score components: liquidity (up to 30), 1-hour volume (up to 30), moderate positive 1-hour momentum (up to 20) and pair maturity (up to 20). This adapts NEXUS's original score to the available 1-hour fields. It is a research-priority heuristic—not a probability of profit, token-safety rating or buy instruction. Risk flags remain separate.</p>
+</section>
+<div class="nx-two">
+  <section class="panel" id="nexus-quality-panel">
+    <div class="nx-heading"><div><p class="nx-kicker">SOURCE VALIDATION</p><h3>Market data quality</h3><p class="muted">Checks the latest published Community Radar snapshot.</p></div><span id="nx-quality-state" class="nx-state">Checking</span></div>
+    <div class="nx-quality-grid" id="nx-quality-grid"></div>
+    <p class="nx-note" id="nx-quality-note">A successful fetch does not guarantee fresh or complete market data. Missing metrics are counted, not filled with invented values.</p>
+  </section>
+  <section class="panel" id="nexus-risk-panel">
+    <div class="nx-heading"><div><p class="nx-kicker">PAPER CAPITAL PROTECTION</p><h3>Risk guardrails</h3><p class="muted">Local paper-trading limits for new simulated entries.</p></div><span class="tag">NO LIVE EXECUTION</span></div>
+    <div class="nx-controls-form">
+      <div class="field"><label for="nx-max-pct">Maximum per position (% of starting virtual balance)</label><input id="nx-max-pct" type="number" min="0.1" max="10" step="0.1" value="1"></div>
+      <div class="field"><label for="nx-max-open">Maximum open paper positions</label><input id="nx-max-open" type="number" min="1" max="20" step="1" value="5"></div>
+    </div>
+    <p class="nx-note">New paper entries are blocked when the published snapshot is older than 30 minutes, unless that token was just refreshed through NEXUS live lookup. A position-size cap, open-position cap and duplicate-position check are also applied. These limits do not control real funds.</p>
+    <h3 style="margin-top:14px">NEXUS activity log</h3><div id="nx-activity" class="nx-activity"><div class="empty">No events recorded in this browser yet.</div></div>
+  </section>
+</div>
+<section class="panel nx-panel" id="nexus-strategy-panel">
+  <div class="nx-heading"><div><p class="nx-kicker">NEXUS STRATEGY LAB</p><h3>Strategy modules</h3><p class="muted">Reusable strategy concepts from NEXUS, now shown beside the unified research queue.</p></div><span class="tag">RESEARCH ONLY</span></div>
+  <div class="nx-strategies">
+    <article class="nx-strategy"><b>📈 Momentum Trader</b><p>Prioritises positive 1-hour movement with supporting volume and liquidity.</p><span>Candidate tagging only</span></article>
+    <article class="nx-strategy"><b>🚀 Breakout Hunter</b><p>Highlights stronger upward moves with deeper liquidity and higher activity.</p><span>Candidate tagging only</span></article>
+    <article class="nx-strategy"><b>🔁 Trend Follower</b><p>Surfaces positive 1-hour direction with a minimum activity check.</p><span>Candidate tagging only</span></article>
+    <article class="nx-strategy"><b>🔥 Degen Finder</b><p>Flags very new pairs for extra scrutiny; newness is a risk marker, not an advantage.</p><span>High-risk watch only</span></article>
+  </div>
+  <p class="nx-note">The original NEXUS repository described these strategies as in development. They are still not autonomous strategies, do not generate orders and have no verified performance history.</p>
+</section>
+
+
+<dialog id="nx-risk-dialog" class="nx-dialog" aria-labelledby="nx-risk-title">
+  <div class="nx-dialog-top"><div><p class="nx-kicker">INDEPENDENT TOKEN RESEARCH</p><h2 id="nx-risk-title">Token risk report</h2><p class="muted" id="nx-risk-address">Select a token to begin.</p></div><button type="button" id="nx-risk-close" aria-label="Close risk report">✕ Close</button></div>
+  <p id="nx-risk-status" class="nx-note">Risk checks have not run yet.</p>
+  <div id="nx-risk-result"></div>
+  <div class="nx-report-actions"><button type="button" id="nx-authority-check" class="primary" disabled>Verify mint & freeze authority on Solana RPC</button><span id="nx-authority-status" class="nx-note"></span></div>
+  <div id="nx-authority-result"></div>
+  <div class="nx-report-actions"><button type="button" id="nx-liquidity-check" disabled>Refresh pool liquidity & activity · GeckoTerminal</button><span id="nx-liquidity-status" class="nx-note"></span></div>
+  <div id="nx-liquidity-result"></div>
+  <div class="nx-report-section"><h4>Trade-size exit impact · Jupiter route quote</h4><p class="nx-note">Estimate a sale into USDC for a specific position size. PLUTO requests current token pricing and an exact-size route quote. It does not sign or submit transactions.</p><div class="row" style="align-items:end;gap:8px"><div class="field" style="flex:1;min-width:130px"><label for="nx-exit-size">Position value to exit · USD</label><input id="nx-exit-size" type="number" min="1" max="100000" step="0.01" value="25"></div><button type="button" id="nx-exit-quote" class="primary" disabled>Estimate exit impact</button></div><p id="nx-exit-status" class="nx-note">Select a token and load its risk report to enable the quote.</p><div id="nx-exit-result"></div><div class="row" style="gap:8px;align-items:center;flex-wrap:wrap"><button type="button" id="nx-exit-observe-start" disabled>Start 20-minute quote observation</button><button type="button" id="nx-exit-observe-stop" disabled>Stop observation</button><button type="button" id="nx-exit-observe-export" disabled>Export observations CSV</button><span id="nx-exit-observe-status" class="nx-note">Observation is off. Start it manually to collect one quote per minute while this tab is visible.</span></div><div id="nx-exit-drift-result" class="nx-report-section" aria-live="polite"><p class="nx-note">Quote drift monitor: capture comparable quotes for the same token and size. Observation samples remain in this browser session only. Quotes are not actual fills.</p></div></div>
+  <p class="nx-report-foot">RugCheck reports are provider-generated and may be cached. Solana RPC checks confirm mint-account authority fields only; neither source can guarantee that a token is safe, liquid or sellable. This research panel never signs or submits transactions.</p>
+</dialog>
+
+
+<section class="panel bt-panel" id="backtest-panel">
+  <p class="nx-kicker">HISTORICAL REPLAY · READ-ONLY MARKET DATA</p>
+  <h3>Strategy backtesting</h3>
+  <p class="muted">Fetch real pool candles from GeckoTerminal and replay a 9/21 moving-average crossover. Entries and exits are modelled at the next candle open after the signal candle closes.</p>
+  <div class="bt-controls">
+    <div class="field"><label for="bt-token-select">Token from Community Radar</label><select id="bt-token-select"><option value="">Load token list first</option></select></div>
+    <div class="field"><label for="bt-timeframe">Candle timeframe</label><select id="bt-timeframe"><option value="hour|1">1 hour</option><option value="hour|4">4 hours</option><option value="minute|15">15 minutes</option><option value="day|1">1 day</option></select></div>
+    <div class="field"><label for="bt-limit">Candle limit</label><select id="bt-limit"><option value="300">300 candles</option><option value="500">500 candles</option><option value="1000" selected>1,000 candles</option></select></div>
+    <div class="field"><label for="bt-size">Paper test size (USD)</label><input id="bt-size" type="number" min="1" max="1000" step="1" value="25"></div>
+  </div>
+  <div class="bt-controls">
+    <div class="field"><label for="bt-token-address">Token mint address</label><input id="bt-token-address" placeholder="Select or paste a Solana mint"></div>
+    <div class="field"><label for="bt-pool-address">Pool address</label><input id="bt-pool-address" placeholder="Select a pool or paste its address"></div>
+    <div class="field" style="align-self:end"><button id="bt-run" class="primary" type="button">Fetch candles & run replay</button></div>
+    <div class="field" style="align-self:end"><button id="bt-clear" type="button">Clear results</button></div>
+  </div>
+  <div id="bt-status" class="bt-status">Choose a token with a known pool, or enter a mint and GeckoTerminal pool address. Historical data is fetched only when you press the button.</div>
+  <div id="bt-result" hidden>
+    <div class="bt-metrics">
+      <div class="bt-metric"><small>VALID CANDLES</small><b id="bt-candle-count">—</b></div>
+      <div class="bt-metric"><small>COMPLETED TRADES</small><b id="bt-trade-count">—</b></div>
+      <div class="bt-metric"><small>STRATEGY NET P/L</small><b id="bt-strategy-pnl">—</b></div>
+      <div class="bt-metric"><small>WIN RATE</small><b id="bt-win-rate">—</b></div>
+      <div class="bt-metric"><small>MAX DRAWDOWN</small><b id="bt-max-dd">—</b></div>
+      <div class="bt-metric"><small>PROFIT FACTOR</small><b id="bt-profit-factor">—</b></div>
+      <div class="bt-metric"><small>BUY & HOLD NET P/L</small><b id="bt-benchmark-pnl">—</b></div>
+      <div class="bt-metric"><small>ASSUMED TOTAL COSTS</small><b id="bt-costs">—</b></div>
+      <div class="bt-metric"><small>MARKET / POOL</small><b id="bt-market">—</b></div>
+      <div class="bt-metric"><small>DATA WINDOW · UTC</small><b id="bt-window">—</b></div>
+    </div>
+    <div class="bt-chart-wrap">
+      <div class="row" style="justify-content:space-between"><b>Historical close price · USD</b><div class="row"><span class="muted">Entry ● · Exit ●</span><button id="bt-export" type="button" disabled>Export replay trades CSV</button></div></div>
+      <svg id="bt-price-chart" viewBox="0 0 900 230" role="img" aria-label="Historical closing price line with simulated entry and exit markers"></svg>
+    </div>
+    <h4>Recent simulated trades</h4>
+    <div id="bt-trade-list" class="bt-trades"></div>
+  </div>
+  <p class="bt-footnote">Provider: <a href="https://api.geckoterminal.com/docs/index.html" target="_blank" rel="noopener noreferrer">GeckoTerminal Public API v2</a> (beta). Its keyless public endpoint is limited to approximately 10 requests per minute and public historical access is limited to the most recent six months. One fetch returns up to 1,000 candles; older history and higher request limits may require a paid CoinGecko API plan. Data availability depends on the pool being indexed. Empty intervals are explicitly filled using the previous close with zero volume. <br>Simulation only: 9/21 SMA crossover, fixed notional size, current fee/slippage/network assumptions, no partial fills, no MEV, no latency modelling. It is not evidence of future performance or a security assessment.</p>
+</section>
+<footer class="foot">PLUTO AI · Paper trading + NEXUS research + independent risk checks. Market data is informational only. Never enter seed phrases or private keys.</footer>
+</main><script>
+
+
+
+
+
+
+const DATA='https://raw.githubusercontent.com/babanla23/solana-community-radar/main/discovery-data.json',KEY='pluto-ai-paper-v1';let tokens=[],book=loadBook(),lastUpdated=null;const $=id=>document.getElementById(id),money=n=>'$'+Number(n||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}),short=n=>!n?'—':n>=1e6?'$'+(n/1e6).toFixed(2)+'M':n>=1e3?'$'+(n/1e3).toFixed(1)+'K':'$'+Number(n).toFixed(2),safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),validUrl=s=>{try{let u=new URL(s);return ['http:','https:'].includes(u.protocol)?u.href:''}catch{return ''}};
+function loadBook(){let b;try{b=JSON.parse(localStorage.getItem(KEY)||'null')}catch{}if(!b||typeof b!=='object')b={cash:10000,initial:10000,positions:[],history:[]};if(!Array.isArray(b.positions))b.positions=[];if(!Array.isArray(b.history))b.history=[];if(!Number.isFinite(Number(b.cash)))b.cash=10000;if(!Number.isFinite(Number(b.initial))||Number(b.initial)<=0)b.initial=10000;return b}function save(){localStorage.setItem(KEY,JSON.stringify(book))}
+function risk(t){let flags=[],liq=Number(t&&t.liquidity),vol=Number(t&&t.volumeH1),change=Number(t&&t.priceChangeH1);if(!Number.isFinite(liq))flags.push('Liquidity unavailable');else if(liq<10000)flags.push('Low liquidity');if(!Number.isFinite(vol))flags.push('1H volume unavailable');else if(vol<1000)flags.push('Low 1H volume');if(!Number.isFinite(change))flags.push('1H change unavailable');else if(Math.abs(change)>50)flags.push('Extreme 1H move');if(Number(t&&t.pairCreatedAt)>0&&Date.now()-Number(t.pairCreatedAt)<86400000)flags.push('Under 24h old');return flags}
+function price(t){return Number(t.priceUsd)||0}
+function uniqueTokens(source){var byAddress=Object.create(null);(Array.isArray(source)?source:[]).forEach(function(t){if(!t||!t.address)return;var key=String(t.address),old=byAddress[key],live=Number(t._nexusLiveAt)||0,oldLive=Number(old&&old._nexusLiveAt)||0;if(!old||live>oldLive||(live===oldLive&&Number(t.liquidity||0)>Number(old.liquidity||0)))byAddress[key]=t});return Object.keys(byAddress).map(function(key){return byAddress[key]})}
+function tokenForAddress(address){return uniqueTokens(tokens).find(function(t){return t.address===address})||null}
+function renderFeed(){let q=$('search').value.toLowerCase(),sort=$('sort').value;let list=uniqueTokens(tokens).filter(t=>[t.name,t.symbol,t.address].some(x=>String(x||'').toLowerCase().includes(q))).sort((a,b)=>Number(b[sort]||0)-Number(a[sort]||0)).slice(0,100);$('feed').innerHTML=list.map(t=>{let flags=risk(t),p=price(t);return '<article class="token"><img src="'+safe(validUrl(t.icon))+'" onerror="this.style.visibility=\'hidden\'" alt=""><div class="tokenmain"><b>'+safe(t.name)+' ('+safe(t.symbol)+')</b><small>'+safe(t.address.slice(0,7)+'…'+t.address.slice(-5))+' · '+money(p)+'</small><div class="row" style="margin-top:5px"><span class="tag '+(flags.length?'warn':'good')+'">'+(flags.length?flags.length+' risk flag(s)':'No basic flags')+'</span><span class="tag">Liq '+short(t.liquidity)+'</span></div></div><button data-buy="'+safe(t.address)+'">Paper buy</button></article>'}).join('')||'<div class="empty">No matching tokens in the current snapshot.</div>';document.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>openPosition(b.dataset.buy))}
+function currentAssumptions(){let fee=Number($('fee-pct').value),slippage=Number($('slippage-pct').value),networkCostUsd=Number($('network-cost').value);if(!Number.isFinite(fee)||fee<0||fee>5||!Number.isFinite(slippage)||slippage<0||slippage>10||!Number.isFinite(networkCostUsd)||networkCostUsd<0||networkCostUsd>5)throw Error('Fee must be 0–5%, slippage 0–10%, and network cost $0–$5 per side.');let cfg={feeRate:fee/100,slippageRate:slippage/100,networkCostUsd};try{localStorage.setItem('pluto-ai-execution-assumptions-v1',JSON.stringify({feePct:fee,slippagePct:slippage,networkCostUsd}))}catch{}return cfg}function positionMark(p){let t=tokenForAddress(p.address),marketPrice=price(t)||Number(p.marketEntry)||Number(p.entry)||0,quantity=Number(p.quantity)>0?Number(p.quantity):(Number(p.size)>0&&Number(p.entry)>0?Number(p.size)/Number(p.entry):0),feeRate=typeof p.feeRate==='number'?p.feeRate:0,slippageRate=typeof p.slippageRate==='number'?p.slippageRate:0,networkCostUsd=Number.isFinite(Number(p.networkCostUsd))?Number(p.networkCostUsd):0,exitPrice=marketPrice*(1-slippageRate),grossProceeds=quantity*exitPrice,sellFee=grossProceeds*feeRate,sellNetworkCost=networkCostUsd,netProceeds=grossProceeds-sellFee-sellNetworkCost,cashCost=Number(p.cashCost??p.size)||0;return {marketPrice,quantity,exitPrice,grossProceeds,sellFee,sellNetworkCost,netProceeds,cashCost,markSource:t&&price(t)>0?'latest loaded snapshot':'entry fallback'}}function openPosition(address){let t=tokenForAddress(address),p=price(t),size=Number($('size').value);if(!t||p<=0)return alert('No valid USD price in the current snapshot.');if(!Number.isFinite(size)||size<=0)return alert('Enter a valid positive test size.');let cfg;try{cfg=currentAssumptions()}catch(e){return alert(e.message)}let buyFee=size*cfg.feeRate,buyNetworkFee=cfg.networkCostUsd,cashCost=size+buyFee+buyNetworkFee;if(cashCost>book.cash)return alert('Not enough virtual cash for this position including its estimated entry and network costs.');let flags=risk(t);if(flags.length&&!confirm('Basic risk flags: '+flags.join(', ')+'. Open a hypothetical paper position anyway?'))return;let entryFill=p*(1+cfg.slippageRate),quantity=size/entryFill;book.cash-=cashCost;book.positions.push({id:Date.now()+Math.random(),address,name:t.name,symbol:t.symbol,size,entry:entryFill,marketEntry:p,quantity,feeRate:cfg.feeRate,slippageRate:cfg.slippageRate,networkCostUsd:cfg.networkCostUsd,buyFee,buyNetworkFee,cashCost,opened:new Date().toISOString()});save();render()}
+function render(){let open=book.positions,marks=open.map(p=>({p,m:positionMark(p)})),openPnl=marks.reduce((sum,x)=>sum+x.m.netProceeds-x.m.cashCost,0),realized=book.history.reduce((sum,x)=>sum+Number(x.pnl||0),0);$('positions').textContent=open.length;$('cash').textContent=money(book.cash);$('pnl').textContent=(openPnl>=0?'+':'')+money(openPnl);$('pnl').className=openPnl>=0?'positive':'negative';$('realized').textContent=(realized>=0?'+':'')+money(realized);$('realized').className=realized>=0?'positive':'negative';$('ledger').innerHTML=marks.length?marks.map(({p,m})=>{let gain=m.netProceeds-m.cashCost;return '<div class="position"><div><b>'+safe(p.name)+' ('+safe(p.symbol)+')</b><small>Entry fill '+money(p.entry)+' · Mark '+money(m.marketPrice)+' · Est. net exit '+money(m.netProceeds)+'</small><small class="'+(gain>=0?'positive':'negative')+'">Est. P/L '+(gain>=0?'+':'')+money(gain)+' · Mark: '+safe(m.markSource)+'</small><small>Entry fee '+money(p.buyFee||0)+' · '+(Number(p.feeRate||0)*100).toFixed(2)+'% fee / '+(Number(p.slippageRate||0)*100).toFixed(2)+'% slippage per side</small></div><button data-close="'+p.id+'">Close</button></div>'}).join(''):'<div class="empty">No paper positions yet. Select a token and open a simulated position.</div>';$('history').innerHTML=book.history.length?book.history.slice(0,10).map(x=>'<div class="history-item"><div><b>'+safe(x.name)+' ('+safe(x.symbol)+')</b><small>'+new Date(x.closed).toLocaleString()+' · Buy '+money(x.marketEntry)+' → Sell '+money(x.marketExit)+'</small><small>Fees + network '+money(x.totalFees)+' · '+Number(x.slippagePct||0).toFixed(2)+'% slippage per side</small></div><strong class="'+(x.pnl>=0?'positive':'negative')+'">'+(x.pnl>=0?'+':'')+money(x.pnl)+'</strong></div>').join(''):'<div class="empty">Closed paper trades will appear here.</div>';var closedCount=book.history.length,wins=book.history.filter(x=>Number(x.pnl)>0),grossProfit=wins.reduce((sum,x)=>sum+Number(x.pnl),0),grossLoss=book.history.filter(x=>Number(x.pnl)<0).reduce((sum,x)=>sum+Math.abs(Number(x.pnl)),0),winRate=closedCount?(wins.length/closedCount*100).toFixed(1)+'%':'—',profitFactor=grossLoss>0?(grossProfit/grossLoss).toFixed(2):'—',average=closedCount?money(realized/closedCount):'—';$('perf-closed').textContent=closedCount;$('perf-win-rate').textContent=winRate;$('perf-profit-factor').textContent=profitFactor;$('perf-average').textContent=average;document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>closePosition(b.dataset.close))}
+function closePosition(id){let i=book.positions.findIndex(p=>String(p.id)===String(id));if(i<0)return;let p=book.positions[i],m=positionMark(p),pnl=m.netProceeds-m.cashCost,buyNetworkFee=Number(p.buyNetworkFee)||0,networkFeeTotal=buyNetworkFee+m.sellNetworkCost;book.cash+=m.netProceeds;book.history.unshift({id:p.id,address:p.address,name:p.name,symbol:p.symbol,opened:p.opened,closed:new Date().toISOString(),marketEntry:p.marketEntry||p.entry,marketExit:m.marketPrice,entryFill:p.entry,exitFill:m.exitPrice,notional:p.size,cashCost:m.cashCost,buyFee:Number(p.buyFee)||0,sellFee:m.sellFee,networkFeeTotal,totalFees:(Number(p.buyFee)||0)+m.sellFee+networkFeeTotal,netProceeds:m.netProceeds,pnl,returnPct:m.cashCost?pnl/m.cashCost*100:0,feePct:Number(p.feeRate||0)*100,slippagePct:Number(p.slippageRate||0)*100,networkCostPerSide:Number(p.networkCostUsd)||0});book.history=book.history.slice(0,200);book.positions.splice(i,1);save();render()}
+async function refresh(){ $('feedstatus').textContent='Fetching latest public snapshot…';try{let r=await fetch(DATA+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);let d=await r.json();tokens=Array.isArray(d.tokens)?d.tokens.map(function(t){return Object.assign({},t)}):[];lastUpdated=d.updatedAt;$('count').textContent=uniqueTokens(tokens).length.toLocaleString();$('feedstatus').textContent='Snapshot updated '+(lastUpdated?new Date(lastUpdated).toLocaleString():'time unavailable')+' · Showing up to 100 matches.';renderFeed();render();return true}catch(e){$('feedstatus').textContent='Could not load discovery snapshot: '+e.message+'. Try again.';$('feed').innerHTML='<div class="empty">Feed unavailable. Existing paper positions remain saved in this browser.</div>';render();return false}}
+$('search').oninput=renderFeed;$('sort').onchange=renderFeed;$('refresh').onclick=refresh;let savedAssumptions={feePct:0.30,slippagePct:0.50,networkCostUsd:0};try{savedAssumptions=Object.assign(savedAssumptions,JSON.parse(localStorage.getItem('pluto-ai-execution-assumptions-v1')||'{}'))}catch{};$('fee-pct').value=Math.min(5,Math.max(0,Number(savedAssumptions.feePct)));$('slippage-pct').value=Math.min(10,Math.max(0,Number(savedAssumptions.slippagePct)));$('network-cost').value=Math.min(5,Math.max(0,Number(savedAssumptions.networkCostUsd)));['fee-pct','slippage-pct','network-cost'].forEach(id=>$(id).addEventListener('change',()=>{try{currentAssumptions()}catch(e){alert(e.message)}}));$('export-history').onclick=()=>{if(!book.history.length)return alert('There are no closed paper trades to export yet.');let columns=['closed','name','symbol','address','notional','cashCost','buyFee','sellFee','networkFeeTotal','totalFees','marketEntry','marketExit','entryFill','exitFill','netProceeds','pnl','returnPct','feePct','slippagePct','networkCostPerSide'],csv=[columns.join(',')].concat(book.history.map(t=>columns.map(k=>{let v=t[k]??'';if(typeof v==='string'&&['=','+','-','@','\t','\r'].indexOf(v.charAt(0))>=0)v="'"+v;return '"'+String(v).replace(/"/g,'""')+'"'}).join(','))).join(String.fromCharCode(10)),blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='pluto-ai-paper-trades.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},1000)};$('reset').onclick=()=>{if(!confirm('Delete all open and closed paper trades and reset virtual cash?'))return;let initial=Number($('starting').value)||10000;book={cash:initial,initial,positions:[],history:[]};save();render()};refresh();
+
+
+
+
+
+
+</script><script>
+
+
+
+
+
+
+
+
+
+
+(function(){
+'use strict';
+var liveCache=[],liveOriginals={},lastLiveSearchAt=0,communityByAddress={},communityRosterUpdatedAt=null,communityRosterLoadedAt=0;
+var settingsKey='pluto-ai-nexus-settings-v1';
+var eventsKey='pluto-ai-nexus-events-v1';
+var settings={maxPositionPct:1,maxOpenPositions:5};
+var events=[];
+var lastSnapshotLogged='';
+function el(id){return document.getElementById(id)}
+function escNx(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function n(v){var x=Number(v);return Number.isFinite(x)?x:0}
+function readSettings(){try{var x=JSON.parse(localStorage.getItem(settingsKey)||'{}');settings.maxPositionPct=Math.min(10,Math.max(.1,n(x.maxPositionPct)||1));settings.maxOpenPositions=Math.min(20,Math.max(1,Math.floor(n(x.maxOpenPositions)||5)))}catch(_){}}
+function readEvents(){try{var x=JSON.parse(localStorage.getItem(eventsKey)||'[]');events=Array.isArray(x)?x.slice(0,15):[]}catch(_){events=[]}}
+function record(message,kind){events.unshift({message:message,kind:kind||'INFO',at:new Date().toISOString()});events=events.slice(0,15);try{localStorage.setItem(eventsKey,JSON.stringify(events))}catch(_){};renderEvents()}
+function renderEvents(){var box=el('nx-activity');if(!box)return;box.innerHTML=events.length?events.slice(0,8).map(function(e){return '<div class="nx-event"><b>'+escNx(e.message)+'</b><span>'+escNx(new Date(e.at).toLocaleTimeString())+'</span></div>'}).join(''):'<div class="empty">No events recorded in this browser yet.</div>'}
+function ageHours(t){var d=n(t.pairCreatedAt);return d>0?Math.max(0,(Date.now()-d)/3600000):null}
+function researchScore(t){
+ var liq=n(t.liquidity),vol=n(t.volumeH1),change=n(t.priceChangeH1),hours=ageHours(t);
+ var liquidity=Math.min(30,Math.log10(Math.max(1,liq))*7.5);
+ var volume=Math.min(30,Math.log10(Math.max(1,vol))*7.5);
+ var momentum=Math.max(0,20-Math.abs(change-8)*.65);
+ var maturity=hours===null?0:Math.min(20,Math.log2(1+hours)*3);
+ return Math.round(Math.max(0,Math.min(100,liquidity+volume+momentum+maturity)));
+}
+function tags(t){
+ var a=[],v=n(t.volumeH1),l=n(t.liquidity),c=n(t.priceChangeH1),h=ageHours(t);
+ if(c>=4&&v>=5000&&l>=10000)a.push('Momentum');
+ if(c>=10&&v>=10000&&l>=25000)a.push('Breakout');
+ if(c>0&&v>=1000)a.push('Trend');
+ if(h!==null&&h<24)a.push('New pair watch');
+ return a;
+}
+function tokenFlags(t){
+ var a=[];
+ if(!(n(t.priceUsd)>0))a.push('Price unavailable');
+ if(n(t.liquidity)<10000)a.push('Low liquidity');
+ if(n(t.volumeH1)<1000)a.push('Low 1H volume');
+ if(Math.abs(n(t.priceChangeH1))>50)a.push('Extreme 1H move');
+ var h=ageHours(t);if(h!==null&&h<24)a.push('Under 24h old');if(h===null)a.push('Age unknown');
+ return a;
+}
+function latestStatus(){
+ var stamp=Date.parse(lastUpdated||'');
+ if(!Number.isFinite(stamp))return {label:'Timestamp unavailable',tone:'bad',age:null,stale:true};
+ var mins=Math.max(0,(Date.now()-stamp)/60000);
+ if(mins>30)return {label:'Stale · '+Math.floor(mins)+'m',tone:'bad',age:mins,stale:true};
+ if(mins>10)return {label:'Delayed · '+Math.floor(mins)+'m',tone:'warn',age:mins,stale:false};
+ return {label:'Fresh · '+Math.max(0,Math.floor(mins))+'m',tone:'good',age:mins,stale:false};
+}
+function snapshotRows(){return (Array.isArray(tokens)?tokens:[]).filter(function(t){return t&&!t._nexusOnly}).map(function(t){return liveOriginals[t.address]||t})}
+function renderQuality(){
+ var rows=snapshotRows(),seen={},dup=0,missPrice=0,missLiq=0,missVol=0,bad=0;
+ rows.forEach(function(t){var a=String(t.address||'');if(a){if(seen[a])dup++;else seen[a]=1}
+ var p=Number(t.priceUsd),l=Number(t.liquidity),v=Number(t.volumeH1);
+ if(!Number.isFinite(p)||p<=0)missPrice++;
+ if(!Number.isFinite(l)||l<0)missLiq++;
+ if(!Number.isFinite(v)||v<0)missVol++;
+ if((Number.isFinite(p)&&p<0)||(Number.isFinite(l)&&l<0)||(Number.isFinite(v)&&v<0))bad++;
+ });
+ var st=latestStatus(),state=el('nx-quality-state');
+ if(state){state.textContent=st.label;state.className='nx-state '+(st.tone==='good'?'':st.tone)}
+ var feed=el('nx-feed-state');if(feed){feed.textContent=st.label;feed.className='nx-state '+(st.tone==='good'?'':st.tone)}
+ var grid=el('nx-quality-grid');if(grid)grid.innerHTML=[
+ ['Snapshot records',rows.length],['Duplicate addresses',dup],['Missing / zero prices',missPrice],['Missing liquidity',missLiq],['Missing 1H volume',missVol],['Invalid negative values',bad],['Last update',lastUpdated?new Date(lastUpdated).toLocaleString():'Unavailable'],['Refresh age',st.age===null?'Unknown':Math.floor(st.age)+' minutes']
+ ].map(function(x){return '<div class="nx-quality-item"><span>'+escNx(x[0])+'</span><b>'+escNx(x[1])+'</b></div>'}).join('');
+ var note=el('nx-quality-note');
+ if(note){note.textContent=st.stale?'The snapshot timestamp is missing or older than 30 minutes. New paper positions are blocked until the feed is refreshed or a token is searched live in NEXUS. Existing positions and history remain local.':st.tone==='warn'?'The snapshot is older than 10 minutes. Review prices carefully; new entries remain available but are labelled as delayed.':'Snapshot checks completed. Duplicate addresses and missing values are reported rather than silently replaced. The published snapshot is not a tick-by-tick price feed.'}
+}
+function communityUrl(value){try{var u=new URL(value),parts=u.pathname.split('/').filter(Boolean),isLong=parts.length===3&&parts[0]==='i'&&parts[1]==='communities'&&/^\d+$/.test(parts[2]),isShort=parts.length===2&&parts[0]==='communities'&&/^\d+$/.test(parts[1]);return u.protocol==='https:'&&(u.hostname==='x.com'||u.hostname==='www.x.com')&&(isLong||isShort)?u.href:''}catch(_){return ''}}
+function renderCommunityEvidence(token){
+ var parts=[],direct=(Array.isArray(token.links)?token.links:[]).filter(function(link){return link&&communityUrl(link.url)});
+ direct.slice(0,2).forEach(function(link){parts.push('<span class="nx-tag">Project-listed X Community</span> <a class="nx-community-link" target="_blank" rel="noopener noreferrer" href="'+escNx(communityUrl(link.url))+'">'+escNx(link.label||'Open Community')+' ↗</a>')});
+ var accounts=Array.isArray(communityByAddress[token.address])?communityByAddress[token.address]:[];
+ if(!accounts.length)return parts.join(' · ')||'<span class="nx-tag">No linked X roster record</span>';
+ accounts.slice(0,3).forEach(function(account){if(account.handle)parts.push('<span class="nx-tag">Linked X account @'+escNx(account.handle)+'</span>')});
+ if(accounts.length>3)parts.push('<span class="nx-tag">+'+(accounts.length-3)+' linked accounts</span>');
+ var seen={},communities=[];
+ accounts.forEach(function(account){(Array.isArray(account.communities)?account.communities:[]).forEach(function(item){var url=item&&communityUrl(item.url);if(url&&!seen[url]){seen[url]=true;communities.push({item:item,url:url,handle:account.handle||''})}})});
+ if(communities.length){
+  parts.push('<span class="nx-community-label">Communities on linked X accounts (association, not proof of ownership):</span>');
+  communities.slice(0,3).forEach(function(entry){var item=entry.item,count=Number(item.memberCount),members=Number.isFinite(count)&&count>0?' · '+count.toLocaleString()+' members':'';parts.push('<a class="nx-community-link" target="_blank" rel="noopener noreferrer" href="'+escNx(entry.url)+'">'+escNx(item.name||'X Community')+escNx(members)+' ↗</a>')});
+  if(communities.length>3)parts.push('<span class="nx-tag">+'+(communities.length-3)+' more Communities</span>');
+ }else parts.push('<span class="nx-tag">No Community entries on linked account(s)</span>');
+ return parts.join(' · ');
+}
+async function loadXCommunityRoster(){
+ if(Date.now()-communityRosterLoadedAt<300000)return;
+ communityRosterLoadedAt=Date.now();
+ var state=el('nx-community-state');
+ try{
+  var response=await fetch('https://raw.githubusercontent.com/babanla23/solana-community-radar/main/community-data.json?cache='+Date.now(),{cache:'no-store'});
+  if(!response.ok)throw new Error('HTTP '+response.status);
+  var data=await response.json(),map={};
+  Object.keys(data.accounts||{}).forEach(function(key){var account=data.accounts[key]||{},record={key:key,handle:account.user&&account.user.username||account.handle||key,profileUrl:account.user&&account.user.profileUrl||'',communities:Array.isArray(account.communities)?account.communities:[],checkedAt:account.checkedAt,status:account.status};(Array.isArray(account.projects)?account.projects:[]).forEach(function(project){if(!project||!project.address)return;if(!map[project.address])map[project.address]=[];if(!map[project.address].some(function(existing){return existing.key===key}))map[project.address].push(record)})});
+  communityByAddress=map;communityRosterUpdatedAt=data.updatedAt||null;
+  var linkedTokens=Object.keys(map).length,accountCount=Object.keys(data.accounts||{}).length,projectLinks=Object.keys(map).reduce(function(sum,address){return sum+map[address].length},0),communitySet={};
+  Object.keys(data.accounts||{}).forEach(function(key){(Array.isArray(data.accounts[key].communities)?data.accounts[key].communities:[]).forEach(function(item){var url=item&&communityUrl(item.url);if(url)communitySet[url]=true})});
+  var communityCount=Object.keys(communitySet).length;
+  if(state){state.textContent='X roster · '+accountCount+' accounts · '+linkedTokens+' token addresses · '+communityCount+' Communities'+(communityRosterUpdatedAt?' · '+new Date(communityRosterUpdatedAt).toLocaleDateString():'');state.className='nx-state'}
+  renderResearch();record('X Community roster loaded: '+accountCount+' account(s), '+projectLinks+' account-to-token links','DATA');
+ }catch(error){if(state){state.textContent='X roster unavailable';state.className='nx-state warn'}record('X Community roster unavailable','WARN')}
+}
+function renderResearch(){
+ var box=el('nx-signal-list');if(!box)return;
+ var all=uniqueTokens(tokens),q=(el('nx-filter')&&el('nx-filter').value||'').toLowerCase(),strategy=el('nx-strategy')?el('nx-strategy').value:'all',sort=el('nx-sort')?el('nx-sort').value:'score';
+ var rows=all.map(function(t){return {t:t,score:researchScore(t),tags:tags(t),flags:tokenFlags(t)}}).filter(function(x){return (!q||[x.t.name,x.t.symbol,x.t.address].some(function(v){return String(v||'').toLowerCase().indexOf(q)>=0}))&&(strategy==='all'||x.tags.indexOf(strategy)>=0)});
+ rows.sort(function(a,b){if(sort==='priority')return n(b.t.priorityScore)-n(a.t.priorityScore);if(sort==='liquidity')return n(b.t.liquidity)-n(a.t.liquidity);if(sort==='volume')return n(b.t.volumeH1)-n(a.t.volumeH1);return b.score-a.score});
+ var scored=rows.filter(function(x){return x.score>=60}).length,flagged=rows.filter(function(x){return x.flags.length>0}).length;
+ var metrics=el('nx-metrics');if(metrics)metrics.innerHTML=[
+ ['Available candidates',rows.length],['Research score ≥ 60',scored],['With basic risk flags',flagged],['Open paper positions',book&&Array.isArray(book.positions)?book.positions.length:0]
+ ].map(function(x){return '<div class="nx-metric"><small>'+escNx(x[0])+'</small><b>'+escNx(x[1])+'</b></div>'}).join('');
+ box.innerHTML=rows.slice(0,50).map(function(x){
+  var t=x.t,tagHtml=x.tags.length?x.tags.map(function(a){return '<span class="nx-tag">'+escNx(a)+'</span>'}).join(''):'<span class="nx-tag">General research</span>';
+  var flagHtml=x.flags.length?x.flags.map(function(a){return '<span class="nx-tag warn">'+escNx(a)+'</span>'}).join(''):'<span class="nx-tag">No basic flags</span>';
+  return '<article class="nx-signal"><div class="nx-signal-main"><b>'+escNx(t.name||'Unknown token')+' ('+escNx(t.symbol||'—')+')</b><small>'+escNx(String(t.address).slice(0,7)+'…'+String(t.address).slice(-5))+' · '+escNx(t.priceUsd||'—')+'</small></div><div class="nx-score">'+x.score+'</div><div class="nx-signal-meta">'+tagHtml+'<br>'+flagHtml+'<br>'+renderCommunityEvidence(t)+'<br>Liq '+escNx(short(t.liquidity))+' · 1H vol '+escNx(short(t.volumeH1))+'</div><div class="nx-actions"><button type="button" data-nx-add="'+escNx(t.address)+'">Paper test</button><button type="button" data-nx-risk="'+escNx(t.address)+'">Risk report</button></div></article>';
+ }).join('')||'<div class="empty">No matching candidates in the current feed. Run a Community Radar refresh or use NEXUS live lookup above.</div>';
+ box.querySelectorAll('[data-nx-add]').forEach(function(b){b.onclick=function(){window.openPosition(b.getAttribute('data-nx-add'))}});
+ box.querySelectorAll('[data-nx-risk]').forEach(function(b){b.onclick=function(){runRiskReport(b.getAttribute('data-nx-risk'))}});
+}
+
+var riskCache={},activeRiskAddress='',activeRiskReport=null,riskPending={},lastRiskRequestAt=0,lastRpcRequestAt=0;
+function validMintAddress(s){return /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(String(s||''))}
+function authorityValue(obj,key){if(!obj||!Object.prototype.hasOwnProperty.call(obj,key))return {known:false,value:null};return {known:true,value:obj[key]}}
+function showAuthority(value){if(!value.known)return '<span class="nx-authority-warn">Not returned</span>';if(value.value===null)return '<span class="nx-authority-ok">None / revoked</span>';return '<span class="nx-authority-danger">Active: '+escNx(String(value.value).slice(0,12))+'…</span>'}
+function reportText(r){
+ var token=r&&r.token||{},risks=(Array.isArray(r&&r.risks)?r.risks:[]).filter(Boolean),holders=(Array.isArray(r&&r.topHolders)?r.topHolders:[]).filter(Boolean),markets=Array.isArray(r&&r.markets)?r.markets:[],ext=token.token_extensions||r.token_extensions||{},extensionNames=Object.keys(ext).filter(function(k){return ext[k]!==false&&ext[k]!==null});
+ var networks=(Array.isArray(r&&r.insiderNetworks)?r.insiderNetworks:[]).filter(Boolean);
+ function hasNumber(v){return v!==null&&v!==undefined&&v!==''&&Number.isFinite(Number(v))}
+ function amountLabel(h){if(h.uiAmountString!==null&&h.uiAmountString!==undefined&&h.uiAmountString!=='')return String(h.uiAmountString);if(hasNumber(h.uiAmount))return Number(h.uiAmount).toLocaleString();return 'Amount not reported'}
+ function shortKey(v){var s=String(v||'');return s.length>15?s.slice(0,7)+'…'+s.slice(-5):s||'Not reported'}
+ var normOk=hasNumber(r&&r.score_normalised),rawOk=hasNumber(r&&r.score),norm=normOk?Number(r.score_normalised):null,raw=rawOk?Number(r.score):null;
+ var scoreLabel=normOk?norm+'/100':rawOk?raw.toLocaleString()+' raw points':'Not reported';
+ var topTen=[],uniqueHolderAddresses=Object.create(null);holders.forEach(function(h){if(topTen.length>=10)return;var address=String(h&&h.address||'').trim();if(address&&uniqueHolderAddresses[address])return;if(address)uniqueHolderAddresses[address]=true;topTen.push(h)});var knownPct=topTen.filter(function(h){return hasNumber(h.pct)&&Number(h.pct)>=0&&Number(h.pct)<=100}),topShare=knownPct.reduce(function(sum,h){return sum+Number(h.pct)},0);
+ var holderShare=knownPct.length?topShare.toFixed(2)+'% across '+knownPct.length+'/'+topTen.length+' returned holder records':'Not reported';
+ var ownerGroups=Object.create(null),missingOwnerRecords=0,seenHolderAccounts=Object.create(null);
+ topTen.forEach(function(h){var account=String(h.address||'').trim(),owner=String(h.owner||'').trim(),pct=hasNumber(h.pct)&&Number(h.pct)>=0&&Number(h.pct)<=100?Number(h.pct):null;if(account&&seenHolderAccounts[account])return;if(account)seenHolderAccounts[account]=true;if(!owner){missingOwnerRecords++;return}if(!ownerGroups[owner])ownerGroups[owner]={owner:owner,pct:0,records:0,knownPctRecords:0};ownerGroups[owner].records++;if(pct!==null){ownerGroups[owner].pct+=pct;ownerGroups[owner].knownPctRecords++}});
+ var groupedOwners=Object.keys(ownerGroups).map(function(k){return ownerGroups[k]}).sort(function(a,b){return b.pct-a.pct}),topOwnerGroups=groupedOwners.slice(0,10),ownerShare=topOwnerGroups.reduce(function(sum,g){return sum+g.pct},0);
+ var ownerRows=topOwnerGroups.map(function(g,index){return '<div class="nx-holder-row"><div><b>Owner group #'+(index+1)+' · '+g.pct.toFixed(2)+'%</b><small>Reported owner: '+escNx(shortKey(g.owner))+'</small></div><div><small>'+g.records+' token account record(s)</small><small>'+g.knownPctRecords+' percentage value(s)</small></div></div>'}).join('')||'<p class="nx-note">No owner keys were supplied for the returned holder records.</p>';
+ var holderRows=topTen.map(function(h,index){var account=shortKey(h.address),owner=shortKey(h.owner),pct=hasNumber(h.pct)&&Number(h.pct)>=0&&Number(h.pct)<=100?Number(h.pct).toFixed(2)+'%':'Not reported',insider=h.insider===true?'RugCheck insider flag: yes':h.insider===false?'RugCheck insider flag: no':'Insider flag not reported';return '<div class="nx-holder-row"><div><b>#'+(index+1)+' · '+escNx(pct)+'</b><small>Holder account: '+escNx(account)+'</small><small>Owner: '+escNx(owner)+'</small></div><div><small>'+escNx(amountLabel(h))+'</small><small>'+escNx(insider)+'</small></div></div>'}).join('')||'<p class="nx-note">RugCheck did not return top-holder records for this report.</p>';
+ var lp=markets.slice(0,5).map(function(m){m=m||{};var v=m.lp&&m.lp.lpLockedPct;return '<div class="nx-report-row"><span>'+escNx(m.marketType||'Market')+'</span><b>'+(hasNumber(v)?Number(v).toFixed(2)+'%':'Not reported')+'</b></div>'}).join('')||'<p class="nx-note">No market-level LP lock percentages were supplied in this report.</p>';
+ var networkRows=networks.slice(0,5).map(function(item,index){return '<div class="nx-holder-row"><div><b>Network '+(index+1)+' · '+escNx(item.type||'Type not reported')+'</b><small>ID: '+escNx(shortKey(item.id))+'</small></div><div><small>Size: '+escNx(hasNumber(item.size)?Number(item.size).toLocaleString():'Not reported')+'</small><small>Active accounts: '+escNx(hasNumber(item.activeAccounts)?Number(item.activeAccounts).toLocaleString():'Not reported')+'</small></div></div>'}).join('')||'<p class="nx-note">No insider-network records were returned.</p>';
+ var riskHtml=risks.length?risks.slice(0,20).map(function(x){return '<div class="nx-risk-item '+(String(x.level||'').toLowerCase()==='danger'?'danger':'')+'"><b>'+escNx(x.name||'Detected risk')+' · '+escNx(x.level||'Unclassified')+'</b><p>'+escNx(x.description||'No description returned.')+(x.value?' Value: '+escNx(x.value):'')+'</p></div>'}).join(''):'<p class="nx-note">No named risks were returned by RugCheck in this report. This is not proof that the token is safe.</p>';
+ var mint=authorityValue(token,'mintAuthority'),freeze=authorityValue(token,'freezeAuthority'),retrieved=new Date().toLocaleString();
+ return '<div class="nx-report-grid"><div class="nx-report-stat"><small>RUGCHECK NORMALISED SCORE</small><b>'+escNx(scoreLabel)+'</b></div><div class="nx-report-stat"><small>SCORE DIRECTION</small><b>'+(normOk?'Higher scores mean more risk':'Not available')+'</b></div><div class="nx-report-stat"><small>DETECTED RISK ITEMS</small><b>'+risks.length+'</b></div><div class="nx-report-stat"><small>TOTAL MARKET LIQUIDITY</small><b>'+escNx(r.totalMarketLiquidity==null?'Not reported':money(r.totalMarketLiquidity))+'</b></div><div class="nx-report-stat"><small>TOTAL HOLDERS</small><b>'+escNx(hasNumber(r.totalHolders)?Number(r.totalHolders).toLocaleString():'Not reported')+'</b></div><div class="nx-report-stat"><small>ACTIVE INSIDERS DETECTED</small><b>'+escNx(hasNumber(r.graphInsidersDetected)?Number(r.graphInsidersDetected).toLocaleString():'Not reported')+'</b></div></div>'+
+ '<div class="nx-report-section"><h4>Mint and freeze authority · RugCheck</h4><div class="nx-report-row"><span>Mint authority</span><b>'+showAuthority(mint)+'</b></div><div class="nx-report-row"><span>Freeze authority</span><b>'+showAuthority(freeze)+'</b></div><div class="nx-report-row"><span>Token program</span><b>'+escNx(r.tokenProgram||'Not reported')+'</b></div><div class="nx-report-row"><span>Metadata mutable</span><b>'+escNx(r.tokenMeta&&typeof r.tokenMeta.mutable==='boolean'?(r.tokenMeta.mutable?'Yes':'No'):'Not reported')+'</b></div></div>'+
+ '<div class="nx-report-section"><h4>Top-holder concentration · RugCheck data</h4><div class="nx-report-row"><span>Share across first 10 returned token-account records</span><b>'+escNx(holderShare)+'</b></div><div class="nx-report-row"><span>Owner-group share within those records</span><b>'+ (topOwnerGroups.length?escNx(ownerShare.toFixed(2)+'% across '+topOwnerGroups.length+' reported owners'):'Not reported')+'</b></div><div class="nx-report-row"><span>Unique reported owner groups</span><b>'+groupedOwners.length+'</b></div><div class="nx-report-row"><span>Records without owner key</span><b>'+missingOwnerRecords+'</b></div><div class="nx-report-row"><span>Holder records returned</span><b>'+holders.length+'</b></div>'+ownerRows+holderRows+'<p class="nx-report-foot">Multiple token accounts with the same reported owner are grouped to avoid counting them as separate wallets. Percentages cover only the first 10 returned holder records, not the entire supply. An owner key is not proof of beneficial ownership; custodians, pools and program accounts may be represented.</p></div>'+
+ '<div class="nx-report-section"><h4>Insider networks · RugCheck data</h4><div class="nx-report-row"><span>Insider networks returned</span><b>'+networks.length+'</b></div>'+networkRows+'</div>'+
+ '<div class="nx-report-section"><h4>Liquidity lock information by market</h4>'+lp+'</div>'+
+ (extensionNames.length?'<div class="nx-report-section"><h4>Token extensions reported</h4><p class="nx-note">'+extensionNames.map(escNx).join(' · ')+'</p></div>':'')+
+ '<div class="nx-report-section"><h4>Detected risks from RugCheck</h4>'+riskHtml+'</div>'+
+ '<p class="nx-report-foot">Retrieved in this browser: '+escNx(retrieved)+'. Provider reports can be cached for up to 10 minutes. RugCheck excludes pools with less than $1,000 liquidity from its analysis, so some pools or locked liquidity may not appear. The normalized score is on a 0–100 scale; higher means more risk. <a href="https://fluxrpc.com/docs/rugcheck/getTokenReport" target="_blank" rel="noreferrer">RugCheck report documentation ↗</a></p>';
+}
+
+
+var exitQuoteBusy=false,lastJupiterRequestAt=0,JUP_USDC_MINT='EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v',exitDriftKey='',exitDriftSamples=[],exitObservation={active:false,key:'',timer:null,startedAt:0,attempts:0};
+function stopExitObservation(reason){if(exitObservation.timer!==null)clearTimeout(exitObservation.timer);exitObservation.timer=null;exitObservation.active=false;var status=el('nx-exit-observe-status'),start=el('nx-exit-observe-start'),stop=el('nx-exit-observe-stop');if(status)status.textContent=reason||'Observation stopped.';if(start)start.disabled=!validMintAddress(activeRiskAddress);if(stop)stop.disabled=true;}
+function scheduleExitObservation(){if(!exitObservation.active||document.hidden)return;if(exitObservation.attempts>=20||Date.now()-exitObservation.startedAt>=20*60*1000){stopExitObservation('Observation finished: 20 samples or 20 minutes reached.');return}exitObservation.timer=setTimeout(runExitObservation,60000);}
+async function runExitObservation(){if(!exitObservation.active)return;if(document.hidden){if(exitObservation.timer!==null)clearTimeout(exitObservation.timer);exitObservation.timer=null;return}var currentKey=String(activeRiskAddress||'')+'|'+String(el('nx-exit-size').value||'').trim();if(currentKey!==exitObservation.key){stopExitObservation('Observation stopped because the selected token or exit size changed.');return}exitObservation.attempts++;var status=el('nx-exit-observe-status');if(status)status.textContent='Observation '+exitObservation.attempts+'/20 · requesting same-size quote…';await estimateExitImpact(true);if(!exitObservation.active)return;if(status)status.textContent='Observation '+exitObservation.attempts+'/20 · next sample in 60 seconds while this tab remains visible.';scheduleExitObservation();}
+function exportExitObservation(){if(!exitDriftSamples.length){el('nx-exit-observe-status').textContent='No valid observations are available to export yet.';return}var parts=exitDriftKey.split('|'),rows=[['sampled_at_utc','mint_address','raw_sell_amount','estimated_usdc_output','price_impact_percent'].join(',')];exitDriftSamples.forEach(function(s){var values=[new Date(s.at).toISOString(),parts[0]||'',parts[1]||'',s.outUsd,s.impact];rows.push(values.map(function(v){var x=String(v==null?'':v);if(['=','+','-','@','\\t','\\r'].indexOf(x.charAt(0))>=0)x="'"+x;return '"'+x.replace(/"/g,'""')+'"'}).join(','))});var blob=new Blob([rows.join(String.fromCharCode(10))],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='pluto-ai-quote-observations.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},1000);}
+function startExitObservation(){var address=activeRiskAddress,size=String(el('nx-exit-size').value||'').trim(),numeric=Number(size);if(!validMintAddress(address)||!Number.isFinite(numeric)||numeric<1||numeric>100000){el('nx-exit-observe-status').textContent='Select a token and enter an exit size from $1 to $100,000 first.';return}stopExitObservation('Starting a new observation series.');exitDriftKey='';exitDriftSamples=[];el('nx-exit-observe-export').disabled=true;el('nx-exit-drift-result').innerHTML='<p class="nx-note">Baseline quote pending. Up to 20 same-size observations will be collected at 60-second intervals.</p>';exitObservation={active:true,key:address+'|'+size,timer:null,startedAt:Date.now(),attempts:0};el('nx-exit-observe-start').disabled=true;el('nx-exit-observe-stop').disabled=false;runExitObservation();}
+window.plutoExitObservationState=function(){return {active:exitObservation.active,attempts:exitObservation.attempts,key:exitObservation.key}};
+document.addEventListener('visibilitychange',function(){if(!exitObservation.active)return;if(document.hidden){if(exitObservation.timer!==null)clearTimeout(exitObservation.timer);exitObservation.timer=null;var s=el('nx-exit-observe-status');if(s)s.textContent='Observation paused while this tab is hidden.';}else if(exitObservation.timer===null&&!exitQuoteBusy){var s=el('nx-exit-observe-status');if(s)s.textContent='Tab visible again · resuming observation.';runExitObservation();}});
+function quoteDriftSummary(samples){if(!Array.isArray(samples)||samples.length<2)return null;var first=samples[0],last=samples[samples.length-1];if(!Number.isFinite(first.outUsd)||first.outUsd<=0||!Number.isFinite(last.outUsd)||!Number.isFinite(first.impact)||!Number.isFinite(last.impact))return null;return {samples:samples.length,outputChangeUsd:last.outUsd-first.outUsd,outputChangePct:(last.outUsd/first.outUsd-1)*100,impactChangePp:last.impact-first.impact,firstAt:first.at,lastAt:last.at};}
+window.plutoQuoteDriftSummary=quoteDriftSummary;
+async function jupFetch(url){
+ var shared=Number(window.__plutoJupiterLastRequestAt)||lastJupiterRequestAt,waitMs=Math.max(0,2100-(Date.now()-shared));if(waitMs>0)await new Promise(function(resolve){setTimeout(resolve,waitMs)});
+ lastJupiterRequestAt=Date.now();window.__plutoJupiterLastRequestAt=lastJupiterRequestAt;
+ var controller=typeof AbortController!=='undefined'?new AbortController():null,timeout=controller?setTimeout(function(){controller.abort()},15000):null,response;
+ try{response=await fetch(url,{headers:{accept:'application/json'},signal:controller?controller.signal:undefined,cache:'no-store'})}
+ finally{if(timeout!==null)clearTimeout(timeout)}
+ if(response.status===429)throw new Error('Jupiter rate limit reached.');if(response.status===401||response.status===403)throw new Error('Jupiter requires an API key. Configure it only server-side.');if(!response.ok)throw new Error('Jupiter HTTP '+response.status);return response.json();
+}
+function usdToRaw(size,price,decimals){
+ var p=String(price).toLowerCase().split('e'),m=p[0].split('.'),digits=(m[0]||'0')+(m[1]||''),scale=(m[1]||'').length-(p.length>1?Number(p[1]):0),numerator=BigInt(digits);if(scale<0){numerator*=10n**BigInt(-scale);scale=0}
+ var denominator=10n**BigInt(scale),s=String(size).split('.'),c=BigInt(s[0]||'0')*100n+BigInt(((s[1]||'')+'00').slice(0,2)),raw=c*(10n**BigInt(decimals))*denominator/(100n*numerator);
+ if(raw<=0n||raw>18446744073709551615n)throw new Error('Invalid or unsupported token amount.');return raw.toString();
+}
+function formatRawExit(raw,decimals){var s=String(raw).padStart(decimals+1,'0'),w=decimals?s.slice(0,-decimals):s,f=decimals?s.slice(-decimals):'';f=f.slice(0,12).replace(/0+$/,'');return w.replace(/\B(?=(\d{3})+(?!\d))/g,',')+(f?'.'+f:'')}
+function renderJupiterExit(size,decimals,raw,quote){
+ var impact=Number(quote.priceImpact),out=Number(quote.outUsdValue),net=Number.isFinite(out)?out-Number((el('network-cost')&&el('network-cost').value)||0):null,band=!Number.isFinite(impact)?'Not reported':Math.abs(impact)>=5?'High · PLUTO local review':Math.abs(impact)>=2?'Elevated · PLUTO local review':'Lower · PLUTO local review',routes=(quote.routePlan||[]).map(function(r){return r.swapInfo&&r.swapInfo.label||'DEX'}).join(' → ');
+ return '<div class="nx-report-grid"><div class="nx-report-stat"><small>SELL INPUT · TOKEN</small><b>'+escNx(formatRawExit(raw,decimals))+'</b></div><div class="nx-report-stat"><small>INPUT VALUE · USD</small><b>'+escNx(Number.isFinite(Number(quote.inUsdValue))?money(quote.inUsdValue):money(size))+'</b></div><div class="nx-report-stat"><small>ESTIMATED USDC OUTPUT</small><b>'+escNx(Number.isFinite(out)?money(out):'Not reported')+'</b></div><div class="nx-report-stat"><small>PRICE IMPACT</small><b>'+escNx(Number.isFinite(impact)?impact.toFixed(3)+'%':'Not reported')+'</b></div><div class="nx-report-stat"><small>PLUTO IMPACT REVIEW</small><b>'+escNx(band)+'</b></div><div class="nx-report-stat"><small>NET AFTER NETWORK COST</small><b>'+escNx(net===null?'Not reported':money(net))+'</b></div></div><p class="nx-note">Router: '+escNx(quote.router||'Not reported')+' · Route: '+escNx(routes||'Not reported')+'. This is a live indicative quote, not a guaranteed fill. No taker wallet was supplied and no transaction is created.</p>';
+}
+async function estimateExitImpact(fromObserver){
+ var address=activeRiskAddress,status=el('nx-exit-status'),result=el('nx-exit-result'),button=el('nx-exit-quote'),sizeText=String(el('nx-exit-size').value||'').trim(),size=Number(sizeText);
+ if(!validMintAddress(address))return false;if(!Number.isFinite(size)||size<1||size>100000){status.textContent='Enter a size between $1 and $100,000.';return false}if(exitQuoteBusy)return false;if(exitObservation.active&&!fromObserver&&(exitObservation.key!==address+'|'+sizeText)){stopExitObservation('Observation stopped because the selected token or exit size changed.');}
+ exitQuoteBusy=true;button.disabled=true;status.textContent='Fetching price and mint decimals from Jupiter…';result.innerHTML='';
+ try{
+  var priceData=await jupFetch('https://api.jup.ag/price/v3?ids='+encodeURIComponent(address)),meta=priceData&&priceData[address],price=meta&&meta.usdPrice,decimals=Number(meta&&meta.decimals);
+  if(!meta||!Number.isInteger(decimals)||decimals<0||decimals>18||!(Number(price)>0))throw new Error('Jupiter did not return reliable price and mint decimals.');
+  var amount=usdToRaw(sizeText,price,decimals),params=new URLSearchParams({inputMint:address,outputMint:JUP_USDC_MINT,amount:amount,slippageBps:'50',swapMode:'ExactIn',maxSupportedTransactionVersion:'0'}),quote=await jupFetch('https://api.jup.ag/swap/v2/order?'+params.toString());
+  if(quote&&quote.error)throw new Error(String(quote.errorMessage||quote.error));if(quote.inputMint!==address||quote.outputMint!==JUP_USDC_MINT||String(quote.inAmount)!==amount||!quote.outAmount||!Array.isArray(quote.routePlan)||!quote.routePlan.length)throw new Error('Jupiter returned no valid matching sell route for this size.');
+  if(activeRiskAddress!==address)return false;if(fromObserver&&(!exitObservation.active||exitObservation.key!==address+'|'+sizeText||String(el('nx-exit-size').value||'').trim()!==sizeText))return false;result.innerHTML=renderJupiterExit(size,decimals,amount,quote);var driftNode=el('nx-exit-drift-result'),driftKey=address+'|'+amount,now=Date.now(),outUsd=Number(quote.outUsdValue),impactValue=Number(quote.priceImpact);if(driftKey!==exitDriftKey){exitDriftKey=driftKey;exitDriftSamples=[];}if(!Number.isFinite(outUsd)||outUsd<=0||!Number.isFinite(impactValue)){driftNode.innerHTML='<p class="nx-note">Quote received, but it lacks comparable USD output or price-impact values. No drift sample recorded.</p>';}else if(exitDriftSamples.length&&now-exitDriftSamples[exitDriftSamples.length-1].at<10000){var wait=Math.ceil((10000-(now-exitDriftSamples[exitDriftSamples.length-1].at))/1000);driftNode.innerHTML='<p class="nx-note">Quote shown above, but not added to drift samples: wait '+wait+' more second(s) before the next comparable sample. A 10-second minimum avoids treating rapid duplicate requests as meaningful market drift.</p>';}else{exitDriftSamples.push({at:now,outUsd:outUsd,impact:impactValue});if(exitDriftSamples.length>20)exitDriftSamples.shift();el('nx-exit-observe-export').disabled=false;var drift=quoteDriftSummary(exitDriftSamples);driftNode.innerHTML=drift?'<h4>Quote drift · same token and sell size</h4><div class="nx-report-grid"><div class="nx-report-stat"><small>COMPARABLE SAMPLES</small><b>'+drift.samples+'</b></div><div class="nx-report-stat"><small>OUTPUT CHANGE</small><b>'+(drift.outputChangeUsd>=0?'+':'')+money(drift.outputChangeUsd)+'</b></div><div class="nx-report-stat"><small>OUTPUT CHANGE · %</small><b>'+(drift.outputChangePct>=0?'+':'')+drift.outputChangePct.toFixed(3)+'%</b></div><div class="nx-report-stat"><small>PRICE-IMPACT CHANGE</small><b>'+(drift.impactChangePp>=0?'+':'')+drift.impactChangePp.toFixed(3)+' pp</b></div></div><p class="nx-note">Baseline '+new Date(drift.firstAt).toLocaleTimeString()+' · Latest '+new Date(drift.lastAt).toLocaleTimeString()+'. Samples are indicative Jupiter quotes only; this measures quote-to-quote drift, not actual execution slippage or fill quality.</p>':'<p class="nx-note">Baseline quote recorded. Request the same token and sell size again in at least 10 seconds to measure quote drift.</p>';}status.textContent='Jupiter quote refreshed. No transaction was requested.';return true;
+ }catch(error){if(activeRiskAddress===address)status.textContent='Exit estimate unavailable: '+error.message;return false}
+ finally{exitQuoteBusy=false;button.disabled=!validMintAddress(activeRiskAddress)}
+}
+
+var geckoPoolCache=Object.create(null),lastGeckoPoolRequestAt=0;
+function poolLiquidityHtml(poolData,mint,poolAddress){
+ var data=poolData&&poolData.data,attrs=data&&data.attributes||{},rels=data&&data.relationships||{},base=rels.base_token&&rels.base_token.data&&rels.base_token.data.id||'',quote=rels.quote_token&&rels.quote_token.data&&rels.quote_token.data.id||'';
+ function containsMint(id){return String(id||'').endsWith('_'+mint)||String(id||'')===mint}
+ if(String(attrs.address||'')!==poolAddress||(!containsMint(base)&&!containsMint(quote)))throw new Error('GeckoTerminal returned a different pool or a pool that does not contain the selected mint.');
+ function n(v){return v!==null&&v!==undefined&&v!==''&&Number.isFinite(Number(v))?Number(v):null}
+ function fmt(v){return v===null?'Not reported':money(v)}
+ var volume=attrs.volume_usd||{},tx=attrs.transactions||{},h1=tx.h1||{},h24=tx.h24||{},change=attrs.price_change_percentage||{};
+ var reserve=n(attrs.reserve_in_usd),v1=n(volume.h1),v24=n(volume.h24),buyers=n(h1.buyers),sellers=n(h1.sellers),unique=n(h1.unique_traders);
+ var selectedSide=containsMint(base)?'base':'quote',selectedBalance=n(attrs[selectedSide+'_token_balance']),selectedSideUsd=n(attrs[selectedSide+'_token_liquidity_usd']),otherSide=selectedSide==='base'?'quote':'base',otherBalance=n(attrs[otherSide+'_token_balance']),otherSideUsd=n(attrs[otherSide+'_token_liquidity_usd']);
+ function amount(v){return v===null?'Not reported':v.toLocaleString(undefined,{maximumFractionDigits:8})}
+ var rows=[
+  ['Pool',attrs.name||'Not reported'],
+  ['Current pool reserve · USD',fmt(reserve)],
+  ['Selected mint pool balance',amount(selectedBalance)],
+  ['Selected mint reserve value · USD',fmt(selectedSideUsd)],
+  ['Other-side pool balance',amount(otherBalance)],
+  ['Other-side reserve value · USD',fmt(otherSideUsd)],
+  ['1H trading volume · USD',fmt(v1)],
+  ['24H trading volume · USD',fmt(v24)],
+  ['1H price change',n(change.h1)===null?'Not reported':n(change.h1).toFixed(2)+'%'],
+  ['24H price change',n(change.h24)===null?'Not reported':n(change.h24).toFixed(2)+'%'],
+  ['1H buyers / sellers',(buyers===null?'?':buyers.toLocaleString())+' / '+(sellers===null?'?':sellers.toLocaleString())],
+  ['1H unique traders',unique===null?'Not reported':unique.toLocaleString()],
+  ['24H buys / sells',(n(h24.buys)===null?'?':Number(h24.buys).toLocaleString())+' / '+(n(h24.sells)===null?'?':Number(h24.sells).toLocaleString())],
+  ['Pool first-trade date',attrs.pool_created_at||'Not reported'],
+  ['DEX',rels.dex&&rels.dex.data&&rels.dex.data.id||'Not reported']
+ ];
+ return '<div class="nx-report-section"><h4>Live pool snapshot · GeckoTerminal Public API</h4>'+rows.map(function(row){return '<div class="nx-report-row"><span>'+escNx(row[0])+'</span><b>'+escNx(String(row[1]))+'</b></div>'}).join('')+'<p class="nx-report-foot">Pool reserve and composition figures are provider-reported snapshots, refreshed separately from the Community Radar feed. Pool balances and reserve values are not a guaranteed executable sell quote; concentrated-liquidity ranges, routing, fees and price impact still matter. Retrieved '+escNx(new Date().toLocaleString())+'.</p></div>';
+}
+async function verifyPoolLiquidity(){
+ var address=activeRiskAddress,status=el('nx-liquidity-status'),result=el('nx-liquidity-result'),button=el('nx-liquidity-check');
+ if(!validMintAddress(address))return;
+ var token=tokenForAddress(address),poolAddress=token&&String(token.pairAddress||'');
+ if(!poolAddress){status.textContent='No pool address is currently available for this token in the Community Radar feed.';result.innerHTML='';return}
+ var key=address+'|'+poolAddress,cached=geckoPoolCache[key],now=Date.now();
+ if(cached&&now-cached.at<55000){try{result.innerHTML=poolLiquidityHtml(cached.data,address,poolAddress);status.textContent='Showing a cached GeckoTerminal pool response.';return}catch(e){delete geckoPoolCache[key]}}
+ var sharedLast=Number(window.__plutoGeckoLastRequestAt)||lastGeckoPoolRequestAt;
+ if(now-sharedLast<7500){status.textContent='GeckoTerminal public API cooldown active. Wait a few seconds before another uncached request.';return}
+ button.disabled=true;status.textContent='Refreshing the pool snapshot from GeckoTerminal…';result.innerHTML='';
+ try{
+  lastGeckoPoolRequestAt=Date.now();window.__plutoGeckoLastRequestAt=lastGeckoPoolRequestAt;
+  var url='https://api.geckoterminal.com/api/v2/networks/solana/pools/'+encodeURIComponent(poolAddress)+'?include=base_token,quote_token,dex&include_composition=true';
+  var controller=typeof AbortController!=='undefined'?new AbortController():null,timeout=controller?setTimeout(function(){controller.abort()},15000):null,response;
+  try{response=await fetch(url,{headers:{accept:'application/json;version=20230203'},signal:controller?controller.signal:undefined,cache:'no-store'})}finally{if(timeout!==null)clearTimeout(timeout)}
+  if(!response.ok){if(response.status===429)throw new Error('GeckoTerminal rate limit reached. Wait about one minute before retrying.');throw new Error('GeckoTerminal returned HTTP '+response.status+'.')}
+  var payload=await response.json();if(!payload||!payload.data||!payload.data.attributes)throw new Error('GeckoTerminal returned an unexpected pool response.');
+  if(activeRiskAddress!==address)return;
+  result.innerHTML=poolLiquidityHtml(payload,address,poolAddress);geckoPoolCache[key]={data:payload,at:Date.now()};status.textContent='Pool data refreshed from GeckoTerminal at '+new Date().toLocaleTimeString()+'.';
+ }catch(error){
+  if(activeRiskAddress!==address)return;
+  result.innerHTML='';status.textContent=(error.name==='AbortError'?'GeckoTerminal pool request timed out. ':'Pool verification unavailable: ')+error.message;
+ }finally{button.disabled=false}
+}
+
+async function runRiskReport(address){
+ var dlg=el('nx-risk-dialog'),status=el('nx-risk-status'),result=el('nx-risk-result'),addr=String(address||'').trim();
+ if(!validMintAddress(addr)){status.textContent='The selected string does not look like a valid Solana mint address.';return}
+ if(riskPending[addr])return;
+ if(exitObservation.active)stopExitObservation('Observation stopped because a different token was selected.');activeRiskAddress=addr;activeRiskReport=null;el('nx-exit-observe-start').disabled=false;el('nx-exit-observe-stop').disabled=true;el('nx-exit-observe-status').textContent='Observation is off. Start it manually to collect one quote per minute while this tab is visible.';
+ el('nx-risk-address').textContent=addr;
+ el('nx-authority-check').disabled=false;
+ el('nx-liquidity-check').disabled=!(tokenForAddress(addr)&&tokenForAddress(addr).pairAddress);el('nx-liquidity-status').textContent='';el('nx-liquidity-result').innerHTML='';el('nx-exit-quote').disabled=false;el('nx-exit-status').textContent='Enter an amount.';el('nx-exit-result').innerHTML='';
+ el('nx-authority-status').textContent='';
+ el('nx-authority-result').innerHTML='';
+ status.textContent='Requesting a token report from RugCheck…';
+ result.innerHTML='<div class="empty">Loading independent risk information…</div>';
+ if(dlg&&!dlg.open)dlg.showModal();
+ try{
+  var cached=riskCache[addr],report;
+  if(cached&&Date.now()-cached.at<9*60*1000){report=cached.data;status.textContent='Showing this browser’s cached report. Retrieved '+new Date(cached.at).toLocaleTimeString()+'.'}
+  else{
+   if(Date.now()-lastRiskRequestAt<3000)throw new Error('Please wait a few seconds before requesting another report.');
+   lastRiskRequestAt=Date.now();riskPending[addr]=true;
+   var controller=typeof AbortController!=='undefined'?new AbortController():null,timeout=controller?setTimeout(function(){controller.abort()},18000):null,response;
+   try{response=await fetch('https://api.rugcheck.xyz/v1/tokens/'+encodeURIComponent(addr)+'/report',controller?{headers:{accept:'application/json'},signal:controller.signal}:{headers:{accept:'application/json'}})}finally{if(timeout!==null)clearTimeout(timeout)}
+   if(!response.ok)throw new Error('RugCheck returned HTTP '+response.status);
+   report=await response.json();
+   if(!report||typeof report!=='object'||(!report.token&&!Array.isArray(report.risks)&&report.score_normalised==null))throw new Error('RugCheck returned an unexpected report format.');if(report.mint&&String(report.mint)!==addr)throw new Error('RugCheck report mint did not match the requested address.');
+   riskCache[addr]={data:report,at:Date.now()};
+   status.textContent='RugCheck report retrieved '+new Date().toLocaleTimeString()+'. The provider may have generated or cached the underlying report.';
+   record('RugCheck report retrieved: '+addr.slice(0,8),'RISK');
+  }
+  if(activeRiskAddress!==addr)return;
+  activeRiskReport=report;result.innerHTML=reportText(report);
+ }catch(error){
+  if(activeRiskAddress!==addr)return;
+  status.textContent=(error.name==='AbortError'?'RugCheck request timed out. ':'RugCheck report unavailable: ')+error.message+'. No risk score has been assumed.';
+  result.innerHTML='<div class="empty">No verified RugCheck report is available for this mint right now. Check the token on the provider website or retry later.</div>';
+  record('RugCheck report unavailable: '+addr.slice(0,8),'WARN');
+ }finally{riskPending[addr]=false}
+}
+async function verifyAuthorities(){
+ var addr=activeRiskAddress,status=el('nx-authority-status'),result=el('nx-authority-result'),button=el('nx-authority-check');
+ if(!validMintAddress(addr))return;
+ if(Date.now()-lastRpcRequestAt<1500){status.textContent='Please wait a moment before retrying the public Solana RPC.';return}
+ lastRpcRequestAt=Date.now();button.disabled=true;status.textContent='Querying Solana mainnet RPC…';result.innerHTML='';
+ try{
+  var controller=typeof AbortController!=='undefined'?new AbortController():null,timeout=controller?setTimeout(function(){controller.abort()},15000):null,response;
+  try{response=await fetch('https://api.mainnet.solana.com',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'getAccountInfo',params:[addr,{encoding:'jsonParsed',commitment:'finalized'}]}),signal:controller?controller.signal:undefined})}finally{if(timeout!==null)clearTimeout(timeout)}
+  if(activeRiskAddress!==addr)return;
+  if(!response.ok)throw new Error('Solana RPC returned HTTP '+response.status);
+  var payload=await response.json();if(payload.error)throw new Error(payload.error.message||'RPC error');
+  var value=payload.result&&payload.result.value;if(!value)throw new Error('The supplied address is not an existing account on Solana mainnet.');
+  var parsed=value.data&&value.data.parsed,info=parsed&&parsed.info;
+  if(!info||parsed.type!=='mint')throw new Error('The account was found, but the RPC did not return parsed mint-account data. It may not be a supported token mint.');
+  var mint=Object.prototype.hasOwnProperty.call(info,'mintAuthority')?{known:true,value:info.mintAuthority}:{known:false},freeze=Object.prototype.hasOwnProperty.call(info,'freezeAuthority')?{known:true,value:info.freezeAuthority}:{known:false};
+  var reportMint=activeRiskReport&&activeRiskReport.token?authorityValue(activeRiskReport.token,'mintAuthority'):{known:false},reportFreeze=activeRiskReport&&activeRiskReport.token?authorityValue(activeRiskReport.token,'freezeAuthority'):{known:false};
+  function agree(a,b){return a.known&&b.known&&String(a.value)===String(b.value)}
+  var compare=(reportMint.known&&reportFreeze.known)?'<div class="nx-report-row"><span>RugCheck vs RPC comparison</span><b class="'+(agree(mint,reportMint)&&agree(freeze,reportFreeze)?'nx-authority-ok':'nx-authority-warn')+'">'+(agree(mint,reportMint)&&agree(freeze,reportFreeze)?'Both authority fields match':'One or more fields differ')+'</b></div>':'';
+  var rpcSlot=payload.result&&payload.result.context&&payload.result.context.slot;
+  result.innerHTML='<div class="nx-report-section"><h4>Independent Solana RPC result · finalized commitment</h4><div class="nx-report-row"><span>Mint authority</span><b>'+showAuthority(mint)+'</b></div><div class="nx-report-row"><span>Freeze authority</span><b>'+showAuthority(freeze)+'</b></div><div class="nx-report-row"><span>Token program owner</span><b>'+escNx(value.owner||'Not reported')+'</b></div><div class="nx-report-row"><span>Mint supply (raw base units)</span><b>'+escNx(info.supply==null?'Not reported':String(info.supply))+'</b></div><div class="nx-report-row"><span>Decimals</span><b>'+escNx(info.decimals==null?'Not reported':info.decimals)+'</b></div><div class="nx-report-row"><span>RPC context slot</span><b>'+escNx(rpcSlot==null?'Not reported':rpcSlot)+'</b></div>'+compare+'<p class="nx-report-foot">Supply is shown in raw base units; decimals are displayed separately. <a href="https://solana.com/docs/rpc/http/getaccountinfo" target="_blank" rel="noreferrer">Solana getAccountInfo documentation ↗</a></p></div>';
+  status.textContent='Read-only RPC check completed '+new Date().toLocaleTimeString()+'. No transaction was submitted.';
+  record('Independent mint authority check completed: '+addr.slice(0,8),'RISK');
+ }catch(error){
+  if(activeRiskAddress!==addr)return;
+  status.textContent='Independent RPC check unavailable: '+error.message+'. RugCheck and RPC sources remain separate.';
+  result.innerHTML='<p class="nx-note">Could not independently verify the authority fields. This may be a temporary RPC or browser cross-origin limitation. Do not treat unavailable data as revoked authority.</p>';
+  record('Solana RPC authority check unavailable: '+addr.slice(0,8),'WARN');
+ }finally{button.disabled=false}
+}
+if(el('nx-risk-close'))el('nx-risk-close').addEventListener('click',function(){stopExitObservation('Observation stopped because the research panel was closed.');el('nx-risk-dialog').close()});
+el('nx-risk-dialog').addEventListener('close',function(){if(exitObservation.active)stopExitObservation('Observation stopped because the research panel was closed.');});
+if(el('nx-authority-check'))el('nx-authority-check').addEventListener('click',verifyAuthorities);
+el('nx-liquidity-check').addEventListener('click',verifyPoolLiquidity);
+el('nx-exit-quote').addEventListener('click',estimateExitImpact);
+el('nx-exit-observe-start').addEventListener('click',startExitObservation);
+el('nx-exit-observe-stop').addEventListener('click',function(){stopExitObservation('Observation stopped manually.');});
+el('nx-exit-observe-export').addEventListener('click',exportExitObservation);
+
+function renderAll(){renderQuality();renderResearch();renderEvents()}
+function keepLiveTokens(){
+ var now=Date.now(),active={};
+ liveCache=liveCache.filter(function(t){return now-t._nexusLiveAt<30*60*1000});
+ liveCache.forEach(function(t){active[t.address]=t});
+ Object.keys(liveOriginals).forEach(function(address){
+  if(!active[address]){
+   var oldIndex=tokens.findIndex(function(x){return x.address===address});
+   if(oldIndex>=0)tokens[oldIndex]=liveOriginals[address];
+   delete liveOriginals[address];
+  }
+ });
+ tokens=tokens.filter(function(t){return !t._nexusOnly||!!active[t.address]});
+ liveCache.forEach(function(t){
+  var i=tokens.findIndex(function(x){return x.address===t.address});
+  if(i<0){var copy=Object.assign({},t);copy._nexusOnly=true;tokens.push(copy)}
+  else{
+   if(!tokens[i]._nexusOnly&&!liveOriginals[t.address])liveOriginals[t.address]=Object.assign({},tokens[i]);
+   Object.assign(tokens[i],t);
+  }
+ });
+ if(el('count'))el('count').textContent=uniqueTokens(tokens).length.toLocaleString();
+ if(typeof renderFeed==='function')renderFeed();
+}
+async function searchLive(){
+ var input=el('nx-live-query'),btn=el('nx-live-search'),status=el('nx-live-status'),output=el('nx-live-results'),query=input?input.value.trim():'';
+ if(!query){if(status)status.textContent='Enter a token name, ticker or contract address.';return}
+ if(Date.now()-lastLiveSearchAt<3000){if(status)status.textContent='Please wait a few seconds before running another DexScreener search.';return}
+ lastLiveSearchAt=Date.now();
+ btn.disabled=true;btn.textContent='Searching…';if(status)status.textContent='Querying the public DexScreener search endpoint…';if(output)output.innerHTML='';
+ try{
+  var controller=typeof AbortController!=='undefined'?new AbortController():null,timeout=controller?setTimeout(function(){controller.abort()},15000):null,response;try{response=await fetch('https://api.dexscreener.com/latest/dex/search?q='+encodeURIComponent(query),controller?{headers:{accept:'application/json'},signal:controller.signal}:{headers:{accept:'application/json'}})}finally{if(timeout!==null)clearTimeout(timeout)};
+  if(!response.ok)throw new Error('DexScreener returned HTTP '+response.status);
+  var data=await response.json(),pairs=Array.isArray(data.pairs)?data.pairs:[],byAddress={};
+  pairs.filter(function(p){return p&&p.chainId==='solana'&&p.baseToken&&p.baseToken.address}).forEach(function(p){
+   var addr=p.baseToken.address,existing=byAddress[addr];
+   if(existing&&n(existing.liquidity)>=n(p.liquidity&&p.liquidity.usd))return;
+   byAddress[addr]={address:addr,name:p.baseToken.name||p.baseToken.symbol||'Unknown',symbol:p.baseToken.symbol||'',icon:p.info&&p.info.imageUrl||'',priceUsd:n(p.priceUsd),liquidity:n(p.liquidity&&p.liquidity.usd),volumeH1:n(p.volume&&p.volume.h1),volume:n(p.volume&&p.volume.h24),priceChangeH1:n(p.priceChange&&p.priceChange.h1),pairCreatedAt:n(p.pairCreatedAt),pairAddress:p.pairAddress||'',_nexusDexId:p.dexId||'DexScreener',_nexusLive:true,_nexusLiveAt:Date.now()};
+  });
+  var found=Object.keys(byAddress).map(function(k){return byAddress[k]}).sort(function(a,b){return b.volumeH1-a.volumeH1}).slice(0,20);
+  if(!found.length){if(status)status.textContent='No Solana pairs were returned for that query. The discovery snapshot was not changed.';if(output)output.innerHTML='<div class="empty">No Solana results from this search.</div>';return}
+  found.forEach(function(t){var cached=liveCache.findIndex(function(x){return x.address===t.address});if(cached>=0)liveCache[cached]=t;else liveCache.push(t)});
+  if(status)status.textContent='Found '+found.length+' Solana token(s). Selected best-liquidity pair per token. These are live lookup results, separate from the published discovery snapshot.';
+  if(output)output.innerHTML=found.map(function(t){return '<article class="nx-live-result"><div class="nx-live-result-main"><b>'+escNx(t.name)+' ('+escNx(t.symbol)+')</b><small>'+escNx(t._nexusDexId)+' · '+escNx(money(t.priceUsd))+' · Liq '+escNx(short(t.liquidity))+' · 1H vol '+escNx(short(t.volumeH1))+'</small></div><button type="button" data-nx-live-add="'+escNx(t.address)+'">Paper test</button></article>'}).join('');
+  output.querySelectorAll('[data-nx-live-add]').forEach(function(b){b.onclick=function(){window.openPosition(b.getAttribute('data-nx-live-add'))}});
+  keepLiveTokens();renderAll();record('NEXUS live lookup: '+found.length+' Solana result(s)','DATA');
+ }catch(error){if(status)status.textContent='Live lookup failed: '+error.message+'. No data was fabricated.';if(output)output.innerHTML='<div class="empty">DexScreener search is unavailable. Try again later.</div>';record('NEXUS live lookup failed','WARN')}
+ finally{btn.disabled=false;btn.textContent='Search DexScreener'}
+}
+readSettings();readEvents();loadXCommunityRoster();
+if(el('nx-max-pct'))el('nx-max-pct').value=settings.maxPositionPct;
+if(el('nx-max-open'))el('nx-max-open').value=settings.maxOpenPositions;
+['nx-max-pct','nx-max-open'].forEach(function(id){if(el(id))el(id).addEventListener('change',function(){var pct=Math.min(10,Math.max(.1,n(el('nx-max-pct').value)||1)),max=Math.min(20,Math.max(1,Math.floor(n(el('nx-max-open').value)||5)));settings={maxPositionPct:pct,maxOpenPositions:max};el('nx-max-pct').value=pct;el('nx-max-open').value=max;try{localStorage.setItem(settingsKey,JSON.stringify(settings))}catch(_){};record('Paper risk limits updated','RISK')})});
+['nx-strategy','nx-sort','nx-filter'].forEach(function(id){if(el(id))el(id).addEventListener(id==='nx-filter'?'input':'change',renderResearch)});
+if(el('nx-live-search'))el('nx-live-search').addEventListener('click',searchLive);
+if(el('nx-live-query'))el('nx-live-query').addEventListener('keydown',function(e){if(e.key==='Enter')searchLive()});
+var autoRefreshTimer=setInterval(function(){if(document.hidden)return;if(typeof window.refresh==='function')window.refresh();loadXCommunityRoster()},60000);
+var originalRefresh=window.refresh;
+if(typeof originalRefresh==='function'){
+ window.refresh=async function(){var refreshed=await originalRefresh();if(refreshed===true)liveOriginals={};keepLiveTokens();renderAll();var current=String(lastUpdated||'');if(current&&current!==lastSnapshotLogged){lastSnapshotLogged=current;record('Community Radar snapshot refreshed','DATA')}return refreshed};
+ if(el('refresh'))el('refresh').onclick=window.refresh;
+}
+var originalOpen=window.openPosition;
+if(typeof originalOpen==='function'){
+ window.openPosition=function(address){
+  var t=tokenForAddress(address),liveRecent=t&&t._nexusLiveAt&&Date.now()-t._nexusLiveAt<10*60*1000,stamp=Date.parse(lastUpdated||''),stale=!Number.isFinite(stamp)||Date.now()-stamp>30*60*1000;
+  if(stale&&!liveRecent){alert('Paper entry blocked: the Community Radar snapshot is stale or has no valid timestamp. Refresh the feed or run a NEXUS live lookup first.');return}
+  var pct=Math.min(10,Math.max(.1,n(el('nx-max-pct')&&el('nx-max-pct').value)||settings.maxPositionPct)),max=Math.min(20,Math.max(1,Math.floor(n(el('nx-max-open')&&el('nx-max-open').value)||settings.maxOpenPositions))),size=n(el('size')&&el('size').value),cap=n(book.initial||10000)*pct/100;
+  if(size>cap){alert('Paper entry blocked by NEXUS risk limit. Maximum position size is '+money(cap)+' ('+pct+'% of starting virtual balance).');return}
+  if(book.positions.length>=max){alert('Paper entry blocked: maximum open paper positions ('+max+') reached. Close a position before adding another.');return}
+  if(book.positions.some(function(p){return p.address===address})){alert('A paper position for this token is already open.');return}
+  var cachedRisk=riskCache[address];
+  if(cachedRisk&&Date.now()-cachedRisk.at<9*60*1000){
+   var report=cachedRisk.data||{},reportedRisks=Array.isArray(report.risks)?report.risks.filter(Boolean):[],hasNormalized=report.score_normalised!==null&&report.score_normalised!==undefined&&report.score_normalised!==''&&Number.isFinite(Number(report.score_normalised)),normalized=hasNormalized?Number(report.score_normalised):null,reviewThresholdReached=hasNormalized&&normalized>=40;
+   if(reportedRisks.length||reviewThresholdReached){
+    var reasons=reportedRisks.slice(0,3).map(function(r){return r.name||'Reported risk'}).join(', ');
+    var warning='Recent RugCheck report: '+reportedRisks.length+' risk item(s)'+(hasNormalized?', normalized score '+normalized+'/100':'')+(reasons?'. '+reasons:'')+(reviewThresholdReached?'. PLUTO local review prompt triggered at 40+; this is not a RugCheck risk category.':'')+'. Continue with a PAPER-ONLY test?';
+    if(!confirm(warning))return;
+   }
+  }
+  var before=book.positions.length;var result=originalOpen(address);if(book.positions.length>before)record('Paper position opened: '+(t&&t.symbol||address.slice(0,8)),'PAPER');return result;
+ };
+}
+var originalClose=window.closePosition;
+if(typeof originalClose==='function'){
+ window.closePosition=function(id){var p=book.positions.find(function(x){return String(x.id)===String(id)}),before=book.positions.length,result=originalClose(id);if(p&&book.positions.length<before)record('Paper position closed: '+(p.symbol||p.address.slice(0,8)),'PAPER');return result};
+}
+var updateCount=0;
+var timer=setInterval(function(){if(document.hidden)return;renderAll();updateCount++;if(lastUpdated&&String(lastUpdated)!==lastSnapshotLogged){lastSnapshotLogged=String(lastUpdated);record('Community Radar snapshot loaded','DATA')}if(updateCount>1000)clearInterval(timer)},3000);
+renderAll();
+})();
+
+
+
+
+
+
+
+
+
+
+</script><script>
+
+(function(){
+'use strict';
+var $bt=function(id){return document.getElementById(id)};
+var cache=Object.create(null),lastRequestAt=0,lastResult=null;
+var endpoint='https://api.geckoterminal.com/api/v2/networks/solana/pools/';
+function setStatus(message,kind){var node=$bt('bt-status');if(!node)return;node.textContent=message;node.className='bt-status'+(kind?' '+kind:'')}
+function tokenList(){return typeof uniqueTokens==='function'?uniqueTokens(tokens):tokens.filter(function(t){return t&&t.address})}
+function populateTokenOptions(){
+ var select=$bt('bt-token-select');if(!select)return;
+ var rows=tokenList().filter(function(t){return t&&t.address&&t.pairAddress}).slice(0,500),current=select.value;
+ var html='<option value="">Choose a token with a known pool</option>';
+ rows.forEach(function(t){html+='<option value="'+escapeHtml(t.address)+'">'+escapeHtml((t.symbol||'TOKEN')+' — '+(t.name||'Unknown')+' · Liq '+(Number(t.liquidity||0).toLocaleString()))+'</option>'});
+ select.innerHTML=html;
+ if(current&&rows.some(function(t){return t.address===current}))select.value=current;
+}
+function escapeHtml(value){return String(value==null?'':value).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function selectedToken(){var address=$bt('bt-token-address').value.trim();return tokenList().find(function(t){return t.address===address})||null}
+function syncToken(){
+ var address=$bt('bt-token-select').value;if(!address)return;
+ var token=tokenList().find(function(t){return t.address===address});if(!token)return;
+ $bt('bt-token-address').value=token.address;
+ $bt('bt-pool-address').value=token.pairAddress||'';
+}
+function sma(values,index,period){if(index+1<period)return NaN;var sum=0;for(var i=index-period+1;i<=index;i++)sum+=values[i];return sum/period}
+function parseCandles(payload,mint){
+ var rows=payload&&payload.data&&payload.data.attributes&&payload.data.attributes.ohlcv_list;
+ if(!Array.isArray(rows))throw new Error('GeckoTerminal did not return an OHLCV candle list.');
+ var meta=payload.meta||{},base=meta.base||{},quote=meta.quote||{};
+ if(base.address!==mint&&quote.address!==mint)throw new Error('The selected token mint is not the base or quote token returned for this pool. Check the pool address.');
+ var seen=Object.create(null),clean=[];
+ rows.forEach(function(row){
+  if(!Array.isArray(row)||row.length<6)return;
+  var candle={time:Number(row[0]),open:Number(row[1]),high:Number(row[2]),low:Number(row[3]),close:Number(row[4]),volume:Number(row[5])};
+  if(!Number.isFinite(candle.time)||candle.time<=0||!Number.isFinite(candle.open)||!Number.isFinite(candle.high)||!Number.isFinite(candle.low)||!Number.isFinite(candle.close)||!Number.isFinite(candle.volume))return;
+  if(candle.open<=0||candle.high<=0||candle.low<=0||candle.close<=0||candle.volume<0||candle.high<candle.low||candle.high<Math.max(candle.open,candle.close)||candle.low>Math.min(candle.open,candle.close))return;
+  var key=String(candle.time);if(seen[key])return;seen[key]=true;clean.push(candle);
+ });
+ clean.sort(function(a,b){return a.time-b.time});
+ return {candles:clean,meta:{base:base,quote:quote}};
+}
+function simulate(candles,assumptions,size){
+ var closes=candles.map(function(c){return c.close}),actions=Object.create(null),signalPosition=false,fast=9,slow=21;
+ for(var i=slow;i<candles.length-1;i++){
+  var prevFast=sma(closes,i-1,fast),prevSlow=sma(closes,i-1,slow),nowFast=sma(closes,i,fast),nowSlow=sma(closes,i,slow);
+  if(!Number.isFinite(prevFast)||!Number.isFinite(prevSlow)||!Number.isFinite(nowFast)||!Number.isFinite(nowSlow))continue;
+  if(!signalPosition&&prevFast<=prevSlow&&nowFast>nowSlow){actions[i+1]={type:'buy',signalIndex:i};signalPosition=true}
+  else if(signalPosition&&prevFast>=prevSlow&&nowFast<nowSlow){actions[i+1]={type:'sell',signalIndex:i};signalPosition=false}
+ }
+ var initial=Number(book.initial)||10000,cash=initial,position=null,trades=[],equity=[],totalFees=0,totalNetwork=0,peak=initial,maxDrawdown=0;
+ function sell(atPrice,index,reason){
+  if(!position)return;
+  var exitFill=atPrice*(1-assumptions.slippageRate),gross=position.quantity*exitFill,sellFee=gross*assumptions.feeRate,net=gross-sellFee-assumptions.networkCostUsd;
+  cash+=net;var pnl=net-position.cashCost;
+  trades.push({entryTime:position.entryTime,exitTime:candles[index].time,entryPrice:position.entryPrice,exitPrice:exitFill,quantity:position.quantity,notional:position.notional,cashCost:position.cashCost,buyFee:position.buyFee,sellFee:sellFee,networkFee:position.buyNetworkFee+assumptions.networkCostUsd,totalCosts:position.buyFee+sellFee+position.buyNetworkFee+assumptions.networkCostUsd,grossExitProceeds:gross,netExitProceeds:net,pnl:pnl,returnPct:position.cashCost?pnl/position.cashCost*100:0,entryIndex:position.entryIndex,signalIndex:position.signalIndex,exitIndex:index,exitReason:reason});
+  totalFees+=position.buyFee+sellFee;totalNetwork+=position.buyNetworkFee+assumptions.networkCostUsd;position=null;
+ }
+ for(var j=0;j<candles.length;j++){
+  var action=actions[j],bar=candles[j];
+  if(action&&action.type==='buy'&&!position){
+   var fill=bar.open*(1+assumptions.slippageRate),buyFee=size*assumptions.feeRate,buyNetwork=assumptions.networkCostUsd,cost=size+buyFee+buyNetwork;
+   if(cash>=cost){cash-=cost;position={entryTime:bar.time,entryPrice:fill,quantity:size/fill,notional:size,cashCost:cost,buyFee:buyFee,buyNetworkFee:buyNetwork,entryIndex:j,signalIndex:action.signalIndex}}
+  }else if(action&&action.type==='sell'&&position)sell(bar.open,j,'SMA cross-under');
+  var liquidation=position?(position.quantity*bar.close*(1-assumptions.slippageRate)*(1-assumptions.feeRate)-assumptions.networkCostUsd):0;
+  var value=cash+liquidation;equity.push({time:bar.time,value:value});if(value>peak)peak=value;var dd=peak>0?(peak-value)/peak:0;if(dd>maxDrawdown)maxDrawdown=dd;
+ }
+ if(position)sell(candles[candles.length-1].close,candles.length-1,'End of data');
+ var pnl=trades.reduce(function(sum,t){return sum+t.pnl},0),wins=trades.filter(function(t){return t.pnl>0}),losses=trades.filter(function(t){return t.pnl<0}),grossWins=wins.reduce(function(sum,t){return sum+t.pnl},0),grossLosses=Math.abs(losses.reduce(function(sum,t){return sum+t.pnl},0));
+ var first=candles[0],last=candles[candles.length-1],buyFill=first.open*(1+assumptions.slippageRate),buyFee=size*assumptions.feeRate,buyCost=size+buyFee+assumptions.networkCostUsd,benchmarkProceeds=(size/buyFill)*last.close*(1-assumptions.slippageRate)*(1-assumptions.feeRate)-assumptions.networkCostUsd,benchmarkPnl=benchmarkProceeds-buyCost;
+ return {trades:trades,equity:equity,netPnl:pnl,winRate:trades.length?wins.length/trades.length*100:0,profitFactor:grossLosses?grossWins/grossLosses:null,maxDrawdown:maxDrawdown*100,benchmarkPnl:benchmarkPnl,totalCosts:totalFees+totalNetwork,feeCosts:totalFees,networkCosts:totalNetwork,firstTime:first.time,lastTime:last.time,initialBalance:initial,stake:size};
+}
+function chart(candles,trades){
+ var svg=$bt('bt-price-chart'),values=candles.map(function(c){return c.close}),min=Math.min.apply(null,values),max=Math.max.apply(null,values),span=max-min||1;
+ function point(index){return {x:(index/(candles.length-1))*870+15,y:195-((candles[index].close-min)/span)*165}}
+ var poly=values.map(function(v,i){var p=point(i);return p.x.toFixed(1)+','+p.y.toFixed(1)}).join(' ');
+ var marks=trades.map(function(t){var a=point(t.entryIndex),b=point(t.exitIndex);return '<circle cx="'+a.x.toFixed(1)+'" cy="'+a.y.toFixed(1)+'" r="5" fill="#53d6a0"><title>Entry '+escapeHtml(new Date(t.entryTime*1000).toISOString())+'</title></circle><circle cx="'+b.x.toFixed(1)+'" cy="'+b.y.toFixed(1)+'" r="5" fill="#ff7d88"><title>Exit '+escapeHtml(new Date(t.exitTime*1000).toISOString())+'</title></circle>'}).join('');
+ svg.innerHTML='<line x1="15" y1="195" x2="885" y2="195" stroke="#51466c" stroke-width="1"/><polyline points="'+poly+'" fill="none" stroke="#c5a5ff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>'+marks+'<text x="15" y="16" fill="#aaa0c4" font-size="11">'+escapeHtml(min.toPrecision(5))+'</text><text x="885" y="16" text-anchor="end" fill="#aaa0c4" font-size="11">'+escapeHtml(max.toPrecision(5))+'</text><text x="15" y="222" fill="#aaa0c4" font-size="10">'+escapeHtml(new Date(candles[0].time*1000).toISOString().slice(0,10))+'</text><text x="885" y="222" text-anchor="end" fill="#aaa0c4" font-size="10">'+escapeHtml(new Date(candles[candles.length-1].time*1000).toISOString().slice(0,10))+'</text>';
+}
+function renderResult(candles,parsed,result,timeLabel,pool){
+ lastResult={candles:candles,parsed:parsed,result:result,pool:pool,timeLabel:timeLabel,mint:$bt('bt-token-address').value};window.plutoBacktestLastRun=lastResult;$bt('bt-export').disabled=!result.trades.length;
+ $bt('bt-result').hidden=false;
+ $bt('bt-candle-count').textContent=candles.length.toLocaleString();
+ $bt('bt-trade-count').textContent=result.trades.length.toLocaleString();
+ $bt('bt-strategy-pnl').textContent=(result.netPnl>=0?'+':'')+money(result.netPnl);
+ $bt('bt-strategy-pnl').style.color=result.netPnl>=0?'#53d6a0':'#ff7d88';
+ $bt('bt-win-rate').textContent=result.winRate.toFixed(1)+'%';
+ $bt('bt-max-dd').textContent=result.maxDrawdown.toFixed(2)+'%';
+ $bt('bt-profit-factor').textContent=result.profitFactor===null?'—':result.profitFactor.toFixed(2);
+ $bt('bt-benchmark-pnl').textContent=(result.benchmarkPnl>=0?'+':'')+money(result.benchmarkPnl);
+ $bt('bt-costs').textContent=money(result.totalCosts);
+ $bt('bt-market').textContent=(parsed.meta.base.symbol||'Base')+'/'+(parsed.meta.quote.symbol||'Quote');
+ $bt('bt-window').textContent=new Date(result.firstTime*1000).toISOString().slice(0,10)+' → '+new Date(result.lastTime*1000).toISOString().slice(0,10);
+ chart(candles,result.trades);
+ var list=result.trades.slice(-10).reverse();
+ $bt('bt-trade-list').innerHTML=list.length?list.map(function(t){return '<div class="bt-trade"><div><b>'+escapeHtml(new Date(t.entryTime*1000).toLocaleString())+'</b><small>Entry '+escapeHtml(t.entryPrice.toPrecision(7))+' · Exit '+escapeHtml(t.exitPrice.toPrecision(7))+'</small></div><div><b>'+escapeHtml(new Date(t.exitTime*1000).toLocaleString())+'</b><small>'+escapeHtml(t.exitReason)+'</small></div><div><small>Costs '+money(t.totalCosts)+'</small><small>Return '+t.returnPct.toFixed(2)+'%</small></div><strong style="color:'+(t.pnl>=0?'#53d6a0':'#ff7d88')+'">'+(t.pnl>=0?'+':'')+money(t.pnl)+'</strong></div>'}).join(''):'<div class="empty">No complete 9/21 crossover trades occurred in this candle window.</div>';
+ setStatus('Loaded '+candles.length+' validated candles from GeckoTerminal. '+timeLabel+'. One-way simulated execution is not used; entry and exit costs are charged on both sides.','good');
+}
+async function runBacktest(){
+ lastResult=null;window.plutoBacktestLastRun=null;$bt('bt-result').hidden=true;$bt('bt-export').disabled=true;
+ populateTokenOptions();
+ var mint=$bt('bt-token-address').value.trim(),pool=$bt('bt-pool-address').value.trim(),frame=$bt('bt-timeframe').value.split('|'),timeframe=frame[0],aggregate=Number(frame[1]),limit=Number($bt('bt-limit').value),size=Number($bt('bt-size').value);
+ if(!mint||!pool){setStatus('Select a token with a pool address or enter both addresses manually.','warn');return}
+ if(!Number.isFinite(size)||size<=0||size>1000){setStatus('Paper test size must be between $1 and $1,000.','warn');return}
+ var assumptions;try{assumptions=currentAssumptions()}catch(error){setStatus(error.message,'warn');return}
+ if(timeframe==='day')limit=Math.min(limit,180);
+ var key=[mint,pool,timeframe,aggregate,limit].join('|'),payload=null,now=Date.now(),cached=cache[key];
+ if(cached&&now-cached.at<60000)payload=cached.payload;
+ var sharedLast=Number(window.__plutoGeckoLastRequestAt)||lastRequestAt;if(!payload&&now-sharedLast<7500){setStatus('Public GeckoTerminal access is limited to about 10 calls per minute. Please wait before another uncached request.','warn');return}
+ var button=$bt('bt-run');button.disabled=true;button.textContent='Loading candles…';
+ try{
+  if(!payload){
+   lastRequestAt=Date.now();window.__plutoGeckoLastRequestAt=lastRequestAt;
+   var url=endpoint+encodeURIComponent(pool)+'/ohlcv/'+timeframe+'?'+new URLSearchParams({aggregate:String(aggregate),limit:String(limit),currency:'usd',token:mint,include_empty_intervals:'true'}).toString();
+   var controller=typeof AbortController!=='undefined'?new AbortController():null,timeout=controller?setTimeout(function(){controller.abort()},18000):null,response;
+   try{response=await fetch(url,{headers:{accept:'application/json;version=20230203'},signal:controller?controller.signal:undefined,cache:'no-store'})}finally{if(timeout!==null)clearTimeout(timeout)}
+   if(!response.ok){if(response.status===429)throw new Error('GeckoTerminal rate limit reached. Wait about one minute before retrying.');throw new Error('GeckoTerminal HTTP '+response.status+'. Confirm the pool is indexed, then check the pool address.')}
+   payload=await response.json();cache[key]={payload:payload,at:Date.now()};
+  }
+  var parsed=parseCandles(payload,mint),candles=parsed.candles;
+  if(candles.length<30)throw new Error('Only '+candles.length+' valid candles were returned. At least 30 are needed for the 9/21 crossover. Try another pool or a longer timeframe.');
+  var result=simulate(candles,assumptions,size),metaLabel=(parsed.meta.base.name||parsed.meta.base.symbol||'Base')+' / '+(parsed.meta.quote.name||parsed.meta.quote.symbol||'Quote'),timeLabel=metaLabel+' · '+timeframe+' × '+aggregate+' · pool '+pool.slice(0,7)+'…'+pool.slice(-5);
+  renderResult(candles,parsed,result,timeLabel,pool);
+ }catch(error){lastResult=null;window.plutoBacktestLastRun=null;$bt('bt-result').hidden=true;$bt('bt-export').disabled=true;setStatus('Historical replay unavailable: '+(error&&error.message||'Unknown error')+'. No candles or performance figures were fabricated.','warn')}
+ finally{button.disabled=false;button.textContent='Fetch candles & run replay'}
+}
+function exportBacktestTrades(){
+ if(!lastResult||!lastResult.result.trades.length){setStatus('There are no completed backtest trades to export yet.','warn');return}
+ var columns=['mint_address','pool_address','timeframe','entry_time_utc','exit_time_utc','entry_price_usd','exit_price_usd','token_quantity','notional_usd','entry_cash_cost_usd','buy_fee_usd','sell_fee_usd','network_cost_total_usd','total_costs_usd','gross_exit_proceeds_usd','net_exit_proceeds_usd','net_pnl_usd','return_pct','signal_candle_index','entry_candle_index','exit_candle_index','exit_reason'];
+ function cell(value){var text=String(value==null?'':value);if(['=','+','-','@','\t','\r'].indexOf(text.charAt(0))>=0)text="'"+text;return '"'+text.replace(/"/g,'""')+'"'}
+ var rows=lastResult.result.trades.map(function(t){return [lastResult.mint,lastResult.pool,lastResult.timeLabel,new Date(t.entryTime*1000).toISOString(),new Date(t.exitTime*1000).toISOString(),t.entryPrice,t.exitPrice,t.quantity,t.notional,t.cashCost,t.buyFee,t.sellFee,t.networkFee,t.totalCosts,t.grossExitProceeds,t.netExitProceeds,t.pnl,t.returnPct,t.signalIndex,t.entryIndex,t.exitIndex,t.exitReason].map(cell).join(',')});
+ var csv=[columns.join(',')].concat(rows).join(String.fromCharCode(10)),blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),anchor=document.createElement('a');
+ anchor.href=url;anchor.download='pluto-ai-backtest-trades.csv';document.body.appendChild(anchor);anchor.click();anchor.remove();setTimeout(function(){URL.revokeObjectURL(url)},1000);
+}
+function clearResults(){lastResult=null;window.plutoBacktestLastRun=null;$bt('bt-export').disabled=true;$bt('bt-result').hidden=true;$bt('bt-price-chart').innerHTML='';$bt('bt-trade-list').innerHTML='';setStatus('Results cleared. No request was sent.')}
+$bt('bt-token-select').addEventListener('change',syncToken);
+$bt('bt-token-select').addEventListener('focus',populateTokenOptions);
+$bt('bt-run').addEventListener('click',runBacktest);
+$bt('bt-export').addEventListener('click',exportBacktestTrades);
+$bt('bt-clear').addEventListener('click',clearResults);
+populateTokenOptions();
+var savedRefresh=window.refresh;
+if(typeof savedRefresh==='function'){window.refresh=async function(){var result=await savedRefresh();populateTokenOptions();return result};if($bt('refresh'))$bt('refresh').onclick=window.refresh}
+})();
+
+</script>
+</body></html>

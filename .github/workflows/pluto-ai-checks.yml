@@ -1,0 +1,46 @@
+name: PLUTO AI validation\n# CI includes browser tests and background Worker safety checks.
+
+on:
+  push:
+    branches: [feature/pluto-ai-paper-trading]
+    paths:
+      - "pluto-ai.html"
+      - "cloudflare/**"
+      - "scripts/check-pluto-background.mjs"
+      - ".github/workflows/pluto-ai-checks.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "pluto-ai.html"
+      - "index.html"
+      - "PLUTO-AI-ROADMAP.md"
+      - "scripts/check-pluto-ai.mjs"
+      - "scripts/test-pluto-ai-runtime.mjs"
+      - "cloudflare/pluto-ai-worker.js"
+      - "cloudflare/pluto-ai-schema.sql"
+      - "cloudflare/wrangler-pluto-ai.toml"
+      - "cloudflare/PLUTO-AI-BACKGROUND-SETUP.md"
+      - "scripts/check-pluto-background.mjs"
+      - ".github/workflows/pluto-ai-checks.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate PLUTO AI paper-only workspace
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Run static and safety checks
+        run: node scripts/check-pluto-ai.mjs
+      - name: Run browser-runtime behaviour tests
+        run: node scripts/test-pluto-ai-runtime.mjs
+      - name: Validate background worker safety and configuration
+        run: node scripts/check-pluto-background.mjs

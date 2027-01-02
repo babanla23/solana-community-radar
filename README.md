@@ -63,3 +63,10 @@ The GitHub Actions workflow searches public X Communities using Solana ecosystem
 - The discovery input includes DexScreener, GeckoTerminal and DexPaprika feeds plus pair enrichment and keyword searches. It is broader than DexScreener alone, but it is still not a complete index of every Solana token or X account.
 
 Latest X Community lookup data is published in `community-data.json`. The workflow runs on relevant discovery/enrichment updates and can also be started manually; every run remains subject to the configured spend cap.
+
+
+## PLUTO AI background service (setup required)
+
+A separate Cloudflare Worker and D1 schema are being prepared for authenticated, scheduled quote observation. Once deployed and connected, quote observation can continue while the dashboard is closed and your computer is asleep. It is not yet an automated trading bot: the first background milestone is quote-only research, with no wallet, signer, transaction, or real-money execution.
+
+See [the background service setup and security guide](cloudflare/PLUTO-AI-BACKGROUND-SETUP.md). The Worker is not active until its D1 database, Cloudflare Access policy, Jupiter API key secret, and deployment are configured. The current browser observer still pauses when the tab is hidden.

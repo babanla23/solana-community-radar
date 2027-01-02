@@ -1,0 +1,32 @@
+import fs from "node:fs";
+import assert from "node:assert/strict";
+
+const worker = fs.readFileSync("cloudflare/pluto-ai-worker.js", "utf8");
+const schema = fs.readFileSync("cloudflare/pluto-ai-schema.sql", "utf8");
+const config = fs.readFileSync("cloudflare/wrangler-pluto-ai.toml", "utf8");
+const guide = fs.readFileSync("cloudflare/PLUTO-AI-BACKGROUND-SETUP.md", "utf8");
+
+assert.match(worker, /async scheduled\(_event, env, ctx\)/, "Cloudflare scheduled handler must exist");
+assert.match(worker, /ctx\.waitUntil\(scheduledHandler\(env\)\)/, "Cron work must be attached to waitUntil");
+assert.match(worker, /Cf-Access-Jwt-Assertion/, "Owner endpoints must validate Cloudflare Access JWT");
+assert.match(worker, /RSASSA-PKCS1-v1_5/, "Access JWT signature must be verified");
+assert.match(worker, /ACCESS_AUD/, "Access audience must be checked");
+assert.match(worker, /PLUTO_ALLOWED_EMAILS/, "Owner email allowlist must be enforced");
+assert.match(worker, /MAX_DURATION_MS = 20 \* 60_000/, "Observation duration cap must remain 20 minutes");
+assert.match(worker, /MAX_SAMPLES = 20/, "Observation sample cap must remain 20");
+assert.match(worker, /MIN_INTERVAL_MS = 60_000/, "Background sampling must be no more frequent than once per minute");
+assert.match(worker, /LIMIT 10/, "Cron batch size must be bounded");
+assert.match(worker, /pluto_observation_sessions/, "Sessions must be durable");
+assert.match(worker, /pluto_observations/, "Samples must be durable");
+assert.match(worker, /\/api\/observations/, "Owner must be able to retrieve durable observations");
+assert.match(worker, /swap\/v2\/order/, "Worker must use quote-only Jupiter order endpoint");
+assert.match(worker, /inputMint: session\.mint/, "Sell quote must be for selected token");
+assert.match(worker, /outputMint: USDC/, "Sell quote must target USDC");
+assert.doesNotMatch(worker, /\btaker\s*:/, "No taker wallet may be supplied");
+assert.doesNotMatch(worker, /sendTransaction|signTransaction|wallet\.adapter|secretKey/i, "No wallet signing or broadcast code may exist");
+assert.match(schema, /CREATE TABLE IF NOT EXISTS pluto_observation_sessions/, "D1 sessions table must exist");
+assert.match(schema, /CREATE TABLE IF NOT EXISTS pluto_observations/, "D1 observations table must exist");
+assert.match(config, /crons = \["\* \* \* \* \*"\]/, "Cron must run every minute");
+assert.match(config, /binding = "PLUTO_DB"/, "D1 binding must be configured");
+assert.match(guide, /automated paper strategy/, "Documentation must distinguish observation from paper trading");
+console.log("PLUTO background worker safety/configuration checks passed.");
