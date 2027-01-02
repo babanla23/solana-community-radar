@@ -178,7 +178,8 @@ async function main() {
   // This billing endpoint is free and lets the script enforce a hard spend ceiling.
   const balance = await apiGet("/account/me");
   const remainingCredits = Number(balance.credits_remaining || 0);
-  const usableBudget = Math.max(0, Math.min(MAX_SPEND_USD, remainingCredits - 0.10));
+  const CREDIT_RESERVE = 0.02;
+  const usableBudget = Math.max(0, Math.min(MAX_SPEND_USD, remainingCredits - CREDIT_RESERVE));
   let callBudget = Math.floor(usableBudget / READ_PRICE + 1e-9);
   let callsAttempted = 0;
   let failed = 0;
@@ -188,13 +189,14 @@ async function main() {
   const now = Date.now();
 
   console.log("TwitterAPIs balance: $" + remainingCredits.toFixed(4) + " remaining.");
-  console.log("This run may use up to $" + usableBudget.toFixed(4) + " and will preserve at least $0.10.");
+  console.log("This run may use up to $" + usableBudget.toFixed(4) + " and will preserve at least $" + CREDIT_RESERVE.toFixed(2) + ".");
   if (callBudget < 2) {
     console.log("Not enough safe budget for community discovery and member reads. No paid requests made.");
     return;
   }
 
-  // Build the target set from current DexScreener social links plus previously discovered profiles.
+  // Build the target set from saved profiles, current DexScreener feeds, and the full
+  // shared discovery snapshot (not just the small latest-profile feeds).
   const byHandle = new Map();
   for (const [key, old] of Object.entries(previous.accounts)) {
     if (!old?.handle) continue;
@@ -220,6 +222,18 @@ async function main() {
           symbol: item.symbol || ""
         });
       }
+    }
+  }
+
+  const discovery = await fs.readFile("discovery-data.json", "utf8").then(JSON.parse).catch(() => ({ tokens: [] }));
+  const discoveryTokens = Array.isArray(discovery.tokens) ? discovery.tokens : [];
+  for (const token of discoveryTokens) {
+    if (!token?.address) continue;
+    for (const link of token.links || []) {
+      const handle = xHandle(link.url);
+      if (handle) addProject(byHandle, handle, {
+        address: token.address, name: token.name || "", symbol: token.symbol || ""
+      });
     }
   }
 
@@ -254,7 +268,20 @@ async function main() {
   // Solana ecosystem terms, then match known project handles against each public roster.
   const discovered = new Map(Object.entries(previous.communityCatalog || {}).map(([id, item]) => [String(id), item]));
   const communitySearchQueries = [];
-  for (const query of communityQueries) {
+  // Search for Communities around actual newly discovered token names/tickers as well
+  // as broad ecosystem terms. Newest pools are prioritised; weak/generic names are skipped.
+  const tokenQueries = [...discoveryTokens]
+    .filter(token => token?.name && String(token.name).trim().length >= 4)
+    .sort((a, b) => Number(b.pairCreatedAt || 0) - Number(a.pairCreatedAt || 0))
+    .map(token => {
+      const name = String(token.name).trim().replace(/\\s+/g, " ").slice(0, 48);
+      const symbol = String(token.symbol || "").trim();
+      return symbol && symbol.length >= 3 && symbol.length <= 12 ? name + " " + symbol : name;
+    });
+  const expandedCommunityQueries = [...new Set([...communityQueries, ...tokenQueries])].slice(0, 90);
+  console.log("Community search queue: " + communityQueries.length + " ecosystem queries + " +
+    (expandedCommunityQueries.length - communityQueries.length) + " token-specific queries.");
+  for (const query of expandedCommunityQueries) {
     if (callBudget < 1) break;
     try {
       callsAttempted++;
