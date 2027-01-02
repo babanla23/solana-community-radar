@@ -175,6 +175,14 @@ export default {
       ).bind(identity.email).all();
       return json({ sessions: results }, 200, origin);
     }
+    if (request.method === "GET" && url.pathname.endsWith("/api/observations")) {
+      const sessionId = String(url.searchParams.get("sessionId") || "");
+      if (!sessionId) return json({ error: "Missing observation session ID." }, 400, origin);
+      const { results = [] } = await env.PLUTO_DB.prepare(
+        "SELECT sampled_at, mint, usd_size, token_price_usd, token_decimals, token_amount_raw, output_usd, price_impact FROM pluto_observations WHERE session_id = ? AND session_id IN (SELECT id FROM pluto_observation_sessions WHERE owner_email = ?) ORDER BY sampled_at ASC LIMIT 20"
+      ).bind(sessionId, identity.email).all();
+      return json({ observations: results }, 200, origin);
+    }
     if (request.method !== "POST") return json({ error: "Method not allowed." }, 405, origin);
     let body;
     try { body = await request.json(); } catch { return json({ error: "Invalid JSON." }, 400, origin); }
